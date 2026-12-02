@@ -269,6 +269,10 @@ main{padding-bottom:110px}
 .ngh{display:grid;grid-template-columns:96px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px 6px;cursor:pointer}.ngh:hover b{color:var(--ac)}
 .ngh .thumb{width:96px;height:44px}.ngh .t2{font-size:12px;color:var(--mu);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;align-items:center}.ngh .t2 .ic{width:13px;height:13px}.ngh .chev{color:var(--mu);display:flex}
 .ngp .tl li.cmp{margin:0 16px 0 126px;padding:8px 0 8px 12px;border-bottom:1px solid var(--bd)}.ngp .tl li.cmp:last-child{border-bottom:0;margin-bottom:8px}
+/* Marken in den Einstellungen */
+.brgrp{display:flex;flex-direction:column;gap:6px}.brh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.brgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}.brk{display:flex;align-items:center;gap:6px;min-height:34px}.brk small{font-size:11px}.brk .del-x{margin-left:auto}
+@media(max-width:600px){.brgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* §57a-Pickerl */
 .pkpl{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 2px rgba(20,32,43,.12))}.pkpl.pk-empty{opacity:.45}
 .kz{display:inline-block;margin-left:8px;padding:1px 7px;border:1.5px solid var(--tx);border-radius:4px;font:600 12px/1.4 var(--f-disp);letter-spacing:.04em;vertical-align:2px;white-space:nowrap}
@@ -1089,7 +1093,7 @@ const DEMO_CARS=[['Volkswagen','Golf','Life 1.5 eTSI','kompakt','WVW','CD'],['Vo
  ['Audi','A4 Avant','40 TDI quattro','kombi','WAU','F4'],['Audi','Q4 e-tron','45 quattro','suv','WAU','FZ','ev'],['VW Nutzfahrzeuge','Caddy','Life 2.0 TDI','van','WV2','SK'],['VW Nutzfahrzeuge','Multivan','Style eHybrid','van','WV2','ST','hyb']];
 function demoSample(){if(!DEMO||demoFull())return;const r=a=>a[Math.floor(Math.random()*a.length)],c=r(DEMO_CARS),y=new Date().getFullYear();
  const fin=(c[4]+'ZZZ'+c[5]+'Z'+VYC[(y-2010+30)%30]+r(['W','X','R','K','N','P'])+String(Math.floor(Math.random()*1e6)).padStart(6,'0')).toUpperCase();
- const set=(id,v)=>{const e=$(id);if(e){e.value=v}};set('vf',fin);set('vb',c[0]);set('vm',c[1]);set('vv',c[2]);set('vbody',c[3]);set('vcol',r(COLORS)[0]);set('vd',TD());set('vbj',String(y-Math.floor(Math.random()*2)));
+ const set=(id,v)=>{const e=$(id);if(e){e.value=v}};set('vf',fin);brandSet(c[0]);set('vm',c[1]);set('vv',c[2]);set('vbody',c[3]);set('vcol',r(COLORS)[0]);set('vd',TD());set('vbj',String(y-Math.floor(Math.random()*2)));
  set('vkm',String(Math.round(Math.random()*30)*500));set('vsp',`Reihe ${r(['A','B','C','D'])} · ${1+Math.floor(Math.random()*30)}`);set('vl',r(['Hof','Halle 1','Halle 2','Schauraum']));
  if($('c3'))$('c3').checked=c[6]==='hyb';if($('c4'))$('c4').checked=c[6]==='ev';saveVeh('')}
 /* ---------- Sitzung: 4 Stunden ohne Nutzung → automatisch abmelden (auch wenn die App geschlossen oder minimiert war) ---------- */
@@ -1190,7 +1194,51 @@ async function delManual(id){const t=S.tasks.find(x=>x._id===id);if(!t||!t.manua
  log(t.fin,'Eigene Maßnahme gelöscht: '+t.title);closeM();toast('Gelöscht.')}
 
 /* ---------- Fahrzeug-Modal ---------- */
-const BRANDS=['Volkswagen','VW Nutzfahrzeuge','Audi','Škoda','Seat','Cupra','Porsche','Bentley'];
+/* Marken: Gesamtliste (markenoffen), im Formular als feste Auswahl; welche angezeigt werden, steht in den Einstellungen */
+const BRAND_ALL=['Volkswagen','VW Nutzfahrzeuge','Audi','Škoda','Seat','Cupra','Porsche','Bentley','Lamborghini',
+ 'Abarth','Alfa Romeo','Alpine','Aston Martin','BMW','BYD','Citroën','Dacia','DS','Ferrari','Fiat','Ford','Honda','Hyundai','Isuzu','Iveco','Jaguar','Jeep','Kia','KGM (SsangYong)','Land Rover','Lexus','Lynk & Co','Maserati','Mazda','Mercedes-Benz','MG','Mini','Mitsubishi','Nissan','Opel','Peugeot','Polestar','Renault','Rolls-Royce','smart','Subaru','Suzuki','Tesla','Toyota','Volvo','Xpeng'];
+const BRAND_VW=['Volkswagen','VW Nutzfahrzeuge','Audi','Škoda','Seat','Cupra','Porsche','Bentley'];
+const BRAND_ALIAS={vw:'Volkswagen',volkswagen:'Volkswagen',vwpkw:'Volkswagen',vwn:'VW Nutzfahrzeuge',vwnutzfahrzeuge:'VW Nutzfahrzeuge',volkswagennutzfahrzeuge:'VW Nutzfahrzeuge',skoda:'Škoda',mercedes:'Mercedes-Benz',mercedesbenz:'Mercedes-Benz',benz:'Mercedes-Benz',citroen:'Citroën',landrover:'Land Rover',rangerover:'Land Rover',alfa:'Alfa Romeo',ssangyong:'KGM (SsangYong)',kgm:'KGM (SsangYong)',kgmssangyong:'KGM (SsangYong)',lynkco:'Lynk & Co',lynk:'Lynk & Co',rollsroyce:'Rolls-Royce',astonmartin:'Aston Martin',mgmotor:'MG',bmwmini:'Mini',dsautomobiles:'DS'};
+const bkey=b=>String(b||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+/* Schreibweise vereinheitlichen: "VW" → "Volkswagen", "skoda" → "Škoda", unbekannte Marken bleiben, werden aber sauber geschrieben */
+function brandCanon(b){const k=bkey(b);if(!k)return'';if(BRAND_ALIAS[k])return BRAND_ALIAS[k];
+ const own=[...BRAND_ALL,...(S.cfg.brandsCustom||[])].find(x=>bkey(x)===k);if(own)return own;
+ const t=String(b).trim().replace(/\s+/g,' ');return t.length<=3?t.toUpperCase():t.replace(/(^|[\s-])(\p{L})/gu,(m,a,c)=>a+c.toUpperCase())}
+/* Marken, die im Formular zur Auswahl stehen (Standard: alle) */
+const BRANDS_ON=()=>{const c=S.cfg.brands;const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];return Array.isArray(c)&&c.length?all.filter(b=>c.includes(b)):all};
+function brandOptions(cur){const on=BRANDS_ON(),vw=on.filter(b=>BRAND_VW.includes(b)),ot=on.filter(b=>!BRAND_VW.includes(b)).sort((a,b)=>a.localeCompare(b,'de'));
+ const has=cur&&!on.includes(cur);const o=b=>`<option ${b===cur?'selected':''}>${E(b)}</option>`;
+ return `<option value="" ${cur?'':'selected'} disabled>Marke wählen …</option>${has?`<option selected>${E(cur)}</option>`:''}${vw.length?`<optgroup label="Volkswagen-Konzern">${vw.map(o).join('')}</optgroup>`:''}${ot.length?`<optgroup label="${vw.length?'Weitere Marken':'Marken'}">${ot.map(o).join('')}</optgroup>`:''}<option value="__add">＋ Andere Marke …</option>`}
+/* Auswahlfeld: Option anlegen, falls die Marke (z. B. aus der FIN) nicht in der Liste steht */
+function brandSet(val){const el=$('vb');if(!el||!val)return;const b=brandCanon(val);if(![...el.options].some(o=>o.value===b)){const op=document.createElement('option');op.textContent=b;el.options[0]?el.options[0].insertAdjacentElement('afterend',op):el.appendChild(op)}el.value=b}
+async function brandPick(el){if(el.value!=='__add')return;const prev=el.dataset.prev||'';const n=prompt('Welche Marke? (wird für alle zur Auswahl gespeichert)');
+ if(!n||!n.trim()){el.value=prev;return}const b=brandCanon(n);brandSet(b);el.dataset.prev=b;
+ if(!BRAND_ALL.includes(b)&&!(S.cfg.brandsCustom||[]).includes(b))await brandCfg({brandsCustom:[...(S.cfg.brandsCustom||[]),b]},true);
+ if(Array.isArray(S.cfg.brands)&&S.cfg.brands.length&&!S.cfg.brands.includes(b))await brandCfg({brands:[...S.cfg.brands,b]},true)}
+function brandPanel(){const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])],on=BRANDS_ON(),cnt={};RAW.veh.forEach(v=>{const b=brandCanon(v.brand);cnt[b]=(cnt[b]||0)+1});
+ const vw=all.filter(b=>BRAND_VW.includes(b)),ot=all.filter(b=>!BRAND_VW.includes(b)).sort((a,b)=>a.localeCompare(b,'de'));
+ const box=b=>{const c=(S.cfg.brandsCustom||[]).includes(b),i='br_'+bkey(b);return`<label class="chk brk"><input type="checkbox" id="${i}" ${on.includes(b)?'checked':''} ${DEMO?'disabled':''} onchange="brandToggle('${E(b).replace(/'/g,"\\'")}',this.checked)"> <span>${E(b)}${cnt[b]?` <small class="muted">${cnt[b]}</small>`:''}</span>${c&&!DEMO?`<button class="del-x" title="Eigene Marke entfernen" aria-label="${E(b)} entfernen" onclick="event.preventDefault();brandDel('${E(b).replace(/'/g,"\\'")}')">×</button>`:''}</label>`};
+ return`<section class="panel" style="max-width:640px"><div class="ph"><h3>Marken</h3><span class="muted">${on.length} von ${all.length} zur Auswahl</span></div><div class="pb" style="display:flex;flex-direction:column;gap:12px">
+ <p class="hint" style="margin:0">Diese Marken stehen beim Anlegen eines Fahrzeugs zur Auswahl. Die Zahl zeigt, wie viele Fahrzeuge die Marke schon haben.</p>
+ ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="brandCfg({brands:[]})">Alle Marken</button><button class="btn sm" onclick="brandCfg({brands:BRAND_VW.slice()})">Nur Volkswagen-Konzern</button></div>`}
+ <div class="brgrp"><b class="brh">Volkswagen-Konzern</b><div class="brgrid">${vw.map(box).join('')}</div></div>
+ <div class="brgrp"><b class="brh">Weitere Marken</b><div class="brgrid">${ot.map(box).join('')}</div></div>
+ ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 220px">Eigene Marke hinzufügen<input id="br_new" placeholder="z. B. Microlino" autocomplete="off" onkeydown="if(event.key==='Enter')brandAdd()"></label><button class="btn" onclick="brandAdd()">${IC.plus} Hinzufügen</button></div>`}
+ </div></section>`}
+async function brandToggle(b,on){const cur=BRANDS_ON();let n=on?[...new Set([...cur,b])]:cur.filter(x=>x!==b);
+ if(!n.length){toast('Mindestens eine Marke muss zur Auswahl stehen.');return render()}
+ const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];await brandCfg({brands:n.length===all.length?[]:n})}
+async function brandAdd(){const el=$('br_new'),b=brandCanon(el&&el.value);if(!b)return;
+ if([...BRAND_ALL,...(S.cfg.brandsCustom||[])].includes(b)){if(!BRANDS_ON().includes(b))await brandToggle(b,true);else toast(`„${b}“ steht schon zur Auswahl.`);return}
+ const p={brandsCustom:[...(S.cfg.brandsCustom||[]),b]};if(Array.isArray(S.cfg.brands)&&S.cfg.brands.length)p.brands=[...S.cfg.brands,b];if(await brandCfg(p))toast(`Marke „${b}“ hinzugefügt.`)}
+async function brandDel(b){const n=RAW.veh.filter(v=>brandCanon(v.brand)===b).length;if(!confirm(`Eigene Marke „${b}“ aus der Auswahl entfernen?${n?` ${n} Fahrzeug(e) behalten die Marke.`:''}`))return;
+ await brandCfg({brandsCustom:(S.cfg.brandsCustom||[]).filter(x=>x!==b),brands:(S.cfg.brands||[]).filter(x=>x!==b)})}
+/* Einmalig: Schreibweise der Marken bei allen Fahrzeugen vereinheitlichen (z. B. „VW“ → „Volkswagen“) */
+async function brandMigrate(){if(DEMO||S.cfg.brandMig)return;const ch=RAW.veh.filter(v=>v.brand&&brandCanon(v.brand)!==v.brand);let n=0,fail=0;
+ await pool(ch.map(v=>async()=>{const b=brandCanon(v.brand);try{await db.doc('vehicles/'+v.fin).update({brand:b});log(v.fin,`Marke vereinheitlicht: „${v.brand}“ → „${b}“`);v.brand=b;n++}catch(e){fail++}}),6);
+ if(!fail)try{await db.doc('settings/cfg').set({brandMig:new Date().toISOString(),brandMigN:n},{merge:true})}catch(e){}
+ if(n)toast(`Marke bei ${n} ${n===1?'Fahrzeug':'Fahrzeugen'} vereinheitlicht.`)}
+async function brandCfg(p,quiet){try{await db.doc('settings/cfg').set(p,{merge:true})}catch(e){toast('Speichern nicht möglich: keine Schreibrechte.');return false}S.cfg={...S.cfg,...p};if(!quiet)render();return true}
 let curV=null;
 const uniq=a=>[...new Set(a.filter(Boolean))].sort(new Intl.Collator('de',{numeric:true}).compare);
 let vPhoto='',vPhotoL=null,crop=null;
@@ -1205,7 +1253,7 @@ function vehModal(fin,pre){if(!fin&&demoFull())return;const v=RAW.veh.find(x=>x.
  <div class="fg">
   <label class="f full">FIN (17 Zeichen)<input id="vf" class="mono" value="${E(v.fin)}" ${fin?'disabled':''} autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="finClean(this);vinAuto()" style="text-transform:uppercase"></label>
   <div class="full vinfo" id="vinfo" hidden></div>
-  <label class="f">Marke<input id="vb" list="brands" value="${E(v.brand)}"><datalist id="brands">${BRANDS.map(b=>`<option value="${b}">`).join('')}</datalist></label>
+  <label class="f">Marke<select id="vb" data-prev="${E(brandCanon(v.brand))}" onchange="if(this.value!=='__add')this.dataset.prev=this.value;brandPick(this)">${brandOptions(brandCanon(v.brand))}</select></label>
   <label class="f">Modell<input id="vm" value="${E(v.model)}" placeholder="z. B. Golf, Tiguan, ID.4"></label>
   <label class="f">Ausstattung / Variante<input id="vv" value="${E(v.variant)}"></label>
   <label class="f">Karosserie<select id="vbody"><option value="">Automatisch erkennen</option>${Object.entries(BODIES).map(([k,b])=>`<option value="${k}" ${v.body===k?'selected':''}>${b.l}</option>`).join('')}</select></label>
@@ -1331,7 +1379,7 @@ const VYC='ABCDEFGHJKLMNPRSTVWXY123456789';
 function vinYear(f){const i=VYC.indexOf(f[9]);if(i<0)return null;const now=new Date().getFullYear();let y=1980+i;while(y+30<=now+1)y+=30;return y}
 const vinAutoDone={};
 function vinFill(id,val,lab){const el=$(id);if(!el||val==null||val==='')return false;if(el.type==='checkbox'){if(el.checked||!val)return false;el.checked=true}else{if(el.value)return false;
-  if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===val))return false;el.value=val}
+  if(el.id==='vb'){brandSet(val);val=el.value}else{if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===val))return false;el.value=val}}
  el.dataset.auto='1';const l=el.closest('label');if(l&&!l.querySelector('.autob'))l.insertAdjacentHTML('beforeend','<span class="autob">automatisch eingefügt</span>');return true}
 async function vinAuto(){const el=$('vf');if(!el||el.disabled)return;const f=el.value.trim().toUpperCase(),box=$('vinfo');
  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(f)){if(box)box.hidden=true;return}if(box&&box.dataset.fin===f)return;if(box)box.dataset.fin=f;
@@ -1358,7 +1406,7 @@ async function vinAuto(){const el=$('vf');if(!el||el.disabled)return;const f=el.
  else show('')}
 const AUTOF={brand:'vb',model:'vm'},AUTOL={Marke:'brand',Modell:'model',Karosserie:'body',Antrieb:'ev'};
 function autoList(){return Object.entries(AUTOF).filter(([k,id])=>$(id)&&$(id).dataset.auto).map(([k])=>k)}
-function formVeh(){const sel=$('vcol').value,cus=sel==='__c';return{photo:vPhoto,photoL:vPhotoL===null?((curV&&curV.photoL)||0):(vPhotoL&&vPhoto?Date.now():0),fin:$('vf').value.replace(/\s+/g,'').toUpperCase().slice(0,17),brand:$('vb').value.trim(),model:$('vm').value.trim(),variant:$('vv').value.trim(),body:$('vbody').value,color:cus?($('vcn').value.trim()||'Sonderfarbe'):sel,colorHex:cus?$('vcc').value:((COLORS.find(c=>c[0]===sel)||[])[1]||''),loc:$('vl').value.trim(),spot:$('vsp').value.trim(),deliv:$('vd').value,plate:$('vk').value.trim(),nr:$('vn').value.trim(),bj:$('vbj')?$('vbj').value.trim():'',auto:autoList(),site:$('vsite')?$('vsite').value:siteOf(curV),...kmF($('vkm').value),solar:$('c2').checked,hyb:$('c3').checked,ev:$('c4').checked,...usedF($('vused').checked)}}
+function formVeh(){const sel=$('vcol').value,cus=sel==='__c';return{photo:vPhoto,photoL:vPhotoL===null?((curV&&curV.photoL)||0):(vPhotoL&&vPhoto?Date.now():0),fin:$('vf').value.replace(/\s+/g,'').toUpperCase().slice(0,17),brand:brandCanon($('vb').value==='__add'?'':$('vb').value),model:$('vm').value.trim(),variant:$('vv').value.trim(),body:$('vbody').value,color:cus?($('vcn').value.trim()||'Sonderfarbe'):sel,colorHex:cus?$('vcc').value:((COLORS.find(c=>c[0]===sel)||[])[1]||''),loc:$('vl').value.trim(),spot:$('vsp').value.trim(),deliv:$('vd').value,plate:$('vk').value.trim(),nr:$('vn').value.trim(),bj:$('vbj')?$('vbj').value.trim():'',auto:autoList(),site:$('vsite')?$('vsite').value:siteOf(curV),...kmF($('vkm').value),solar:$('c2').checked,hyb:$('c3').checked,ev:$('c4').checked,...usedF($('vused').checked)}}
 function usedF(u){if(u)return{used:true,transp:false,transpOff:'',show:false,showOn:'',showOff:''};if(curV&&curV.used)return{used:false,transp:true,transpOff:''};return{used:false,transp:!curV||curV.transp!==false}}
 function vPrev(){if(!$('vprev'))return;$('vcw').hidden=$('vcol').value!=='__c';const v=formVeh();$('vprev').innerHTML=carSVG(v)+`<div><b>${vname(v)}</b><br><small>${BODIES[bodyOf(v)].l}${v.color?' · '+E(v.color):''}</small></div>`;
  const n=planFor({...v,archived:false}).length,b=planFor({...v,archived:false}).filter(x=>x.cat==='b12').length;$('vplan').textContent=v.deliv?`Pflegeplan: ${n} Termine bis ${fmt(planEnd(v))}, davon ${b}× 12V-Batterie (${v.used?'Gebrauchtwagen: alle '+Math.round((+S.cfg.wk||42)/7)+' Wochen ab Eingang':v.transp?'Transportmodus an: vierteljährlich':'Transportmodus aus: alle 6 Wochen'}).`:'Ohne Eingangsdatum wird kein Pflegeplan erstellt.';
@@ -1495,7 +1543,7 @@ const impNum=t=>{const s=jc(t).replace(/km$/i,'').replace(/[.'](?=\d{3}(\D|$))/g
 /* Eine Tabellenzeile → Fahrzeugdaten */
 function impRow(cells,m,T){const g=k=>m[k]!=null?cells[m[k]]:'';
  const fin=jc(g('fin')).toUpperCase().replace(/[OQ]/g,'0').replace(/I/g,'1');
- const bRaw=jl(g('brand')),brand=IMPB[hkey(bRaw)]||bRaw;
+ const bRaw=jl(g('brand')),brand=brandCanon(IMPB[hkey(bRaw)]||bRaw);
  let name=jl(g('model'));const bw=name.split(' ');if(bw.length>1&&(IMPB[hkey(bw[0])]||hkey(bw[0])===hkey(bRaw)))name=bw.slice(1).join(' ');
  const ws=name.split(' ').filter(Boolean);let n=1;while(n<ws.length&&n<3&&MODEL2.test(ws[n]))n++;
  const model=ws.slice(0,n).map(titleW).join(' '),variant=jl(g('variant'))||ws.slice(n).join(' ');
@@ -2078,6 +2126,7 @@ function sett(){const c=S.cfg,tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',
  ${G('veh',`<section class="panel" style="max-width:640px"><div class="ph"><h3>Standorte</h3><button class="btn sm" ${DEMO?'hidden':''} onclick="siteModal()">${IC.plus} Standort hinzufügen</button></div><div class="pb" style="display:flex;flex-direction:column;gap:8px">
  <p class="hint" style="margin:0">Jeder Standort hat seine eigenen Fahrzeuge und Maßnahmen. Fahrzeuge ohne Zuordnung gehören zum ersten Standort.</p>
  ${SITES().map((x,i)=>{const n=RAW.veh.filter(v=>siteOf(v)===x).length;return`<div class="siterow">${IC.pin}<b>${E(x)}</b><span class="muted">${n} ${n===1?'Fahrzeug':'Fahrzeuge'}</span><span style="flex:1"></span><button class="btn sm" ${DEMO?'hidden':''} onclick="siteRenModal(${i})">Umbenennen</button>${SITES().length>1&&!n?`<button class="btn sm d" onclick="delSite(${i})">Entfernen</button>`:''}</div>`}).join('')}</div></section>
+ ${brandPanel()}
  <section class="panel" style="max-width:640px"><div class="ph"><h3>Fahrzeugliste importieren</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:12px">
  <p class="hint" style="margin:0">Excel (.xlsx), CSV oder PDF hochladen, z. B. die Fahrzeugliste aus dem Gebrauchtwagen-Portal. Vorhandene Fahrzeuge werden übersprungen, fehlende Angaben werden rot markiert.</p>
  <div><button class="btn p" onclick="importModal()">${IC.up} Liste importieren</button></div></div></section>
@@ -2587,7 +2636,7 @@ function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=
    Die Einstellungen sind nötig, weil der 12V-Pflegeabstand (cfg.wk) die Termine bestimmt: ohne sie würde mit dem
    Standardwert (6 Wochen) gerechnet und der Plan bei jedem Neuladen umgeschrieben. */
 const srvOk={veh:0,tasks:0,cfg:0};
-async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
+async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
 function signedIn(u){S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};enterApp()}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
