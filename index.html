@@ -1226,15 +1226,18 @@ function brandCanon(b){const k=bkey(b);if(!k)return'';if(BRAND_ALIAS[k])return B
  const own=[...BRAND_ALL,...(S.cfg.brandsCustom||[])].find(x=>bkey(x)===k);if(own)return own;
  const t=String(b).trim().replace(/\s+/g,' ');return t.length<=3?t.toUpperCase():t.replace(/(^|[\s-])(\p{L})/gu,(m,a,c)=>a+c.toUpperCase())}
 /* Marken, die im Formular zur Auswahl stehen (Standard: alle) */
-const BRANDS_ON=()=>{const c=S.cfg.brands;const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];return Array.isArray(c)&&c.length?all.filter(b=>c.includes(b)):all};
+/* brandSel: null = alle Marken, Liste = genau diese (auch leer). Ältere Einstellung „brands“ wird übernommen. */
+const brandSel=()=>S.cfg.brandSel!==undefined?S.cfg.brandSel:(Array.isArray(S.cfg.brands)&&S.cfg.brands.length?S.cfg.brands:null);
+const BRANDS_ON=()=>{const c=brandSel(),all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];return Array.isArray(c)?all.filter(b=>c.includes(b)):all};
+const brandSave=n=>{const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];return brandCfg({brandSel:all.every(b=>n.includes(b))?null:n})};
 function brandOptions(cur){const on=BRANDS_ON().slice().sort((a,b)=>a.localeCompare(b,'de')),has=cur&&!on.includes(cur),o=b=>`<option ${b===cur?'selected':''}>${E(b)}</option>`;
- return `<option value="" ${cur?'':'selected'} disabled>Marke wählen …</option>${has?`<option selected>${E(cur)}</option>`:''}${on.map(o).join('')}<option value="__add">＋ Andere Marke …</option>`}
+ return `<option value="" ${cur?'':'selected'} disabled>${on.length?'Marke wählen …':'Keine Marken ausgewählt (Einstellungen → Marken)'}</option>${has?`<option selected>${E(cur)}</option>`:''}${on.map(o).join('')}<option value="__add">＋ Andere Marke …</option>`}
 /* Auswahlfeld: Option anlegen, falls die Marke (z. B. aus der FIN) nicht in der Liste steht */
 function brandSet(val){const el=$('vb');if(!el||!val)return;const b=brandCanon(val);if(![...el.options].some(o=>o.value===b)){const op=document.createElement('option');op.textContent=b;el.options[0]?el.options[0].insertAdjacentElement('afterend',op):el.appendChild(op)}el.value=b}
 async function brandPick(el){if(el.value!=='__add')return;const prev=el.dataset.prev||'';const n=prompt('Welche Marke? (wird für alle zur Auswahl gespeichert)');
  if(!n||!n.trim()){el.value=prev;return}const b=brandCanon(n);brandSet(b);el.dataset.prev=b;
  if(!BRAND_ALL.includes(b)&&!(S.cfg.brandsCustom||[]).includes(b))await brandCfg({brandsCustom:[...(S.cfg.brandsCustom||[]),b]},true);
- if(Array.isArray(S.cfg.brands)&&S.cfg.brands.length&&!S.cfg.brands.includes(b))await brandCfg({brands:[...S.cfg.brands,b]},true)}
+ {const c=brandSel();if(Array.isArray(c)&&!c.includes(b))await brandCfg({brandSel:[...c,b]},true)}}
 function brandPanel(){const cus=S.cfg.brandsCustom||[],all=[...BRAND_ALL,...cus],on=BRANDS_ON(),cnt={};RAW.veh.forEach(v=>{const b=brandCanon(v.brand);cnt[b]=(cnt[b]||0)+1});
  const q=b=>E(b).replace(/'/g,"\\'");
  const box=b=>`<label class="chk brk"><input type="checkbox" ${on.includes(b)?'checked':''} ${DEMO?'disabled':''} onchange="brandToggle('${q(b)}',this.checked)"> <span>${E(b)}${cnt[b]?` <small class="muted">${cnt[b]}</small>`:''}</span>${cus.includes(b)&&!DEMO?`<button class="del-x" title="Eigene Marke entfernen" aria-label="${E(b)} entfernen" onclick="event.preventDefault();brandDel('${q(b)}')">×</button>`:''}</label>`;
@@ -1242,22 +1245,21 @@ function brandPanel(){const cus=S.cfg.brandsCustom||[],all=[...BRAND_ALL,...cus]
  const multi=BRAND_GROUPS.map((g,i)=>[g,i]).filter(([g])=>g[1].length>1),single=BRAND_GROUPS.filter(g=>g[1].length===1).flatMap(g=>g[1]).sort((a,b)=>a.localeCompare(b,'de'));
  return`<section class="panel" style="max-width:720px"><div class="ph"><h3>Marken</h3><span class="muted">${on.length} von ${all.length} zur Auswahl</span></div><div class="pb" style="display:flex;flex-direction:column;gap:14px">
  <p class="hint" style="margin:0">Diese Marken stehen beim Anlegen eines Fahrzeugs zur Auswahl. Ganze Konzerne lassen sich mit einem Haken an- oder abwählen. Die kleine Zahl zeigt, wie viele Fahrzeuge die Marke schon haben.</p>
- ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="brandCfg({brands:[]})">Alle Marken auswählen</button></div>`}
+ ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="brandCfg({brandSel:null})">Alle auswählen</button><button class="btn sm" onclick="brandCfg({brandSel:[]})">Alle abwählen</button></div>`}
  ${multi.map(([g,i])=>grp(g,i)).join('')}
  <div class="brgrp"><b class="brh2">Einzelmarken</b><div class="brgrid">${single.map(box).join('')}</div></div>
  ${cus.length?`<div class="brgrp"><b class="brh2">Eigene Marken</b><div class="brgrid">${cus.map(box).join('')}</div></div>`:''}
  ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 220px">Eigene Marke hinzufügen<input id="br_new" placeholder="z. B. Microlino" autocomplete="off" onkeydown="if(event.key==='Enter')brandAdd()"></label><button class="btn" onclick="brandAdd()">${IC.plus} Hinzufügen</button></div>`}
  </div></section>`}
 async function brandGroup(i,on){const bs=BRAND_GROUPS[i][1],cur=BRANDS_ON();let n=on?[...new Set([...cur,...bs])]:cur.filter(b=>!bs.includes(b));
- if(!n.length){toast('Mindestens eine Marke muss zur Auswahl stehen.');return render()}const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];await brandCfg({brands:n.length===all.length?[]:n})}
+ await brandSave(n)}
 async function brandToggle(b,on){const cur=BRANDS_ON();let n=on?[...new Set([...cur,b])]:cur.filter(x=>x!==b);
- if(!n.length){toast('Mindestens eine Marke muss zur Auswahl stehen.');return render()}
- const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];await brandCfg({brands:n.length===all.length?[]:n})}
+ await brandSave(n)}
 async function brandAdd(){const el=$('br_new'),b=brandCanon(el&&el.value);if(!b)return;
  if([...BRAND_ALL,...(S.cfg.brandsCustom||[])].includes(b)){if(!BRANDS_ON().includes(b))await brandToggle(b,true);else toast(`„${b}“ steht schon zur Auswahl.`);return}
- const p={brandsCustom:[...(S.cfg.brandsCustom||[]),b]};if(Array.isArray(S.cfg.brands)&&S.cfg.brands.length)p.brands=[...S.cfg.brands,b];if(await brandCfg(p))toast(`Marke „${b}“ hinzugefügt.`)}
+ const p={brandsCustom:[...(S.cfg.brandsCustom||[]),b]},c=brandSel();if(Array.isArray(c))p.brandSel=[...c,b];if(await brandCfg(p))toast(`Marke „${b}“ hinzugefügt.`)}
 async function brandDel(b){const n=RAW.veh.filter(v=>brandCanon(v.brand)===b).length;if(!confirm(`Eigene Marke „${b}“ aus der Auswahl entfernen?${n?` ${n} Fahrzeug(e) behalten die Marke.`:''}`))return;
- await brandCfg({brandsCustom:(S.cfg.brandsCustom||[]).filter(x=>x!==b),brands:(S.cfg.brands||[]).filter(x=>x!==b)})}
+ const c=brandSel();await brandCfg({brandsCustom:(S.cfg.brandsCustom||[]).filter(x=>x!==b),...(Array.isArray(c)?{brandSel:c.filter(x=>x!==b)}:{})})}
 /* Einmalig: Schreibweise der Marken bei allen Fahrzeugen vereinheitlichen (z. B. „VW“ → „Volkswagen“) */
 async function brandMigrate(){if(DEMO||S.cfg.brandMig)return;const ch=RAW.veh.filter(v=>v.brand&&brandCanon(v.brand)!==v.brand);let n=0,fail=0;
  await pool(ch.map(v=>async()=>{const b=brandCanon(v.brand);try{await db.doc('vehicles/'+v.fin).update({brand:b});log(v.fin,`Marke vereinheitlicht: „${v.brand}“ → „${b}“`);v.brand=b;n++}catch(e){fail++}}),6);
