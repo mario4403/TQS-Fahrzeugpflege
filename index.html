@@ -269,6 +269,10 @@ main{padding-bottom:110px}
 .ngh{display:grid;grid-template-columns:96px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px 6px;cursor:pointer}.ngh:hover b{color:var(--ac)}
 .ngh .thumb{width:96px;height:44px}.ngh .t2{font-size:12px;color:var(--mu);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;align-items:center}.ngh .t2 .ic{width:13px;height:13px}.ngh .chev{color:var(--mu);display:flex}
 .ngp .tl li.cmp{margin:0 16px 0 126px;padding:8px 0 8px 12px;border-bottom:1px solid var(--bd)}.ngp .tl li.cmp:last-child{border-bottom:0;margin-bottom:8px}
+/* Speichern-Leiste in den Einstellungen */
+.sdbar{position:sticky;bottom:14px;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:720px;margin-top:18px;padding:12px 16px;border-radius:14px;background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh2)}
+.sdbar .ic{width:18px;height:18px;color:var(--ok)}.sdbar.dirty{border-color:var(--wa);background:color-mix(in srgb,var(--wab) 55%,var(--sf))}.sdbar.dirty .ic{color:var(--wa)}
+@media(max-width:760px){.sdbar{bottom:calc(76px + env(safe-area-inset-bottom));}.sdbar .btn{flex:1 1 auto;justify-content:center}}
 /* Marken in den Einstellungen */
 .brgrp{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--bd)}.brh{display:flex;align-items:center;gap:8px;min-height:34px}.brh b{font-size:14px}.brh2{font-size:14px;padding:6px 0}
 .brgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}.brk{display:flex;align-items:center;gap:6px;min-height:34px}.brk small{font-size:11px}.brk .del-x{margin-left:auto}
@@ -1227,9 +1231,9 @@ function brandCanon(b){const k=bkey(b);if(!k)return'';if(BRAND_ALIAS[k])return B
  const t=String(b).trim().replace(/\s+/g,' ');return t.length<=3?t.toUpperCase():t.replace(/(^|[\s-])(\p{L})/gu,(m,a,c)=>a+c.toUpperCase())}
 /* Marken, die im Formular zur Auswahl stehen (Standard: alle) */
 /* brandSel: null = alle Marken, Liste = genau diese (auch leer). Ältere Einstellung „brands“ wird übernommen. */
-const brandSel=()=>S.cfg.brandSel!==undefined?S.cfg.brandSel:(Array.isArray(S.cfg.brands)&&S.cfg.brands.length?S.cfg.brands:null);
-const BRANDS_ON=()=>{const c=brandSel(),all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];return Array.isArray(c)?all.filter(b=>c.includes(b)):all};
-const brandSave=n=>{const all=[...BRAND_ALL,...(S.cfg.brandsCustom||[])];return brandCfg({brandSel:all.every(b=>n.includes(b))?null:n})};
+const brandSel=(c=S.cfg)=>c.brandSel!==undefined?c.brandSel:(Array.isArray(c.brands)&&c.brands.length?c.brands:null);
+const BRANDS_ON=(cf=S.cfg)=>{const c=brandSel(cf),all=[...BRAND_ALL,...(cf.brandsCustom||[])];return Array.isArray(c)?all.filter(b=>c.includes(b)):all};
+const brandSave=n=>{const all=[...BRAND_ALL,...(CV().brandsCustom||[])];sdCfg({brandSel:all.every(b=>n.includes(b))?null:n})};
 function brandOptions(cur){const on=BRANDS_ON().slice().sort((a,b)=>a.localeCompare(b,'de')),has=cur&&!on.includes(cur),o=b=>`<option ${b===cur?'selected':''}>${E(b)}</option>`;
  return `<option value="" ${cur?'':'selected'} disabled>${on.length?'Marke wählen …':'Keine Marken ausgewählt (Einstellungen → Marken)'}</option>${has?`<option selected>${E(cur)}</option>`:''}${on.map(o).join('')}<option value="__add">＋ Andere Marke …</option>`}
 /* Auswahlfeld: Option anlegen, falls die Marke (z. B. aus der FIN) nicht in der Liste steht */
@@ -1238,28 +1242,28 @@ async function brandPick(el){if(el.value!=='__add')return;const prev=el.dataset.
  if(!n||!n.trim()){el.value=prev;return}const b=brandCanon(n);brandSet(b);el.dataset.prev=b;
  if(!BRAND_ALL.includes(b)&&!(S.cfg.brandsCustom||[]).includes(b))await brandCfg({brandsCustom:[...(S.cfg.brandsCustom||[]),b]},true);
  {const c=brandSel();if(Array.isArray(c)&&!c.includes(b))await brandCfg({brandSel:[...c,b]},true)}}
-function brandPanel(){const cus=S.cfg.brandsCustom||[],all=[...BRAND_ALL,...cus],on=BRANDS_ON(),cnt={};RAW.veh.forEach(v=>{const b=brandCanon(v.brand);cnt[b]=(cnt[b]||0)+1});
+function brandPanel(){const cf=CV(),cus=cf.brandsCustom||[],all=[...BRAND_ALL,...cus],on=BRANDS_ON(cf),cnt={};RAW.veh.forEach(v=>{const b=brandCanon(v.brand);cnt[b]=(cnt[b]||0)+1});
  const q=b=>E(b).replace(/'/g,"\\'");
  const box=b=>`<label class="chk brk"><input type="checkbox" ${on.includes(b)?'checked':''} ${DEMO?'disabled':''} onchange="brandToggle('${q(b)}',this.checked)"> <span>${E(b)}${cnt[b]?` <small class="muted">${cnt[b]}</small>`:''}</span>${cus.includes(b)&&!DEMO?`<button class="del-x" title="Eigene Marke entfernen" aria-label="${E(b)} entfernen" onclick="event.preventDefault();brandDel('${q(b)}')">×</button>`:''}</label>`;
  const grp=([g,bs],i)=>{const n=bs.filter(b=>on.includes(b)).length;return`<div class="brgrp"><label class="chk brh"><input type="checkbox" ${n===bs.length?'checked':''} ${DEMO?'disabled':''} data-mixed="${n>0&&n<bs.length}" onchange="brandGroup(${i},this.checked)"> <b>${E(g)}</b> <small class="muted">${n} von ${bs.length}</small></label><div class="brgrid">${bs.map(box).join('')}</div></div>`};
  const multi=BRAND_GROUPS.map((g,i)=>[g,i]).filter(([g])=>g[1].length>1),single=BRAND_GROUPS.filter(g=>g[1].length===1).flatMap(g=>g[1]).sort((a,b)=>a.localeCompare(b,'de'));
  return`<section class="panel" style="max-width:720px"><div class="ph"><h3>Marken</h3><span class="muted">${on.length} von ${all.length} zur Auswahl</span></div><div class="pb" style="display:flex;flex-direction:column;gap:14px">
  <p class="hint" style="margin:0">Diese Marken stehen beim Anlegen eines Fahrzeugs zur Auswahl. Ganze Konzerne lassen sich mit einem Haken an- oder abwählen. Die kleine Zahl zeigt, wie viele Fahrzeuge die Marke schon haben.</p>
- ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="brandCfg({brandSel:null})">Alle auswählen</button><button class="btn sm" onclick="brandCfg({brandSel:[]})">Alle abwählen</button></div>`}
+ ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="sdCfg({brandSel:null})">Alle auswählen</button><button class="btn sm" onclick="sdCfg({brandSel:[]})">Alle abwählen</button></div>`}
  ${multi.map(([g,i])=>grp(g,i)).join('')}
  <div class="brgrp"><b class="brh2">Einzelmarken</b><div class="brgrid">${single.map(box).join('')}</div></div>
  ${cus.length?`<div class="brgrp"><b class="brh2">Eigene Marken</b><div class="brgrid">${cus.map(box).join('')}</div></div>`:''}
  ${DEMO?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="f" style="flex:1 1 220px">Eigene Marke hinzufügen<input id="br_new" placeholder="z. B. Microlino" autocomplete="off" onkeydown="if(event.key==='Enter')brandAdd()"></label><button class="btn" onclick="brandAdd()">${IC.plus} Hinzufügen</button></div>`}
  </div></section>`}
-async function brandGroup(i,on){const bs=BRAND_GROUPS[i][1],cur=BRANDS_ON();let n=on?[...new Set([...cur,...bs])]:cur.filter(b=>!bs.includes(b));
+async function brandGroup(i,on){const bs=BRAND_GROUPS[i][1],cur=BRANDS_ON(CV());let n=on?[...new Set([...cur,...bs])]:cur.filter(b=>!bs.includes(b));
  await brandSave(n)}
-async function brandToggle(b,on){const cur=BRANDS_ON();let n=on?[...new Set([...cur,b])]:cur.filter(x=>x!==b);
+async function brandToggle(b,on){const cur=BRANDS_ON(CV());let n=on?[...new Set([...cur,b])]:cur.filter(x=>x!==b);
  await brandSave(n)}
-async function brandAdd(){const el=$('br_new'),b=brandCanon(el&&el.value);if(!b)return;
- if([...BRAND_ALL,...(S.cfg.brandsCustom||[])].includes(b)){if(!BRANDS_ON().includes(b))await brandToggle(b,true);else toast(`„${b}“ steht schon zur Auswahl.`);return}
- const p={brandsCustom:[...(S.cfg.brandsCustom||[]),b]},c=brandSel();if(Array.isArray(c))p.brandSel=[...c,b];if(await brandCfg(p))toast(`Marke „${b}“ hinzugefügt.`)}
-async function brandDel(b){const n=RAW.veh.filter(v=>brandCanon(v.brand)===b).length;if(!confirm(`Eigene Marke „${b}“ aus der Auswahl entfernen?${n?` ${n} Fahrzeug(e) behalten die Marke.`:''}`))return;
- const c=brandSel();await brandCfg({brandsCustom:(S.cfg.brandsCustom||[]).filter(x=>x!==b),...(Array.isArray(c)?{brandSel:c.filter(x=>x!==b)}:{})})}
+async function brandAdd(){const el=$('br_new'),b=brandCanon(el&&el.value),cf=CV();if(!b)return;
+ if([...BRAND_ALL,...(cf.brandsCustom||[])].includes(b)){if(!BRANDS_ON(cf).includes(b))await brandToggle(b,true);else toast(`„${b}“ steht schon zur Auswahl.`);return}
+ const p={brandsCustom:[...(cf.brandsCustom||[]),b]},c=brandSel(cf);if(Array.isArray(c))p.brandSel=[...c,b];sdCfg(p)}
+async function brandDel(b){const n=RAW.veh.filter(v=>brandCanon(v.brand)===b).length,cf=CV();if(!confirm(`Eigene Marke „${b}“ aus der Auswahl entfernen?${n?` ${n} Fahrzeug(e) behalten die Marke.`:''}`))return;
+ const c=brandSel(cf);sdCfg({brandsCustom:(cf.brandsCustom||[]).filter(x=>x!==b),...(Array.isArray(c)?{brandSel:c.filter(x=>x!==b)}:{})})}
 /* Einmalig: Schreibweise der Marken bei allen Fahrzeugen vereinheitlichen (z. B. „VW“ → „Volkswagen“) */
 async function brandMigrate(){if(DEMO||S.cfg.brandMig)return;const ch=RAW.veh.filter(v=>v.brand&&brandCanon(v.brand)!==v.brand);let n=0,fail=0;
  await pool(ch.map(v=>async()=>{const b=brandCanon(v.brand);try{await db.doc('vehicles/'+v.fin).update({brand:b});log(v.fin,`Marke vereinheitlicht: „${v.brand}“ → „${b}“`);v.brand=b;n++}catch(e){fail++}}),6);
@@ -2150,14 +2154,47 @@ function cal(){const ts=activeTasks(),D=new Date(S.cd+'T12:00:00'),V=S.cv,on=d=>
  <span class="muted" style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;font-size:12px">${['b12','hv','reifen','bremse','folie','reinigung'].map(c=>`<span style="display:inline-flex;gap:4px;align-items:center">${icon(c)}${CAT[c]}</span>`).join('')}</span></div>${b}`}
 
 const SETT=[['allg','Allgemein'],['plan','Pflegeplan'],['veh','Fahrzeuge & Import'],['mail','Erinnerungen']];
-function sett(){const c=S.cfg,tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G=(k,h)=>k===tab?h:'';
+/* ---------- Einstellungen: Änderungen erst mit „Speichern“ übernehmen ---------- */
+const CV=()=>({...S.cfg,...((S.sd&&S.sd.cfg)||{})});
+const SD_DEF={wk:42,v12:12.5,hv:25,tire:3.5,usedDef:false,transpFree:false,brandsCustom:[]};
+const savedCfg=k=>k==='brandSel'?brandSel(S.cfg):(S.cfg[k]??SD_DEF[k]);
+const sdSame=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+function sdClean(){const d=S.sd;if(!d)return;if(d.cfg){for(const k of Object.keys(d.cfg))if(sdSame(d.cfg[k],savedCfg(k)))delete d.cfg[k];if(!Object.keys(d.cfg).length)delete d.cfg}
+ if(d.rem){const m=myRem();for(const k of Object.keys(d.rem))if(sdSame(d.rem[k],m[k]))delete d.rem[k];if(!Object.keys(d.rem).length)delete d.rem}
+ if(d.theme&&d.theme===getTheme())delete d.theme;if(!d.cfg&&!d.rem&&!d.theme)S.sd=null}
+const sdDirty=()=>!!S.sd;
+function sdBar(){const el=$('sdbar');if(el)el.outerHTML=sdBarHtml()}
+function sdBarHtml(){const d=sdDirty();return`<div id="sdbar" class="sdbar${d?' dirty':''}" role="region" aria-label="Einstellungen speichern">${d?`${IC.warn}<b>Ungespeicherte Änderungen</b>`:`${IC.check}<span class="muted">Alle Änderungen sind gespeichert</span>`}<span style="flex:1"></span>
+ <button class="btn" onclick="sdReset()" ${d?'':'disabled'}>Zurücksetzen</button><button class="btn p" id="sdsave" onclick="sdSave()" ${d?'':'disabled'}>Speichern</button></div>`}
+function sdCfg(p,quiet){S.sd=S.sd||{};S.sd.cfg={...(S.sd.cfg||{}),...p};sdClean();quiet?sdBar():render()}
+function sdRem(p,quiet){S.sd=S.sd||{};S.sd.rem={...(S.sd.rem||{}),...p};sdClean();quiet?sdBar():render()}
+function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#ffffff':'#132029'}
+function sdTheme(t){S.sd=S.sd||{};S.sd.theme=t;applyTheme(t);sdClean();render()}
+function sdReset(){if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;render();toast('Änderungen verworfen.')}
+async function sdSave(){const d=S.sd;if(!d)return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8]};
+ for(const k in nums)if(k in cfg){const n=+cfg[k];if(!isFinite(n)||n<nums[k][0]||n>nums[k][1])return toast('Bitte einen gültigen Wert eintragen ('+({wk:'Intervall',v12:'12V-Grenze',hv:'HV-Grenze',tire:'Reifendruck'})[k]+').');cfg[k]=n}
+ if(d.rem){const r={...myRem(),...d.rem};if(r.on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email||''))return toast('Bitte eine gültige E-Mail-Adresse für die Erinnerungen eintragen.')}
+ busy('sdsave',true,'Speichern …');
+ if(Object.keys(cfg).length){try{await db.doc('settings/cfg').set(cfg,{merge:true})}catch(e){busy('sdsave',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
+  const was=S.cfg;S.cfg={...S.cfg,...cfg};
+  if('usedDef' in cfg)log('',`Gebrauchtwagen-Vorauswahl ${cfg.usedDef?'eingeschaltet':'ausgeschaltet'}`);
+  if('transpFree' in cfg)log('',`Freie Bearbeitung des Transportmodus ${cfg.transpFree?'eingeschaltet':'ausgeschaltet'}`);
+  for(const k of ['wk','v12','hv','tire'])if(k in cfg)log('',`Grenzwert geändert: ${({wk:'12V-Intervall (Tage)',v12:'12V-Ladegrenze (V)',hv:'HV-Ladegrenze (%)',tire:'Reifendruck-Untergrenze (bar)'})[k]} ${was[k]??SD_DEF[k]} → ${cfg[k]}`)}
+ if(d.rem)await saveRem(d.rem,true);
+ if(d.theme){try{localStorage.setItem('tqs_theme',d.theme)}catch(e){}}
+ const wk='wk' in cfg;S.sd=null;render();
+ if(wk){toast('Gespeichert. Termine werden neu berechnet …');for(const v of S.veh)await sync(v);toast('Gespeichert. Termine wurden neu berechnet.')}else toast('Einstellungen gespeichert.')}
+/* Einstellungen verlassen mit ungespeicherten Änderungen: nachfragen */
+let sdWasSet=false;
+window.addEventListener('beforeunload',e=>{if(sdDirty()){e.preventDefault();e.returnValue=''}});
+function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G=(k,h)=>k===tab?h:'';
  const rows=[['≤ 14 Tage nach Eingang',['','hv','','','folie',''],'HV · ggf. Folie applizieren'],['30 Tage nach Eingang',['reifen','','','','',''],''],['3 Monate',['','b12','hv','bremse','',''],''],['6 Monate',['reifen','b12','hv','bremse','',''],''],['9 Monate',['','b12','hv','bremse','',''],''],['12 Monate',['reifen','b12','hv','bremse','','reinigung'],''],['15 / 18 / 21 / 24 Monate','wdh','Zyklus wiederholt sich; Säuberung wieder nach 24 Monaten']];
- const th=getTheme();
+ const th=(S.sd&&S.sd.theme)||getTheme();
  return`<div class="head"><h2>Einstellungen</h2></div>
  <div class="tabs set-tabs" role="tablist">${SETT.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" class="${tab===t[0]?'on':''}" onclick="S.setTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${G('allg',`<section class="panel" style="max-width:640px"><div class="ph"><h3>Erscheinungsbild</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
- <div class="th-seg" role="radiogroup" aria-label="Erscheinungsbild">${[['light','☀︎ Hell'],['dark','☾ Dunkel'],['auto','Automatisch']].map(o=>`<button role="radio" aria-checked="${th===o[0]}" class="${th===o[0]?'on':''}" onclick="setTheme('${o[0]}')">${o[1]}</button>`).join('')}</div>
- <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser.</span></div></section>
+ <div class="th-seg" role="radiogroup" aria-label="Erscheinungsbild">${[['light','☀︎ Hell'],['dark','☾ Dunkel'],['auto','Automatisch']].map(o=>`<button role="radio" aria-checked="${th===o[0]}" class="${th===o[0]?'on':''}" onclick="sdTheme('${o[0]}')">${o[1]}</button>`).join('')}</div>
+ <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser. Die Vorschau ist sofort sichtbar, übernommen wird sie mit „Speichern“.</span></div></section>
  ${appPanel()}`)}
  ${G('mail',mailPanel())}
  ${G('plan',`<section class="panel"><div class="ph"><h3>Pflegeprogramm Neufahrzeuge</h3><span class="muted">TQS Anlage 1, Abschnitt 3.2 · Fristen ab Eingangsdatum</span></div>
@@ -2165,11 +2202,11 @@ function sett(){const c=S.cfg,tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',
  ${rows.map(r=>`<tr><td><b>${r[0]}</b></td>${r[1]==='wdh'?`<td colspan="6" class="muted" style="text-align:center">${r[2]}</td>`:r[1].map(x=>`<td>${x?icon(x):''}</td>`).join('')}</tr>`).join('')}</table></div>
  <div class="pb hint" style="display:flex;flex-direction:column;gap:6px"><span>HV-Batterie nur bei Hybrid- und Elektrofahrzeugen. Der Plan reicht immer <b>bis zum Jahresende in 2 Jahren</b> und wird <b>jeden 1. Jänner für alle Fahrzeuge um ein Jahr verlängert</b> (2026 → Termine bis 31.12.2028, ab 01.01.2027 bis 31.12.2029). Die Termine wiederholen sich danach im Rhythmus von 3, 6, 9 und 12 Monaten. Neue Fahrzeuge starten mit Transportmodus <b>an</b> (12V vierteljährlich). Wird er auf der Fahrzeugseite mit Datum ausgeschaltet, ersetzt ab diesem Tag eine 12V-Batteriepflege alle 6 Wochen die vierteljährliche Prüfung. Einschalten ist danach nicht mehr möglich.</span><span>Für Porsche, Bentley und den Crafter gelten teilweise andere Vorgaben (TQS 3.1 Checkliste); diese sind hier nicht abgebildet.</span></div></section>
  <section class="panel" style="max-width:640px"><div class="ph"><h3>Grenzwerte und Intervalle</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:14px">
- <label class="f">12V-Batteriepflege bei Transportmodus aus: Intervall in Tagen<input type="number" min="7" id="s_wk" value="${c.wk}"></label>
- <label class="f">„Bitte Laden!“ bei 12V-Spannung unter (Volt)<input type="number" step="0.1" id="s_v12" value="${c.v12}"></label>
- <label class="f">„Bitte Laden!“ bei HV-Ladezustand unter (%)<input type="number" min="0" max="100" id="s_hv" value="${c.hv}"></label>
- <label class="f">„Bitte Reifendruck erhöhen“ bei Reifendruck unter (bar)<input type="number" step="0.1" min="0" max="8" id="s_tire" value="${c.tire??3.5}"></label>
- <div><button class="btn p" onclick="saveCfg()">Speichern und Termine neu berechnen</button></div></div></section>`)}
+ <label class="f">12V-Batteriepflege bei Transportmodus aus: Intervall in Tagen<input type="number" min="7" id="s_wk" value="${c.wk}" oninput="sdCfg({wk:+this.value},1)"></label>
+ <label class="f">„Bitte Laden!“ bei 12V-Spannung unter (Volt)<input type="number" step="0.1" id="s_v12" value="${c.v12}" oninput="sdCfg({v12:+this.value},1)"></label>
+ <label class="f">„Bitte Laden!“ bei HV-Ladezustand unter (%)<input type="number" min="0" max="100" id="s_hv" value="${c.hv}" oninput="sdCfg({hv:+this.value},1)"></label>
+ <label class="f">„Bitte Reifendruck erhöhen“ bei Reifendruck unter (bar)<input type="number" step="0.1" min="0" max="8" id="s_tire" value="${c.tire??3.5}" oninput="sdCfg({tire:+this.value},1)"></label>
+ <span class="hint">Ändert sich das Intervall, werden die Termine beim Speichern neu berechnet.</span></div></section>`)}
  ${G('veh',`<section class="panel" style="max-width:640px"><div class="ph"><h3>Standorte</h3><button class="btn sm" ${DEMO?'hidden':''} onclick="siteModal()">${IC.plus} Standort hinzufügen</button></div><div class="pb" style="display:flex;flex-direction:column;gap:8px">
  <p class="hint" style="margin:0">Jeder Standort hat seine eigenen Fahrzeuge und Maßnahmen. Fahrzeuge ohne Zuordnung gehören zum ersten Standort.</p>
  ${SITES().map((x,i)=>{const n=RAW.veh.filter(v=>siteOf(v)===x).length;return`<div class="siterow">${IC.pin}<b>${E(x)}</b><span class="muted">${n} ${n===1?'Fahrzeug':'Fahrzeuge'}</span><span style="flex:1"></span><button class="btn sm" ${DEMO?'hidden':''} onclick="siteRenModal(${i})">Umbenennen</button>${SITES().length>1&&!n?`<button class="btn sm d" onclick="delSite(${i})">Entfernen</button>`:''}</div>`}).join('')}</div></section>
@@ -2179,12 +2216,13 @@ function sett(){const c=S.cfg,tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',
  <div><button class="btn p" onclick="importModal()">${IC.up} Liste importieren</button></div></div></section>
  <section class="panel" style="max-width:640px"><div class="ph"><h3>Neue Fahrzeuge</h3>${c.usedDef?'<span class="pill">Gebrauchtwagen</span>':''}</div><div class="pb" style="display:flex;flex-direction:column;gap:12px">
  <p class="hint" style="margin:0">Ist das eingeschaltet, ist beim Hinzufügen eines Fahrzeugs „Gebrauchtwagen“ schon angehakt: kein Transport- und kein Schauraummodus. Für einen Neuwagen kann der Haken im Formular jederzeit entfernt werden. Bereits angelegte Fahrzeuge ändern sich nicht. Die Einstellung gilt für alle Benutzer.</p>
- <button class="toggle ${c.usedDef?'on':''}" onclick="setUsedDef(${!c.usedDef})" aria-pressed="${!!c.usedDef}"><span class="sw-t"></span><span><b>Gebrauchtwagen vorauswählen ${c.usedDef?'an':'aus'}</b><small>${c.usedDef?'Neue Fahrzeuge werden als Gebrauchtwagen angelegt':'Neue Fahrzeuge werden als Neuwagen (mit Transportmodus) angelegt'}</small></span></button>
+ <button class="toggle ${c.usedDef?'on':''}" onclick="sdCfg({usedDef:${!c.usedDef}})" aria-pressed="${!!c.usedDef}"><span class="sw-t"></span><span><b>Gebrauchtwagen vorauswählen ${c.usedDef?'an':'aus'}</b><small>${c.usedDef?'Neue Fahrzeuge werden als Gebrauchtwagen angelegt':'Neue Fahrzeuge werden als Neuwagen (mit Transportmodus) angelegt'}</small></span></button>
  </div></section>
  <section class="panel" style="max-width:640px;border-color:${c.transpFree?'var(--ba)':'var(--bd)'}"><div class="ph" style="background:linear-gradient(90deg,var(--bab),transparent 65%)"><h3>Transport-/Schauraummodus bearbeiten</h3>${c.transpFree?'<span class="pill s-ba">freigeschaltet</span>':''}</div><div class="pb" style="display:flex;flex-direction:column;gap:12px">
  <p class="msg err" style="display:block;margin:0"><b>Achtung:</b> Normalerweise werden Transport- und Schauraummodus einmal mit Datum ausgeschaltet und sind danach gesperrt. Mit dieser Freischaltung können beide Modi bei allen Fahrzeugen beliebig ein- und ausgeschaltet und das Datum frei in Vergangenheit oder Zukunft gelegt werden. Die 12V-Termine werden dabei neu berechnet. Bereits erledigte Maßnahmen bleiben erhalten. Die Einstellung gilt für alle Benutzer.</p>
- <button class="toggle ${c.transpFree?'on':''}" onclick="setTranspFree(${!c.transpFree})" aria-pressed="${!!c.transpFree}"><span class="sw-t"></span><span><b>Freie Bearbeitung ${c.transpFree?'an':'aus'}</b><small>${c.transpFree?'Transport- und Schauraummodus sind frei änderbar':'Beide Modi können nur einmal ausgeschaltet werden'}</small></span></button>
- </div></section>`)}`}
+ <button class="toggle ${c.transpFree?'on':''}" onclick="${c.transpFree?'sdCfg({transpFree:false})':"if(confirm('Freie Bearbeitung des Transportmodus einschalten? Das gilt nach dem Speichern für alle Benutzer.'))sdCfg({transpFree:true})"}" aria-pressed="${!!c.transpFree}"><span class="sw-t"></span><span><b>Freie Bearbeitung ${c.transpFree?'an':'aus'}</b><small>${c.transpFree?'Transport- und Schauraummodus sind frei änderbar':'Beide Modi können nur einmal ausgeschaltet werden'}</small></span></button>
+ </div></section>`)}
+ ${sdBarHtml()}`}
 async function setUsedDef(on){try{await db.doc('settings/cfg').set({usedDef:on},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
  S.cfg={...S.cfg,usedDef:on};log('',`Gebrauchtwagen-Vorauswahl ${on?'eingeschaltet':'ausgeschaltet'}`);render();toast(on?'Neue Fahrzeuge sind jetzt als Gebrauchtwagen vorausgewählt.':'Neue Fahrzeuge werden wieder als Neuwagen angelegt.')}
 async function setTranspFree(on){if(on&&!confirm('Freie Bearbeitung des Transportmodus wirklich einschalten? Das gilt für alle Benutzer.'))return;
@@ -2196,27 +2234,27 @@ async function setTranspFree(on){if(on&&!confirm('Freie Bearbeitung des Transpor
 const myRem=()=>{const u=S.acct&&S.acct.uid,r=(S.rem&&S.rem.r&&u&&S.rem.r[u])||{};return{on:!!r.on,email:r.email||(S.acct&&S.acct.email)||'',hour:r.hour??6,site:r.site||'*',overdue:r.overdue!==false,empty:!!r.empty,last:r.last||'',lastN:r.lastN??null,err:r.err||''}};
 function mailToday(o){const T=TD(),sit=o.site||'*',vm=new Map(RAW.veh.filter(v=>!v.archived&&(sit==='*'||siteOf(v)===sit)).map(v=>[v.fin,v])),ts=RAW.tasks.filter(t=>vm.has(t.fin)&&!t.removed&&t.status!=='Erledigt'&&(t.due===T||(o.overdue&&t.due<T)));
  return ts.map(t=>({t,v:vm.get(t.fin)})).sort((a,b)=>NAT.compare(siteOf(a.v),siteOf(b.v))||NAT.compare(a.v.loc||'~',b.v.loc||'~')||NAT.compare(a.v.spot||'~',b.v.spot||'~')||NAT.compare(a.v.fin,b.v.fin)||(a.t.due<b.t.due?-1:1))}
-function mailPanel(){const m=myRem(),run=S.rem&&S.rem.run,ok=run&&run.at&&(Date.now()-new Date(run.at).getTime())<26*3600e3,n=mailToday(m).length;
+function mailPanel(){const m={...myRem(),...((S.sd&&S.sd.rem)||{})},run=S.rem&&S.rem.run,ok=run&&run.at&&(Date.now()-new Date(run.at).getTime())<26*3600e3,n=mailToday(m).length;
  const st=!m.on?'':m.err?`<p class="msg err" style="display:block;margin:0">Letzter Versand fehlgeschlagen: ${E(m.err)}</p>`:
   !ok?`<p class="msg err" style="display:block;margin:0">Der automatische Versand ist noch nicht eingerichtet bzw. lief seit über einem Tag nicht. Das muss einmalig der Administrator erledigen (Anleitung im Repository unter <span class="mono">tools/reminder</span>).</p>`:
   `<p class="hint" style="margin:0">Versand aktiv. ${m.last?`Letzte E-Mail an dich: ${fmt(m.last)}${m.lastN!=null?` (${m.lastN} ${m.lastN===1?'Maßnahme':'Maßnahmen'})`:''}.`:'Noch keine E-Mail an dich verschickt.'}</p>`;
  return`<section class="panel" style="max-width:640px"><div class="ph"><h3>Erinnerungs-E-Mails</h3>${m.on?'<span class="pill s-ok">an</span>':'<span class="pill s-gr">aus</span>'}</div><div class="pb" style="display:flex;flex-direction:column;gap:12px">
  <p style="margin:0">Jeden Tag eine E-Mail mit allen Maßnahmen, die an diesem Tag fällig sind – sortiert nach Standort, Bereich und Stellplatz wie im Rundgang. An Tagen ohne fällige Maßnahmen kommt keine E-Mail.</p>
- <button class="toggle ${m.on?'on':''}" onclick="saveRem({on:${!m.on}})" aria-pressed="${m.on}"><span class="sw-t"></span><span><b>Erinnerungs-E-Mails ${m.on?'an':'aus'}</b><small>${m.on?`täglich um ca. ${m.hour}:00 Uhr an ${E(m.email)}`:'standardmäßig ausgeschaltet'}</small></span></button>
+ <button class="toggle ${m.on?'on':''}" onclick="sdRem({on:${!m.on}})" aria-pressed="${m.on}"><span class="sw-t"></span><span><b>Erinnerungs-E-Mails ${m.on?'an':'aus'}</b><small>${m.on?`täglich um ca. ${m.hour}:00 Uhr an ${E(m.email)}`:'standardmäßig ausgeschaltet'}</small></span></button>
  ${m.on?`<div class="fg">
-  <label class="f full">E-Mail-Adresse<input type="email" id="rem-mail" value="${E(m.email)}" autocomplete="email" inputmode="email"></label>
-  <label class="f">Standort<select id="rem-site"><option value="*">Alle Standorte</option>${SITES().map(x=>`<option ${m.site===x?'selected':''}>${E(x)}</option>`).join('')}</select></label>
-  <label class="f">Uhrzeit<select id="rem-hour">${[5,6,7,8,9,10,12,14].map(x=>`<option value="${x}" ${x===m.hour?'selected':''}>ca. ${x}:00 Uhr</option>`).join('')}</select></label>
-  <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="rem-od" ${m.overdue?'checked':''}> Überfällige Maßnahmen mitschicken</label>
-  <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="rem-empty" ${m.empty?'checked':''}> Auch eine kurze E-Mail schicken, wenn nichts ansteht</label>
+  <label class="f full">E-Mail-Adresse<input type="email" id="rem-mail" value="${E(m.email)}" autocomplete="email" inputmode="email" oninput="sdRem({email:this.value.trim()},1)"></label>
+  <label class="f">Standort<select id="rem-site" onchange="sdRem({site:this.value},1)"><option value="*">Alle Standorte</option>${SITES().map(x=>`<option ${m.site===x?'selected':''}>${E(x)}</option>`).join('')}</select></label>
+  <label class="f">Uhrzeit<select id="rem-hour" onchange="sdRem({hour:+this.value},1)">${[5,6,7,8,9,10,12,14].map(x=>`<option value="${x}" ${x===m.hour?'selected':''}>ca. ${x}:00 Uhr</option>`).join('')}</select></label>
+  <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="rem-od" ${m.overdue?'checked':''} onchange="sdRem({overdue:this.checked},1)"> Überfällige Maßnahmen mitschicken</label>
+  <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="rem-empty" ${m.empty?'checked':''} onchange="sdRem({empty:this.checked},1)"> Auch eine kurze E-Mail schicken, wenn nichts ansteht</label>
  </div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="rem-save" onclick="saveRemForm()">Speichern</button><button class="btn" onclick="mailPreview()">Vorschau der heutigen E-Mail (${n})</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="mailPreview()">Vorschau der heutigen E-Mail (${n})</button></div>
  <span class="hint">Die Uhrzeit ist ungefähr: Der Versand läuft stündlich und kann sich um bis zu eine Stunde verzögern.</span>`:''}
  ${st}</div></section>`}
-async function saveRem(p){const u=S.acct&&S.acct.uid;if(!u)return;const cur=myRem(),d={on:cur.on,email:cur.email,hour:cur.hour,site:cur.site,overdue:cur.overdue,empty:cur.empty,name:me(),...p,changed:new Date().toISOString()};
+async function saveRem(p,quiet){const u=S.acct&&S.acct.uid;if(!u)return;const cur=myRem(),d={on:cur.on,email:cur.email,hour:cur.hour,site:cur.site,overdue:cur.overdue,empty:cur.empty,name:me(),...p,changed:new Date().toISOString()};
  try{await db.doc('settings/reminders').set({r:{[u]:d}},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
  S.rem=S.rem||{};S.rem.r=S.rem.r||{};S.rem.r[u]={...(S.rem.r[u]||{}),...d};render();
- if('on' in p)toast(p.on?'Erinnerungs-E-Mails eingeschaltet.':'Erinnerungs-E-Mails ausgeschaltet.')}
+ if('on' in p&&!quiet)toast(p.on?'Erinnerungs-E-Mails eingeschaltet.':'Erinnerungs-E-Mails ausgeschaltet.')}
 async function saveRemForm(){const em=$('rem-mail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Bitte eine gültige E-Mail-Adresse eingeben.');
  await saveRem({email:em,site:$('rem-site').value,hour:+$('rem-hour').value,overdue:$('rem-od').checked,empty:$('rem-empty').checked});toast('Gespeichert.')}
 function mailPreview(){const m=myRem(),l=mailToday({site:$('rem-site')?$('rem-site').value:m.site,overdue:$('rem-od')?$('rem-od').checked:m.overdue}),T=TD(),late=l.filter(x=>x.t.due<T).length;
@@ -2642,7 +2680,8 @@ addEventListener('blur',touchEnd);document.addEventListener('visibilitychange',t
    sonst bleiben alte Zahlen stehen (z. B. nach dem Abhaken einer Maßnahme im Fenster) */
 {const mo=new MutationObserver(()=>{if(blocked&&$('mod').hidden&&$('alrt').hidden){blocked=false;soon()}});['mod','alrt'].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:['hidden']}))}
 let holdR=0,lastView='';const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function render(){if(!db||!S.acct||$('app').hidden)return;if(Date.now()<holdR){clearTimeout(rT);rT=setTimeout(render,holdR-Date.now()+20);return}applySite();
+function render(){if(!db||!S.acct||$('app').hidden)return;if(Date.now()<holdR){clearTimeout(rT);rT=setTimeout(render,holdR-Date.now()+20);return}
+ if(sdWasSet&&S.view!=='set'&&sdDirty()){if(confirm('Es gibt ungespeicherte Änderungen in den Einstellungen. Verwerfen?')){if(S.sd.theme)applyTheme(getTheme());S.sd=null}else S.view='set'}sdWasSet=S.view==='set';applySite();
  if(S.pickSite){$('sitepick').hidden=false;$('sitepick').innerHTML=sitePickHtml();return}if(!$('mod').hidden||!$('alrt').hidden){blocked=true;return}
  S.vis=[];if(S.selMode&&S.selKey!==S.view+'|'+S.sel+'|'+S.tab){S.selMode=false;S.pick=new Set()}
  renderNav();
