@@ -159,6 +159,11 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .dv-mig{border:1px dashed var(--ac);background:var(--grb);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}.dv-mig p{margin:0;font-size:14px}.dv-mig div{display:flex;gap:8px;flex-wrap:wrap}
 .dv-empty{padding:22px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:14px}
 @media(max-width:560px){.dv-box{padding:20px 16px}.dv-top{flex-wrap:wrap}.dv-top h1{font-size:20px}.dv-top>div{flex-basis:calc(100% - 60px)}.dv-top>.btn{margin-left:58px}.dv-row{flex-wrap:wrap}.dv-t{flex-basis:calc(100% - 56px)}.dv-row .btn{flex:1;justify-content:center}}
+.act-in{width:100%;box-sizing:border-box;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font:600 24px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-align:center;text-transform:uppercase;transition:border-color var(--t1,.15s) var(--ease-io,ease)}
+.act-in:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--grb)}
+.code-big{font:700 34px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-align:center;padding:18px;border-radius:14px;background:var(--grb);color:var(--ac);border:1px dashed var(--ac)}
+.dv-code{display:inline-flex;align-items:center;gap:6px;font:600 12.5px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;padding:3px 8px;border-radius:7px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);cursor:pointer;margin-top:5px;transition:border-color var(--t1,.15s) var(--ease-io,ease)}
+.dv-code:hover{border-color:var(--ac)}.dv-code span{font-family:inherit;color:var(--mu);letter-spacing:0;font-weight:500}
 .devbar{border-color:var(--wa,#f2a93b)}.devbar .ic{color:var(--wa,#f2a93b)}
 .scnear{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.scnear .btn{justify-content:flex-start;text-align:left;height:auto;padding:10px 12px;gap:10px}.scnear mark{background:var(--wab,#fde7b0);color:inherit;border-radius:3px;padding:0 1px}
 .autob{align-self:flex-start;width:max-content;text-transform:none;letter-spacing:0;display:inline-block;margin-left:6px;font-size:10.5px;font-weight:600;color:var(--ac);background:var(--grb);border-radius:999px;padding:1px 7px;vertical-align:middle}
@@ -772,6 +777,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
     <p class="msg" id="mReg" role="alert"></p>
     <div class="fg"><label class="f">Vorname<input id="rFirst" autocomplete="given-name"></label><label class="f">Nachname<input id="rLast" autocomplete="family-name"></label></div>
     <label class="f">Firmen-E-Mail<input id="rEmail" type="email" autocomplete="email" placeholder="vorname.nachname@firma.at"></label>
+    <label class="f">Aktivierungscode<input id="rCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="z. B. K7Q-4MX" style="text-transform:uppercase;letter-spacing:.08em"><span class="hint">Bekommst du von deinem Autohaus. Nur bei der ersten Anmeldung nötig.</span></label>
     <label class="f">Passwort<span class="pw"><input id="rPw" type="password" autocomplete="new-password"><button type="button" onclick="togglePw('rPw',this)">Zeigen</button></span>
      <span class="meter" id="rMeter"><i></i><i></i><i></i><i></i></span><span class="hint" id="rPwHint">Mindestens 8 Zeichen, mit Buchstaben und Ziffern.</span></label>
     <label class="f">Passwort wiederholen<input id="rPw2" type="password" autocomplete="new-password"></label>
@@ -1063,6 +1069,12 @@ async function tenantOf(e){if(await isDevMail(e))return'dev';const d=domOf(e);if
 function scopedDb(base,pre){const w={collection:n=>base.collection(pre+'/'+n),doc:p=>base.doc(pre+'/'+p),__pre:pre};
  ['enablePersistence','enableNetwork','disableNetwork','waitForPendingWrites','terminate','clearPersistence'].forEach(m=>w[m]=(...a)=>base[m](...a));return w}
 function useTenant(t){TEN=t&&typeof t==='object'?t:null;db=TEN?scopedDb(rootDb,'autohaeuser/'+TEN.id):rootDb}
+/* Aktivierungscode je Autohaus: 6 Zeichen ohne verwechselbare (0/O, 1/I/L) */
+const CODE_AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newCode(){const a=new Uint32Array(6);crypto.getRandomValues(a);return[...a].map(x=>CODE_AB[x%CODE_AB.length]).join('')}
+const normCode=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtCode=c=>c?c.slice(0,3)+'-'+c.slice(3):'';
+const memRef=(t,uid)=>rootDb.doc('autohaeuser/'+t.id+'/members/'+uid);
 const NOT_COMPANY='Kein Firmenkonto! Für diese E-Mail-Adresse ist kein Autohaus freigeschaltet.';
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 const pwOk=p=>p.length>=8&&/[A-Za-zÄÖÜäöüß]/.test(p)&&/\d/.test(p);
@@ -1072,6 +1084,7 @@ function authTab(t){$('fLogin').hidden=t!=='login';$('fReg').hidden=t!=='reg';$(
 function togglePw(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Zeigen':'Verbergen'}
 function busy(id,on,txt){const b=$(id);if(!b)return;b.disabled=on;if(txt)b.textContent=txt}
 const ERR={'auth/invalid-credential':'E-Mail oder Passwort ist falsch.','auth/wrong-password':'E-Mail oder Passwort ist falsch.','auth/user-not-found':'Zu dieser E-Mail gibt es kein Konto. Bitte zuerst registrieren.','auth/invalid-email':'Bitte eine gültige E-Mail-Adresse eingeben.','auth/email-already-in-use':'Für diese E-Mail gibt es bereits ein Konto. Bitte melde dich an.','auth/weak-password':'Das Passwort ist zu schwach. Mindestens 8 Zeichen, mit Buchstaben und Ziffern.','auth/too-many-requests':'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann erneut.','auth/network-request-failed':'Keine Internetverbindung. Bitte prüfen und erneut versuchen.','auth/requires-recent-login':'Aus Sicherheitsgründen bitte ab- und wieder anmelden, dann erneut versuchen.','auth/user-disabled':'Dieses Konto wurde deaktiviert.','auth/operation-not-allowed':'Die Anmeldung mit E-Mail und Passwort ist in Firebase noch nicht aktiviert.','auth/unauthorized-domain':'Diese Webadresse ist in Firebase noch nicht freigegeben (Authentication → Einstellungen → Autorisierte Domains).'};
+ERR['tqs/code']='Der Aktivierungscode stimmt nicht. Bitte bei deinem Autohaus nachfragen.';
 const errText=e=>ERR[e&&e.code]||('Das hat nicht geklappt'+(e&&e.code?' ('+e.code+')':'')+'. Bitte erneut versuchen.');
 let holdAuth=false;
 
@@ -1082,12 +1095,16 @@ $('fReg').addEventListener('submit',async e=>{e.preventDefault();msg('mReg','');
  const first=$('rFirst').value.trim(),last=$('rLast').value.trim(),email=$('rEmail').value.trim().toLowerCase(),pw=$('rPw').value,pw2=$('rPw2').value;
  if(!first||!last)return msg('mReg','Bitte Vor- und Nachnamen eingeben.');
  if(!okMail(email))return msg('mReg','Bitte eine gültige E-Mail-Adresse eingeben.');
- if(!(await tenantOf(email)))return msg('mReg',NOT_COMPANY);
+ const ten=await tenantOf(email);if(!ten)return msg('mReg',NOT_COMPANY);
+ const code=normCode($('rCode').value);if(typeof ten==='object'&&code.length<6)return msg('mReg','Bitte den Aktivierungscode deines Autohauses eingeben (6 Zeichen).');
  if(!pwOk(pw))return msg('mReg','Das Passwort braucht mindestens 8 Zeichen, mit Buchstaben und Ziffern.');
  if(pw!==pw2)return msg('mReg','Die Passwörter stimmen nicht überein.');
  if(!$('rAgree').checked)return msg('mReg','Bitte bestätige die dienstliche Nutzung.');
  busy('rBtn',true,'Konto wird erstellt …');holdAuth=true;
- try{const c=await auth.createUserWithEmailAndPassword(email,pw);await c.user.updateProfile({displayName:first+' '+last});await c.user.sendEmailVerification();await auth.signOut();
+ try{const c=await auth.createUserWithEmailAndPassword(email,pw);await c.user.updateProfile({displayName:first+' '+last});
+  if(typeof ten==='object'){try{await memRef(ten,c.user.uid).set({code,email,name:first+' '+last,at:new Date().toISOString()})}
+   catch(x){console.warn('Aktivierung abgelehnt',x);try{await c.user.delete()}catch(y){}throw{code:x&&x.code==='permission-denied'?'tqs/code':(x&&x.code)}}}
+  await c.user.sendEmailVerification();await auth.signOut();
   $('fReg').reset();authTab('login');$('lEmail').value=email;msg('mLogin','Fast geschafft! Wir haben dir eine Bestätigungs-E-Mail an '+email+' geschickt. Klicke auf den Link darin und melde dich dann hier an.',1)}
  catch(err){msg('mReg',errText(err))}
  finally{holdAuth=false;busy('rBtn',false,'Registrieren')}});
@@ -1170,14 +1187,15 @@ function devHtml(){const L=DEVL&&DEVL.list,mig=DEVL&&DEVL.legacy&&!L.some(t=>t.d
  ${mig?`<div class="dv-mig"><b>Bestehende Daten übernehmen</b><p>Die Daten des ersten Autohauses (<b>@${LEGACY_DOM}</b>) liegen noch im alten Bereich. Übernimm sie in einen eigenen Autohaus-Bereich – danach arbeiten alle Mitarbeiter automatisch dort. Die alten Daten bleiben als Sicherung erhalten.</p>
   <div><button class="btn p sm" onclick="devMigModal()">Daten übernehmen …</button><button class="btn sm" onclick="devOpen('legacy')">Alten Bestand öffnen</button></div></div>`:''}
  <div class="dv-h"><h2>Autohäuser${L?' ('+L.length+')':''}</h2><button class="btn p sm" onclick="devEdit()">${IC.plus||''} Neues Autohaus</button></div>
- <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>`<div class="dv-row"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(t.n===1?' Fahrzeug':' Fahrzeuge')}</small></div><button class="btn sm" onclick="devEdit('${E(t.id)}')">Bearbeiten</button><button class="btn p sm" onclick="devOpen('${E(t.id)}')">Öffnen</button></div>`).join('')}</div></div>`}
+ <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>`<div class="dv-row"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(t.n===1?' Fahrzeug':' Fahrzeuge')}${t.m==null?'':' · '+t.m+(t.m===1?' Mitarbeiter:in':' Mitarbeiter:innen')}</small>${t.code?`<br><button class="dv-code" title="Aktivierungscode kopieren" onclick="copyCode('${E(t.code)}')">${E(fmtCode(t.code))} <span>kopieren</span></button>`:''}</div><button class="btn sm" onclick="devEdit('${E(t.id)}')">Bearbeiten</button><button class="btn p sm" onclick="devOpen('${E(t.id)}')">Öffnen</button></div>`).join('')}</div></div>`}
 function devPaint(){const h=$('devhome');if(!h.hidden)h.innerHTML=devHtml()}
 async function devHome(){dataReset();useTenant(null);$('auth').hidden=true;$('boot').hidden=true;const h=$('devhome');h.hidden=false;DEVL=null;devPaint();
  try{const[ts,leg]=await Promise.all([rootDb.collection('autohaeuser').get(),rootDb.collection('vehicles').limit(1).get().catch(()=>null)]);
   DEVL={list:ts.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de')),legacy:!!(leg&&leg.docs.length)}}
  catch(e){console.error(e);DEVL={list:[],legacy:false,err:'Kein Zugriff auf die Autohäuser. Sind die neuen Firestore-Regeln eingetragen?'}}
  devPaint();
- for(const t of DEVL.list){try{const q=rootDb.collection('autohaeuser/'+t.id+'/vehicles');t.n=q.count?(await q.count().get()).data().count:(await q.get()).size}catch(e){t.n='?'}devPaint()}}
+ const cnt=async p=>{const q=rootDb.collection(p);return q.count?(await q.count().get()).data().count:(await q.get()).size};
+ for(const t of DEVL.list){try{t.n=await cnt('autohaeuser/'+t.id+'/vehicles')}catch(e){t.n='?'}try{t.m=await cnt('autohaeuser/'+t.id+'/members')}catch(e){t.m=null}devPaint()}}
 function devOpen(id){const t=id==='legacy'?'legacy':DEVL&&DEVL.list.find(x=>x.id===id);if(!t)return;
  useTenant(t==='legacy'?null:{id:t.id,name:t.name||t.id,domain:t.domain});$('devhome').hidden=true;S.view='dash';S.pickSite=true;enterApp()}
 function devBack(){if(typeof sdDirty==='function'&&S.view==='set'&&sdDirty()&&!confirm('Ungespeicherte Änderungen in den Einstellungen verwerfen?'))return;devHome()}
@@ -1189,7 +1207,7 @@ function devEdit(id){const t=id&&DEVL.list.find(x=>x.id===id);
  <label class="f">Name<input id="dvName" value="${E(t?t.name||'':'')}" placeholder="z. B. Autohaus Muster"></label>
  <label class="f">E-Mail-Domain der Mitarbeiter<input id="dvDom" value="${E(t?t.domain||'':'')}" placeholder="z. B. autohaus-muster.at" autocapitalize="off" spellcheck="false"></label>
  <span class="hint">Nur wer eine E-Mail-Adresse mit dieser Domain hat (z. B. vorname.nachname@autohaus-muster.at), kann sich bei diesem Autohaus registrieren und anmelden.</span>
- ${t?'':`<label class="f">Erster Standort<input id="dvSite" placeholder="z. B. Salzburg"></label><span class="hint">Weitere Standorte kann das Autohaus später selbst hinzufügen.</span>`}</div>
+ ${t?`<hr style="border:0;border-top:1px solid var(--bd);width:100%;margin:4px 0"><b>Aktivierungscode</b>${t.code?`<div class="code-big" style="font-size:26px;padding:12px">${E(fmtCode(t.code))}</div>`:'<p class="muted" style="margin:0">Noch kein Code vorhanden.</p>'}<div style="display:flex;gap:8px;flex-wrap:wrap">${t.code?`<button class="btn sm" onclick="copyCode('${E(t.code)}')">Kopieren</button>`:''}<button class="btn sm" onclick="devNewCode('${E(t.id)}')">${t.code?'Neuen Code erzeugen':'Code erzeugen'}</button></div><span class="hint">Ein neuer Code gilt nur für künftige Registrierungen – bereits freigeschaltete Mitarbeiter bleiben freigeschaltet.</span>`:`<label class="f">Erster Standort<input id="dvSite" placeholder="z. B. Salzburg"></label><span class="hint">Weitere Standorte kann das Autohaus später selbst hinzufügen.</span><p class="hint" style="margin:0">Nach dem Anlegen bekommst du den Aktivierungscode angezeigt und zusätzlich per E-Mail.</p>`}</div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="dvSave" onclick="devSave(${t?`'${E(t.id)}'`:''})">${t?'Speichern':'Anlegen'}</button></footer>`)}
 async function devSave(id){const t=id&&DEVL.list.find(x=>x.id===id),name=$('dvName').value.trim(),dom=normDom($('dvDom').value),site=$('dvSite')?$('dvSite').value.trim():'',err=x=>msg('mDv',x);
  if(!name)return err('Bitte einen Namen eingeben.');
@@ -1201,11 +1219,24 @@ async function devSave(id){const t=id&&DEVL.list.find(x=>x.id===id),name=$('dvNa
  try{const d=await rootDb.doc('domains/'+dom).get();if(d.exists&&d.data().tid!==id){busy('dvSave',false,t?'Speichern':'Anlegen');return err('Diese Domain ist schon einem Autohaus zugeordnet.')}
   if(t){await rootDb.doc('autohaeuser/'+id).set({name,domain:dom},{merge:true});await rootDb.doc('domains/'+dom).set({tid:id,name});if(t.domain&&t.domain!==dom)await rootDb.doc('domains/'+t.domain).delete();toast('Gespeichert.')}
   else{const ids=new Set(DEVL.list.map(x=>x.id));let nid=slugOf(name),k=2;while(ids.has(nid))nid=slugOf(name)+'-'+k++;
-   await rootDb.doc('autohaeuser/'+nid).set({name,domain:dom,created:new Date().toISOString(),by:S.acct.email});
+   const code=newCode();
+   await rootDb.doc('autohaeuser/'+nid).set({name,domain:dom,code,created:new Date().toISOString(),by:S.acct.email});
    if(site)await rootDb.doc('autohaeuser/'+nid+'/settings/cfg').set({sites:[site]},{merge:true});
-   await rootDb.doc('domains/'+dom).set({tid:nid,name});toast('„'+name+'“ angelegt. Mitarbeiter mit @'+dom+' können sich jetzt registrieren.')}
+   await rootDb.doc('domains/'+dom).set({tid:nid,name});await codeMail(nid,name,dom,code);
+   await devHome();devCodeModal(name,code,true);return}
   closeM();devHome()}
  catch(e){console.error(e);busy('dvSave',false,t?'Speichern':'Anlegen');err('Speichern nicht möglich ('+(e.code||e.message||e)+'). Sind die neuen Firestore-Regeln eingetragen?')}}
+/* Code-E-Mail an den Entwickler: Auftrag in devmail/{id}; verschickt wird mit dem stündlichen Erinnerungs-Lauf (tools/reminder/send.mjs) */
+async function codeMail(id,name,domain,code){try{await rootDb.doc('devmail/'+id).set({to:S.acct.email,name,domain,code,at:new Date().toISOString(),sent:false})}catch(e){console.warn('Code-E-Mail nicht vorgemerkt',e)}}
+function copyCode(c){const t=fmtCode(c);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Code '+t+' kopiert.'),()=>toast('Code: '+t))}
+function devCodeModal(name,code,fresh,note){modal(`<header><div style="flex:1"><h3>Aktivierungscode</h3><span class="muted">${E(name)}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
+ <div class="sb">${note?`<p class="msg okm" style="display:block">${E(note)}</p>`:''}<div class="code-big">${E(fmtCode(code))}</div>
+ <p>Die Mitarbeiter von <b>${E(name)}</b> geben diesen Code einmalig bei der Registrierung ein.</p>
+ ${fresh?`<p class="hint">Du bekommst den Code zusätzlich per E-Mail an <b>${E(S.acct.email)}</b> – mit dem nächsten stündlichen Lauf der Erinnerungs-E-Mails.</p>`:''}</div>
+ <footer><button class="btn" onclick="copyCode('${E(code)}')">Kopieren</button><button class="btn p" onclick="closeM()">Fertig</button></footer>`)}
+async function devNewCode(id){const t=DEVL.list.find(x=>x.id===id);if(!t)return;if(t.code&&!confirm('Neuen Code erzeugen? Der alte Code funktioniert dann für neue Registrierungen nicht mehr.'))return;
+ const code=newCode();try{await rootDb.doc('autohaeuser/'+id).set({code},{merge:true});await codeMail(id,t.name||id,t.domain,code);await devHome();devCodeModal(t.name||id,code,true)}
+ catch(e){console.error(e);toast('Code konnte nicht gespeichert werden ('+(e.code||e.message)+').')}}
 /* Bestand vor der Aufteilung (alte Sammlungen ganz oben) in einen eigenen Autohaus-Bereich kopieren.
    Erst wenn alles kopiert ist, wird domains/{LEGACY_DOM} angelegt – das ist der Umschalter für die Mitarbeiter. */
 const MIG_COLS=['vehicles','tasks','problems','log','notes','photos','settings'];
@@ -1223,9 +1254,10 @@ async function devMigrate(){const name=$('dvName').value.trim()||'Autohaus Reise
  try{for(const c of MIG_COLS){const s=await rootDb.collection(c).get();total+=s.docs.length;
    await pool(s.docs.map(d=>async()=>{try{await rootDb.doc('autohaeuser/'+id+'/'+c+'/'+d.id).set(d.data());n++}catch(e){fail++;console.error(c,d.id,e)}prog(`${n} von ${total} Einträgen kopiert …`)}),12)}
   if(fail)throw new Error(fail+' Einträge konnten nicht kopiert werden');
-  await rootDb.doc('autohaeuser/'+id).set({name,domain:LEGACY_DOM,created:new Date().toISOString(),by:S.acct.email,migrated:new Date().toISOString(),copied:n});
-  await rootDb.doc('domains/'+LEGACY_DOM).set({tid:id,name});
-  modalLock=false;closeM();toast(n+' Einträge übernommen. „'+name+'“ arbeitet ab jetzt im eigenen Bereich.');devHome()}
+  const code=newCode();
+  await rootDb.doc('autohaeuser/'+id).set({name,domain:LEGACY_DOM,code,created:new Date().toISOString(),by:S.acct.email,migrated:new Date().toISOString(),copied:n});
+  await rootDb.doc('domains/'+LEGACY_DOM).set({tid:id,name});await codeMail(id,name,LEGACY_DOM,code);
+  modalLock=false;await devHome();devCodeModal(name,code,true,n+(n===1?' Eintrag':' Einträge')+' übernommen – „'+name+'“ arbeitet ab jetzt im eigenen Bereich. Bestehende Mitarbeiter geben den Code einmalig bei der nächsten Anmeldung ein.')}
  catch(e){console.error(e);modalLock=false;busy('dvSave',false,'Erneut versuchen');busy('dvCancel',false);msg('mDv','Übernahme abgebrochen: '+(e.message||e.code||e)+'. Es wurde noch nichts umgeschaltet – einfach erneut versuchen.')}}
 /* Nach dem Anmelden: Standort wählen */
 function sitePickHtml(){const L=SITES(),n=x=>RAW.veh.filter(v=>!v.archived&&siteOf(v)===x).length;
@@ -2828,7 +2860,27 @@ const srvOk={veh:0,tasks:0,cfg:0};
 async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
 function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
  if(S.dev){if(!same||!subscribed)devHome();return}
+ if(t&&typeof t==='object'){memberOk(u,t).then(ok=>{if(!auth||auth.currentUser!==u)return;if(ok){useTenant(t);enterApp()}else activateScreen(u,t)});return}
  useTenant(t);enterApp();if(t==='legacy')legacyWatch()}
+/* Ist das Konto schon für sein Autohaus freigeschaltet (autohaeuser/{id}/members/{uid})? Offline: zuletzt bekannter Stand. */
+async function memberOk(u,t){const k='tqsMem:'+t.id+':'+u.uid;
+ try{const s=await memRef(t,u.uid).get();try{s.exists?localStorage.setItem(k,'1'):localStorage.removeItem(k)}catch(e){}return s.exists}
+ catch(e){console.warn('Freischaltung nicht prüfbar',e);try{return!!localStorage.getItem(k)}catch(x){return false}}}
+/* Einmalig: Aktivierungscode eingeben (z. B. Konten von vor der Einführung der Codes) */
+let ACT=null;
+function activateScreen(u,t){ACT={u,t};const h=$('sitepick');$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
+ h.innerHTML=`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>Konto freischalten</h1>
+ <p class="muted">Hallo ${E((u.displayName||'').split(' ')[0])}, gib einmalig den Aktivierungscode von <b>${E(t.name||'deinem Autohaus')}</b> ein.</p>
+ <p class="msg" id="mAct" role="alert" style="width:100%"></p>
+ <input id="actCode" class="act-in" maxlength="9" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" aria-label="Aktivierungscode" onkeydown="if(event.key==='Enter')activate()">
+ <button class="btn p" id="actBtn" style="width:100%;justify-content:center;padding:12px" onclick="activate()">Freischalten</button>
+ <p class="hint" style="margin:0">Den Code bekommst du von deinem Autohaus.</p>
+ <button class="link sp-out" onclick="logout()">Abmelden</button></div>`;setTimeout(()=>{const i=$('actCode');if(i)i.focus()},50)}
+async function activate(){if(!ACT)return;const{u,t}=ACT,code=normCode($('actCode').value);if(code.length<6)return msg('mAct','Bitte den 6-stelligen Code eingeben.');
+ busy('actBtn',true,'Wird geprüft …');
+ try{await memRef(t,u.uid).set({code,email:u.email,name:u.displayName||'',at:new Date().toISOString()});try{localStorage.setItem('tqsMem:'+t.id+':'+u.uid,'1')}catch(e){}
+  ACT=null;$('sitepick').hidden=true;$('sitepick').innerHTML='';S.pickSite=true;useTenant(t);enterApp();toast('Konto freigeschaltet.')}
+ catch(e){busy('actBtn',false,'Freischalten');msg('mAct',e&&e.code==='permission-denied'?'Der Code stimmt nicht. Bitte prüfen oder beim Autohaus nachfragen.':errText(e))}}
 /* Erstes Autohaus, noch im alten Bestand: sobald der Entwickler die Daten übernommen hat, neu laden → ab dann neuer Bereich */
 function legacyWatch(){unsubs.push(rootDb.doc('domains/'+LEGACY_DOM).onSnapshot(s=>{if(s.exists&&!S.dev&&!TEN)location.reload()},()=>{}))}
 /* Daten des geöffneten Autohauses abbestellen und leeren (beim Abmelden und beim Wechsel in der Kundenübersicht) */

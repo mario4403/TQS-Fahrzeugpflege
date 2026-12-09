@@ -129,6 +129,22 @@ ${body}` : ''}
   return { to: person.email, subject, text, html, count: n };
 }
 
+/* E-Mail mit dem Aktivierungscode eines Autohauses */
+export function codeMail(d) {
+  const code = String(d.code || ''), fmt = code.slice(0, 3) + '-' + code.slice(3), F = "font-family:Inter,Segoe UI,Arial,sans-serif";
+  const subject = `Aktivierungscode für ${d.name}: ${fmt}`;
+  const text = `Aktivierungscode für ${d.name}\n\n${fmt}\n\nMitarbeiter mit einer E-Mail-Adresse @${d.domain} geben diesen Code einmalig bei der Registrierung ein.\n\n${APP_URL}`;
+  const html = `<!doctype html><html lang="de"><body style="margin:0;background:#f2f5f8"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5f8"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;border:1px solid #e3e8ee"><tr><td style="padding:28px;${F};color:#0e1a24">
+<div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0c6fa4">Fahrzeugpflege · Neues Autohaus</div>
+<div style="font-size:22px;font-weight:700;margin:6px 0 18px">${esc(d.name)}</div>
+<div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:.14em;text-align:center;padding:18px;border-radius:12px;background:#e8f2f8;color:#0c6fa4;border:1px dashed #0c6fa4">${esc(fmt)}</div>
+<p style="font-size:15px;line-height:1.55;margin:18px 0 0">Mitarbeiter mit einer E-Mail-Adresse <b>@${esc(d.domain)}</b> geben diesen Code einmalig bei der Registrierung ein.</p>
+<p style="font-size:13px;line-height:1.5;color:#8592a0;margin:14px 0 0">Den Code findest du auch jederzeit in der Kundenübersicht der App.</p>
+</td></tr></table></td></tr></table></body></html>`;
+  return { to: d.to, subject, text, html };
+}
+
 /* Hauptprogramm
    Läuft für jedes Autohaus (autohaeuser/{id}/…) einzeln. Solange das erste Autohaus seine Daten noch im alten
    Bereich hat (domains/<LEGACY_DOM> fehlt), wird zusätzlich der alte Bestand ganz oben verarbeitet. */
@@ -155,6 +171,16 @@ async function main() {
   if (canSend) {
     const nodemailer = (await import('nodemailer')).default;
     transport = nodemailer.createTransport({ host: smtp.host, port: smtp.port, secure: smtp.port === 465, auth: { user: smtp.user, pass: smtp.pass } });
+  }
+
+  /* Aktivierungscodes neuer Autohäuser an den Entwickler (Aufträge aus der Kundenübersicht, devmail/{id}) */
+  const dm = await db.collection('devmail').where('sent', '==', false).get();
+  for (const d of dm.docs) {
+    const m = codeMail(d.data());
+    if (!m.to) continue;
+    if (!canSend) { console.log(`--- ${m.to}: ${m.subject}`); continue; }
+    try { await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: m.html }); await d.ref.update({ sent: true, sentAt: new Date().toISOString() }); console.log(`Aktivierungscode ${d.id}: verschickt.`); }
+    catch (e) { await d.ref.update({ err: String(e && e.message || e).slice(0, 200) }); console.error(`Aktivierungscode ${d.id}: Fehler – ${e && e.message}`); }
   }
 
   for (const sc of scopes) {
