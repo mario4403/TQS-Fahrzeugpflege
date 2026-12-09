@@ -1,0 +1,59 @@
+Umstellung auf Firebase „Blaze“ – E-Mails direkt aus Firebase
+==============================================================
+
+Was danach anders ist
+- Der Aktivierungscode eines neuen Autohauses kommt SOFORT per E-Mail (statt bis zu 1 Stunde später).
+- Die Erinnerungs-E-Mails verschickt Firebase selbst, stündlich wie bisher.
+- GitHub wird für nichts mehr gebraucht.
+Alles ist schon vorbereitet (Ordner „functions“). Bis zur Umstellung läuft alles weiter wie jetzt.
+
+Kosten
+- Blaze = „Bezahlung nach Nutzung“, Kreditkarte nötig. Es gibt ein monatliches Gratis-Kontingent.
+  Ein paar Code-E-Mails und ein Lauf pro Stunde liegen bei dieser App weit darunter → normalerweise 0 €.
+- Sicherheit: ein Budget mit Warnung anlegen (Schritt 1).
+
+1. Blaze aktivieren + Budget
+   Firebase-Konsole → links unten „Spark“ / „Upgrade“ → Blaze wählen → Rechnungskonto anlegen.
+   Dann: Google Cloud Console → Abrechnung → Budgets und Benachrichtigungen → Budget z. B. 5 € mit E-Mail-Warnung.
+
+2. Standort der Datenbank prüfen
+   Firebase-Konsole → Firestore Database → oben steht der Standort (z. B. „eur3“ oder „europe-west3“).
+   In functions/index.js steht region: 'europe-west1'. Passt für eur3 und Europa.
+   Steht dort etwas außerhalb Europas, bitte kurz melden – dann passe ich die Zeile an.
+
+3. Gmail-Zugangsdaten bei Firebase hinterlegen (einmalig, wie bisher bei GitHub)
+   In der Eingabeaufforderung im Ordner „Fahrzeugpflege“:
+      firebase functions:secrets:set SMTP_USER
+         → die Gmail-Adresse eingeben, von der die E-Mails kommen (dieselbe wie bei GitHub)
+      firebase functions:secrets:set SMTP_PASS
+         → das Gmail-App-Passwort eingeben (16 Zeichen, dasselbe wie bei GitHub)
+   (Beim Tippen ist nichts zu sehen – das ist normal.)
+
+4. Funktionen installieren und veröffentlichen
+      cd functions
+      npm install
+      cd ..
+      firebase deploy --only functions
+   Beim ersten Mal fragt Firebase evtl., ob Dienste aktiviert werden sollen → mit „Y“ bestätigen.
+   Dauert ein paar Minuten. Am Ende stehen „erinnerungen“ und „aktivierungscode“ als erfolgreich da.
+
+5. GitHub-Lauf abschalten (WICHTIG, sonst kommen Erinnerungen doppelt)
+   GitHub → Repository → Actions → links „Erinnerungs-E-Mails“ → rechts „…“ → „Disable workflow“.
+
+6. Testen
+   - App → Kundenübersicht → bei einem Autohaus „Bearbeiten“ → „Neuen Code erzeugen“
+     → die E-Mail mit dem Code sollte nach wenigen Sekunden da sein.
+   - Protokolle: Firebase-Konsole → Functions → „Logs“.
+
+7. Aufräumen (wenn alles läuft)
+   - Google Cloud Console → IAM → Dienstkonten → den Schlüssel löschen, der als
+     FIREBASE_SERVICE_ACCOUNT bei GitHub eingetragen war (wird nicht mehr gebraucht).
+   - GitHub → Settings → Secrets: alle Einträge löschen.
+
+Hinweis
+- Nach dem kompletten Wechsel zeigen die Links in den E-Mails auf https://tqs-fahrzeugpflege.web.app
+  (eingestellt in functions/.env). Bei einer eigenen Domain dort ändern und Schritt 4 wiederholen.
+- Ab jetzt veröffentlichst du so:  firebase deploy --only hosting   (App)
+                                   firebase deploy --only firestore:rules   (Regeln)
+                                   firebase deploy --only functions   (E-Mails)
+  Nicht einfach „firebase deploy“ ohne --only, solange Blaze nicht aktiv ist.

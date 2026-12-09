@@ -1,5 +1,6 @@
 /* Fahrzeugpflege – Erinnerungs-E-Mails
-   Läuft stündlich per GitHub Actions (.github/workflows/erinnerungen.yml).
+   Läuft stündlich per GitHub Actions (.github/workflows/erinnerungen.yml) – oder, nach dem Wechsel auf Firebase (Blaze),
+   als Firebase-Funktion (functions/index.js, dort liegt eine Kopie dieser Datei).
    Ablauf:
    1. settings/reminders lesen (1 Lesezugriff). Wer hat E-Mails an, ist seine Uhrzeit erreicht, und hat heute noch keine bekommen?
    2. Nur wenn jemand dran ist: Fahrzeuge und offene Maßnahmen lesen, je Person die Liste bauen und per SMTP verschicken.
@@ -7,7 +8,7 @@
    Ohne eingerichtete Geheimnisse (Secrets) passiert nichts. Mit DRY_RUN=1 wird nur ins Protokoll geschrieben. */
 
 export const TZ = 'Europe/Vienna';
-const APP_URL = process.env.APP_URL || 'https://mario4403.github.io/TQS-Fahrzeugpflege/';
+const APP_URL = process.env.APP_URL || 'https://mario4403.github.io/TQS-Fahrzeugpflege/'; // Firebase: functions/.env
 const MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function viennaNow(d = new Date()) {
@@ -147,41 +148,43 @@ export function codeMail(d) {
 
 /* Hauptprogramm
    Läuft für jedes Autohaus (autohaeuser/{id}/…) einzeln. Solange das erste Autohaus seine Daten noch im alten
-   Bereich hat (domains/<LEGACY_DOM> fehlt), wird zusätzlich der alte Bestand ganz oben verarbeitet. */
+   Bereich hat (domains/<LEGACY_DOM> fehlt), wird zusätzlich der alte Bestand ganz oben verarbeitet.
+   run() wird von GitHub Actions (main unten) UND von der Firebase-Funktion (functions/index.js) benutzt. */
 const LEGACY_DOM = 'autohaus-reiser.at';
-async function main() {
-  const now = viennaNow(), dry = process.env.DRY_RUN === '1';
-  const sa = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!sa) { console.log('FIREBASE_SERVICE_ACCOUNT ist nicht eingerichtet – nichts zu tun (siehe tools/reminder/README.md).'); return; }
-  const { initializeApp, cert } = await import('firebase-admin/app');
-  const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
-  initializeApp({ credential: cert(JSON.parse(sa)) });
-  const db = getFirestore();
-  const force = process.env.FORCE === '1';
+export function makeMailer(env = process.env, dry = false) {
+  const smtp = { host: env.SMTP_HOST || 'smtp.gmail.com', port: Number(env.SMTP_PORT || 465), user: env.SMTP_USER, pass: env.SMTP_PASS };
+  const from = env.MAIL_FROM || (smtp.user ? `Fahrzeugpflege <${smtp.user}>` : '');
+  const canSend = !dry && !!(smtp.host && smtp.user && smtp.pass);
+  let transport = null;
+  return {
+    canSend,
+    async send(m) {
+      if (!transport) {
+        const nodemailer = (await import('nodemailer')).default;
+        transport = nodemailer.createTransport({ host: smtp.host, port: smtp.port, secure: smtp.port === 465, auth: { user: smtp.user, pass: smtp.pass } });
+      }
+      return transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: m.html });
+    },
+  };
+}
+
+/* Aktivierungscode eines Autohauses an den Entwickler (Auftrag devmail/{id} aus der Kundenübersicht) */
+export async function sendCode(ref, data, mailer) {
+  const m = codeMail(data);
+  if (!m.to || data.sent) return false;
+  if (!mailer.canSend) { console.log(`--- ${m.to}: ${m.subject}`); return false; }
+  try { await mailer.send(m); await ref.update({ sent: true, sentAt: new Date().toISOString() }); console.log(`Aktivierungscode ${ref.id}: verschickt.`); return true; }
+  catch (e) { await ref.update({ err: String(e && e.message || e).slice(0, 200) }); console.error(`Aktivierungscode ${ref.id}: Fehler – ${e && e.message}`); return false; }
+}
+
+export async function run(db, FieldValue, mailer, { force = false, now = viennaNow(), codes = true } = {}) {
   if (force) console.log('Testlauf: E-Mail wird an alle Empfänger geschickt, auch wenn sie heute schon eine bekommen haben.');
+  if (!mailer.canSend) console.log('Versand aus (DRY_RUN oder SMTP nicht eingerichtet) – es wird nur protokolliert.');
+
+  if (codes) for (const d of (await db.collection('devmail').where('sent', '==', false).get()).docs) await sendCode(d.ref, d.data(), mailer);
 
   const scopes = (await db.collection('autohaeuser').get()).docs.map(d => ({ pre: `autohaeuser/${d.id}/`, name: d.data().name || d.id }));
   if (!(await db.doc(`domains/${LEGACY_DOM}`).get()).exists) scopes.push({ pre: '', name: 'Bestand vor der Aufteilung' });
-
-  const smtp = { host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 465), user: process.env.SMTP_USER, pass: process.env.SMTP_PASS };
-  const from = process.env.MAIL_FROM || (smtp.user ? `Fahrzeugpflege <${smtp.user}>` : '');
-  const canSend = !dry && smtp.host && smtp.user && smtp.pass;
-  if (!canSend) console.log(dry ? 'DRY_RUN: es wird nichts verschickt.' : 'SMTP ist nicht eingerichtet – es wird nichts verschickt.');
-  let transport = null;
-  if (canSend) {
-    const nodemailer = (await import('nodemailer')).default;
-    transport = nodemailer.createTransport({ host: smtp.host, port: smtp.port, secure: smtp.port === 465, auth: { user: smtp.user, pass: smtp.pass } });
-  }
-
-  /* Aktivierungscodes neuer Autohäuser an den Entwickler (Aufträge aus der Kundenübersicht, devmail/{id}) */
-  const dm = await db.collection('devmail').where('sent', '==', false).get();
-  for (const d of dm.docs) {
-    const m = codeMail(d.data());
-    if (!m.to) continue;
-    if (!canSend) { console.log(`--- ${m.to}: ${m.subject}`); continue; }
-    try { await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: m.html }); await d.ref.update({ sent: true, sentAt: new Date().toISOString() }); console.log(`Aktivierungscode ${d.id}: verschickt.`); }
-    catch (e) { await d.ref.update({ err: String(e && e.message || e).slice(0, 200) }); console.error(`Aktivierungscode ${d.id}: Fehler – ${e && e.message}`); }
-  }
 
   for (const sc of scopes) {
     const ref = db.doc(`${sc.pre}settings/reminders`);
@@ -202,9 +205,9 @@ async function main() {
       const list = listFor(p, vehicles, tasks, now.day, sites), upd = {};
       if (!list.length && !p.empty) { upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = 0; await ref.update(upd); console.log(`${p.email}: nichts fällig, keine E-Mail.`); continue; }
       const m = buildMail(p, list, now.day);
-      if (!canSend) { console.log(`--- ${m.to}: ${m.subject}\n${m.text}`); continue; }
+      if (!mailer.canSend) { console.log(`--- ${m.to}: ${m.subject}\n${m.text}`); continue; }
       try {
-        await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: m.html });
+        await mailer.send(m);
         sent++; upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = m.count; upd[`r.${p.uid}.err`] = FieldValue.delete();
         console.log(`${m.to}: verschickt (${m.count}).`);
       } catch (e) {
@@ -215,6 +218,16 @@ async function main() {
     }
     await ref.set({ run: { at: new Date().toISOString(), sent } }, { merge: true });
   }
+}
+
+/* Aufruf über GitHub Actions */
+async function main() {
+  const sa = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!sa) { console.log('FIREBASE_SERVICE_ACCOUNT ist nicht eingerichtet – nichts zu tun (siehe tools/reminder/README.md).'); return; }
+  const { initializeApp, cert } = await import('firebase-admin/app');
+  const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
+  initializeApp({ credential: cert(JSON.parse(sa)) });
+  await run(getFirestore(), FieldValue, makeMailer(process.env, process.env.DRY_RUN === '1'), { force: process.env.FORCE === '1' });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });

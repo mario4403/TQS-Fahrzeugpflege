@@ -1226,13 +1226,14 @@ async function devSave(id){const t=id&&DEVL.list.find(x=>x.id===id),name=$('dvNa
    await devHome();devCodeModal(name,code,true);return}
   closeM();devHome()}
  catch(e){console.error(e);busy('dvSave',false,t?'Speichern':'Anlegen');err('Speichern nicht möglich ('+(e.code||e.message||e)+'). Sind die neuen Firestore-Regeln eingetragen?')}}
-/* Code-E-Mail an den Entwickler: Auftrag in devmail/{id}; verschickt wird mit dem stündlichen Erinnerungs-Lauf (tools/reminder/send.mjs) */
+/* Code-E-Mail an den Entwickler: Auftrag in devmail/{id}. Verschickt wird er von der Firebase-Funktion „aktivierungscode“ (sofort)
+   bzw. bis zur Umstellung auf Blaze vom stündlichen Erinnerungs-Lauf über GitHub (tools/reminder/send.mjs). */
 async function codeMail(id,name,domain,code){try{await rootDb.doc('devmail/'+id).set({to:S.acct.email,name,domain,code,at:new Date().toISOString(),sent:false})}catch(e){console.warn('Code-E-Mail nicht vorgemerkt',e)}}
 function copyCode(c){const t=fmtCode(c);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Code '+t+' kopiert.'),()=>toast('Code: '+t))}
 function devCodeModal(name,code,fresh,note){modal(`<header><div style="flex:1"><h3>Aktivierungscode</h3><span class="muted">${E(name)}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb">${note?`<p class="msg okm" style="display:block">${E(note)}</p>`:''}<div class="code-big">${E(fmtCode(code))}</div>
  <p>Die Mitarbeiter von <b>${E(name)}</b> geben diesen Code einmalig bei der Registrierung ein.</p>
- ${fresh?`<p class="hint">Du bekommst den Code zusätzlich per E-Mail an <b>${E(S.acct.email)}</b> – mit dem nächsten stündlichen Lauf der Erinnerungs-E-Mails.</p>`:''}</div>
+ ${fresh?`<p class="hint">Du bekommst den Code zusätzlich per E-Mail an <b>${E(S.acct.email)}</b>.</p>`:''}</div>
  <footer><button class="btn" onclick="copyCode('${E(code)}')">Kopieren</button><button class="btn p" onclick="closeM()">Fertig</button></footer>`)}
 async function devNewCode(id){const t=DEVL.list.find(x=>x.id===id);if(!t)return;if(t.code&&!confirm('Neuen Code erzeugen? Der alte Code funktioniert dann für neue Registrierungen nicht mehr.'))return;
  const code=newCode();try{await rootDb.doc('autohaeuser/'+id).set({code},{merge:true});await codeMail(id,t.name||id,t.domain,code);await devHome();devCodeModal(t.name||id,code,true)}
