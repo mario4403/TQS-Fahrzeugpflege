@@ -146,6 +146,20 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .sp-btn{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border-radius:14px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font:inherit;font-size:17px;cursor:pointer;text-align:left;min-height:58px}
 .sp-btn:hover,.sp-btn:focus-visible{border-color:var(--ac);background:var(--grb);outline:0}.sp-btn .ic{width:20px;height:20px;color:var(--ac)}.sp-btn small{margin-left:auto;color:var(--mu);font-size:13px}
 .sp-out{margin-top:10px;font-size:13px;color:var(--mu)}
+/* Entwickler: Kundenübersicht */
+#devhome:not([hidden]){position:fixed;inset:0;z-index:20;overflow:auto;padding:max(28px,env(safe-area-inset-top,0px)) 18px 28px;background:radial-gradient(1200px 600px at 20% 0%,rgba(240,169,46,.18),transparent 60%),var(--nav,#14202b)}
+.dv-box{width:min(780px,100%);margin:0 auto;background:var(--sf);color:var(--tx);border-radius:20px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px;animation:pgIn var(--t3,.3s) var(--ease,ease) both}
+.dv-top{display:flex;align-items:center;gap:14px}.dv-top>div{flex:1;min-width:0}.dv-top h1{margin:0;font-size:22px}.dv-top p{margin:2px 0 0;font-size:13.5px}.dv-top .mk{width:44px;height:44px;border-radius:12px;flex:none}
+.dv-h{display:flex;align-items:center;gap:10px;margin-top:6px}.dv-h h2{margin:0;font-size:15px;flex:1}
+.dv-list{display:flex;flex-direction:column;gap:10px}
+.dv-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--bd);border-radius:14px;transition:border-color var(--t1,.15s) var(--ease-io,ease),background var(--t1,.15s) var(--ease-io,ease)}
+.dv-row:hover{border-color:var(--ac);background:var(--grb)}
+.dv-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--grb);color:var(--ac);font-weight:700;flex:none}
+.dv-t{flex:1;min-width:0}.dv-t b{display:block;font-size:16px}.dv-t small{color:var(--mu);font-size:13px}
+.dv-mig{border:1px dashed var(--ac);background:var(--grb);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}.dv-mig p{margin:0;font-size:14px}.dv-mig div{display:flex;gap:8px;flex-wrap:wrap}
+.dv-empty{padding:22px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:14px}
+@media(max-width:560px){.dv-box{padding:20px 16px}.dv-top{flex-wrap:wrap}.dv-top h1{font-size:20px}.dv-top>div{flex-basis:calc(100% - 60px)}.dv-top>.btn{margin-left:58px}.dv-row{flex-wrap:wrap}.dv-t{flex-basis:calc(100% - 56px)}.dv-row .btn{flex:1;justify-content:center}}
+.devbar{border-color:var(--wa,#f2a93b)}.devbar .ic{color:var(--wa,#f2a93b)}
 .scnear{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.scnear .btn{justify-content:flex-start;text-align:left;height:auto;padding:10px 12px;gap:10px}.scnear mark{background:var(--wab,#fde7b0);color:inherit;border-radius:3px;padding:0 1px}
 .autob{align-self:flex-start;width:max-content;text-transform:none;letter-spacing:0;display:inline-block;margin-left:6px;font-size:10.5px;font-weight:600;color:var(--ac);background:var(--grb);border-radius:999px;padding:1px 7px;vertical-align:middle}
 .vinfo{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mu);background:var(--grb);border-radius:10px;padding:8px 10px;margin-top:-4px}.vinfo .ic{flex:0 0 auto;width:16px;height:16px;color:var(--ac);margin-top:1px}
@@ -724,6 +738,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 <div id="boot"><p>Wird geladen …</p></div>
 
 <div id="sitepick" hidden></div>
+<div id="devhome" hidden></div>
 <div id="auth" hidden>
  <aside class="a-side">
   <div class="brand"><svg class="mk" viewBox="0 0 120 120" role="img" aria-label="Fahrzeugpflege"><rect width="120" height="120" rx="27" fill="#0c6fa4"/><g transform="translate(13.2 13.2) scale(.78)"><path d="M48.96 7.14A54 54 0 0 1 71.04 7.14L68.18 20.85A40 40 0 0 0 51.82 20.85Z" fill="#ffffff"/><path d="M76.87 8.70A54 54 0 0 1 95.99 19.74L86.66 30.18A40 40 0 0 0 72.49 22.00Z" fill="#ffffff"/><path d="M100.26 24.01A54 54 0 0 1 111.30 43.13L98.00 47.51A40 40 0 0 0 89.82 33.34Z" fill="#f2a93b"/><path d="M112.86 48.96A54 54 0 0 1 112.86 71.04L99.15 68.18A40 40 0 0 0 99.15 51.82Z" fill="#ffffff"/><path d="M111.30 76.87A54 54 0 0 1 100.26 95.99L89.82 86.66A40 40 0 0 0 98.00 72.49Z" fill="#ffffff"/><path d="M95.99 100.26A54 54 0 0 1 76.87 111.30L72.49 98.00A40 40 0 0 0 86.66 89.82Z" fill="#ffffff"/><path d="M71.04 112.86A54 54 0 0 1 48.96 112.86L51.82 99.15A40 40 0 0 0 68.18 99.15Z" fill="#ffffff"/><path d="M43.13 111.30A54 54 0 0 1 24.01 100.26L33.34 89.82A40 40 0 0 0 47.51 98.00Z" fill="#ffffff"/><path d="M19.74 95.99A54 54 0 0 1 8.70 76.87L22.00 72.49A40 40 0 0 0 30.18 86.66Z" fill="#ffffff"/><path d="M7.14 71.04A54 54 0 0 1 7.14 48.96L20.85 51.82A40 40 0 0 0 20.85 68.18Z" fill="#ffffff"/><path d="M8.70 43.13A54 54 0 0 1 19.74 24.01L30.18 33.34A40 40 0 0 0 22.00 47.51Z" fill="#ffffff"/><path d="M24.01 19.74A54 54 0 0 1 43.13 8.70L47.51 22.00A40 40 0 0 0 33.34 30.18Z" fill="#ffffff"/><circle cx="60" cy="60" r="33" fill="#ffffff"/><path d="M45.5 61l9.5 9.5 20-21" fill="none" stroke="#0c6fa4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>Fahrzeugpflege</b></div></div>
@@ -1025,10 +1040,30 @@ let tT;function toast(m,undo){const t=$('toast');t.innerHTML='';const s=document
  t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,undo?8000:3600)}
 
 /* ---------- Konto (Firebase Authentication) ---------- */
-const DOMAIN='@autohaus-reiser.at';
+const LEGACY_DOM='autohaus-reiser.at'; /* Domain des ersten Autohauses (Bestand vor der Aufteilung in Autohäuser) */
 /* Logo: Siegel mit 12 Monatssegmenten (Prüfintervall), ein Segment gelocht, Haken */
 const LOGO='<svg class="mk" viewBox="0 0 120 120" role="img" aria-label="Fahrzeugpflege"><rect width="120" height="120" rx="27" fill="#0c6fa4"/><g transform="translate(13.2 13.2) scale(.78)"><path d="M48.96 7.14A54 54 0 0 1 71.04 7.14L68.18 20.85A40 40 0 0 0 51.82 20.85Z" fill="#ffffff"/><path d="M76.87 8.70A54 54 0 0 1 95.99 19.74L86.66 30.18A40 40 0 0 0 72.49 22.00Z" fill="#ffffff"/><path d="M100.26 24.01A54 54 0 0 1 111.30 43.13L98.00 47.51A40 40 0 0 0 89.82 33.34Z" fill="#f2a93b"/><path d="M112.86 48.96A54 54 0 0 1 112.86 71.04L99.15 68.18A40 40 0 0 0 99.15 51.82Z" fill="#ffffff"/><path d="M111.30 76.87A54 54 0 0 1 100.26 95.99L89.82 86.66A40 40 0 0 0 98.00 72.49Z" fill="#ffffff"/><path d="M95.99 100.26A54 54 0 0 1 76.87 111.30L72.49 98.00A40 40 0 0 0 86.66 89.82Z" fill="#ffffff"/><path d="M71.04 112.86A54 54 0 0 1 48.96 112.86L51.82 99.15A40 40 0 0 0 68.18 99.15Z" fill="#ffffff"/><path d="M43.13 111.30A54 54 0 0 1 24.01 100.26L33.34 89.82A40 40 0 0 0 47.51 98.00Z" fill="#ffffff"/><path d="M19.74 95.99A54 54 0 0 1 8.70 76.87L22.00 72.49A40 40 0 0 0 30.18 86.66Z" fill="#ffffff"/><path d="M7.14 71.04A54 54 0 0 1 7.14 48.96L20.85 51.82A40 40 0 0 0 20.85 68.18Z" fill="#ffffff"/><path d="M8.70 43.13A54 54 0 0 1 19.74 24.01L30.18 33.34A40 40 0 0 0 22.00 47.51Z" fill="#ffffff"/><path d="M24.01 19.74A54 54 0 0 1 43.13 8.70L47.51 22.00A40 40 0 0 0 33.34 30.18Z" fill="#ffffff"/><circle cx="60" cy="60" r="33" fill="#ffffff"/><path d="M45.5 61l9.5 9.5 20-21" fill="none" stroke="#0c6fa4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
-const okDomain=e=>/^[^\s@]+@autohaus-reiser\.at$/i.test(e.trim());
+/* ---------- Autohäuser (Mandanten) ----------
+   Jedes Autohaus hat einen eigenen Bereich in der Datenbank: autohaeuser/{id}/vehicles, …/tasks, …/settings usw.
+   Zu welchem Autohaus eine E-Mail gehört, steht in domains/{domain} → {tid,name}.
+   Der Entwickler-Zugang wird nur über einen Hash erkannt (die Adresse steht nicht im Code).
+   Abgesichert wird das Ganze durch die Firestore-Regeln (firestore.rules), nicht durch diesen Code. */
+const DEV_H='0dee6b94f15dfdbabe98d92b8fe7d78687859720e6af831b7a6dfab33c8d129d';
+let rootDb=null,TEN=null;
+const domOf=e=>((e||'').trim().toLowerCase().split('@')[1]||'');
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function isDevMail(e){try{return(await sha256((e||'').trim().toLowerCase()))===DEV_H}catch(x){return false}}
+/* 'dev' = Entwickler · {id,name,domain} = Autohaus · 'legacy' = erstes Autohaus, Daten noch nicht übernommen · null = kein Firmenkonto */
+async function tenantOf(e){if(await isDevMail(e))return'dev';const d=domOf(e);if(!d||!rootDb)return null;const key='tqsTen:'+d;
+ try{const s=await rootDb.doc('domains/'+d).get();
+  if(s.exists&&s.data().tid){const t={id:s.data().tid,name:s.data().name||'',domain:d};try{localStorage.setItem(key,JSON.stringify(t))}catch(x){}return t}
+  try{localStorage.removeItem(key)}catch(x){}return d===LEGACY_DOM?'legacy':null}
+ catch(err){console.warn('Autohaus nicht ermittelbar',err);let t=null;try{t=JSON.parse(localStorage.getItem(key)||'null')}catch(x){}return t||(d===LEGACY_DOM?'legacy':null)}}
+/* Datenbank-Zugriff auf den Bereich eines Autohauses: db.collection('vehicles') → autohaeuser/{id}/vehicles */
+function scopedDb(base,pre){const w={collection:n=>base.collection(pre+'/'+n),doc:p=>base.doc(pre+'/'+p),__pre:pre};
+ ['enablePersistence','enableNetwork','disableNetwork','waitForPendingWrites','terminate','clearPersistence'].forEach(m=>w[m]=(...a)=>base[m](...a));return w}
+function useTenant(t){TEN=t&&typeof t==='object'?t:null;db=TEN?scopedDb(rootDb,'autohaeuser/'+TEN.id):rootDb}
+const NOT_COMPANY='Kein Firmenkonto! Für diese E-Mail-Adresse ist kein Autohaus freigeschaltet.';
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 const pwOk=p=>p.length>=8&&/[A-Za-zÄÖÜäöüß]/.test(p)&&/\d/.test(p);
 function pwScore(p){let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p)&&/[^A-Za-z0-9]/.test(p))s++;return p?Math.max(1,s):0}
@@ -1041,13 +1076,13 @@ const errText=e=>ERR[e&&e.code]||('Das hat nicht geklappt'+(e&&e.code?' ('+e.cod
 let holdAuth=false;
 
 $('rPw').addEventListener('input',e=>{const s=pwScore(e.target.value),col=['var(--ba)','var(--ba)','var(--wa)','var(--ok)','var(--ok)'];[...$('rMeter').children].forEach((i,k)=>i.style.background=k<s?col[s]:'');$('rPwHint').textContent=e.target.value?(['','Sehr schwach','Schwach','Gut','Stark'][s]+(pwOk(e.target.value)?'':' · mindestens 8 Zeichen, Buchstaben und Ziffern')):'Mindestens 8 Zeichen, mit Buchstaben und Ziffern.'});
-$('rEmail').addEventListener('blur',e=>{const v=e.target.value.trim();if(v&&okMail(v)&&!okDomain(v))msg('mReg','Kein Firmenkonto! Registrierung nur mit deiner Firmen-E-Mail-Adresse möglich.')});
+$('rEmail').addEventListener('blur',async e=>{const v=e.target.value.trim();if(v&&okMail(v)&&!(await tenantOf(v)))msg('mReg',NOT_COMPANY)});
 
 $('fReg').addEventListener('submit',async e=>{e.preventDefault();msg('mReg','');
  const first=$('rFirst').value.trim(),last=$('rLast').value.trim(),email=$('rEmail').value.trim().toLowerCase(),pw=$('rPw').value,pw2=$('rPw2').value;
  if(!first||!last)return msg('mReg','Bitte Vor- und Nachnamen eingeben.');
  if(!okMail(email))return msg('mReg','Bitte eine gültige E-Mail-Adresse eingeben.');
- if(!okDomain(email))return msg('mReg','Kein Firmenkonto! Registrierung nur mit deiner Firmen-E-Mail-Adresse möglich.');
+ if(!(await tenantOf(email)))return msg('mReg',NOT_COMPANY);
  if(!pwOk(pw))return msg('mReg','Das Passwort braucht mindestens 8 Zeichen, mit Buchstaben und Ziffern.');
  if(pw!==pw2)return msg('mReg','Die Passwörter stimmen nicht überein.');
  if(!$('rAgree').checked)return msg('mReg','Bitte bestätige die dienstliche Nutzung.');
@@ -1060,19 +1095,20 @@ $('fReg').addEventListener('submit',async e=>{e.preventDefault();msg('mReg','');
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();msg('mLogin','');
  const email=$('lEmail').value.trim().toLowerCase(),pw=$('lPw').value;
  if(!okMail(email))return msg('mLogin','Bitte eine gültige E-Mail-Adresse eingeben.');
- if(!okDomain(email))return msg('mLogin','Kein Firmenkonto! Anmeldung nur mit deiner Firmen-E-Mail-Adresse möglich.');
  if(!pw)return msg('mLogin','Bitte das Passwort eingeben.');
+ busy('lBtn',true,'Anmelden …');const ten=await tenantOf(email);busy('lBtn',false,'Anmelden');
+ if(!ten)return msg('mLogin',NOT_COMPANY);
  busy('lBtn',true,'Anmelden …');holdAuth=true;
  try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   const c=await auth.signInWithEmailAndPassword(email,pw);
   if(!c.user.emailVerified){try{await c.user.sendEmailVerification()}catch(x){}await auth.signOut();msg('mLogin','Bitte bestätige zuerst deine E-Mail-Adresse. Wir haben dir den Bestätigungslink erneut geschickt (auch im Spam-Ordner nachsehen).');return}
-  $('lPw').value='';holdAuth=false;actNow(true);S.pickSite=true;signedIn(c.user)}
+  $('lPw').value='';holdAuth=false;actNow(true);S.pickSite=true;signedIn(c.user,ten)}
  catch(err){msg('mLogin',errText(err))}
  finally{holdAuth=false;busy('lBtn',false,'Anmelden')}});
 
 $('fReset').addEventListener('submit',async e=>{e.preventDefault();msg('mReset','');
  const email=$('xEmail').value.trim().toLowerCase();
- if(!okDomain(email))return msg('mReset','Kein Firmenkonto! Nur mit deiner Firmen-E-Mail-Adresse möglich.');
+ if(!(await tenantOf(email)))return msg('mReset',NOT_COMPANY);
  try{await auth.sendPasswordResetEmail(email);msg('mReset','Falls zu '+email+' ein Konto existiert, ist der Link zum Zurücksetzen jetzt unterwegs. Bitte Postfach prüfen.',1)}
  catch(err){msg('mReset',err.code==='auth/user-not-found'?'Falls zu dieser E-Mail ein Konto existiert, ist der Link jetzt unterwegs.':errText(err))}});
 
@@ -1124,12 +1160,79 @@ function actAge(){let t=0;try{t=+localStorage.getItem('tqsAct')||0}catch(e){}ret
 function sessCheck(){if(DEMO)return;if(S.acct&&actAge()>SESS){autoOut=true;auth.signOut()}}
 ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(S.acct&&!document.hidden)actNow()},{passive:true,capture:true}));
 setInterval(sessCheck,30e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sessCheck()});
+/* ---------- Entwickler: Kundenübersicht ----------
+   Nur für den Entwickler-Zugang: alle Autohäuser sehen, neue anlegen, bearbeiten und jedes wie ein Mitarbeiter öffnen. */
+let DEVL=null;
+const FREEMAIL=['gmail.com','googlemail.com','gmx.at','gmx.net','gmx.de','outlook.com','hotmail.com','live.com','live.at','yahoo.com','yahoo.de','icloud.com','me.com','web.de','aon.at','a1.net','chello.at','t-online.de','proton.me','protonmail.com'];
+const devBar=()=>S.dev&&!DEMO?`<div class="demobar devbar">${IC.set||''}<span><b>Entwicklermodus</b> – ${E(TEN?TEN.name:'Erstes Autohaus (alter Bestand)')}</span><button class="btn sm" onclick="devBack()">Zur Kundenübersicht</button></div>`:'';
+function devHtml(){const L=DEVL&&DEVL.list,mig=DEVL&&DEVL.legacy&&!L.some(t=>t.domain===LEGACY_DOM);
+ return`<div class="dv-box"><div class="dv-top">${LOGO}<div><h1>Kundenübersicht</h1><p class="muted">Entwickler-Zugang · ${E(S.acct?S.acct.email:'')}</p></div><button class="btn sm" onclick="logout()">Abmelden</button></div>
+ ${mig?`<div class="dv-mig"><b>Bestehende Daten übernehmen</b><p>Die Daten des ersten Autohauses (<b>@${LEGACY_DOM}</b>) liegen noch im alten Bereich. Übernimm sie in einen eigenen Autohaus-Bereich – danach arbeiten alle Mitarbeiter automatisch dort. Die alten Daten bleiben als Sicherung erhalten.</p>
+  <div><button class="btn p sm" onclick="devMigModal()">Daten übernehmen …</button><button class="btn sm" onclick="devOpen('legacy')">Alten Bestand öffnen</button></div></div>`:''}
+ <div class="dv-h"><h2>Autohäuser${L?' ('+L.length+')':''}</h2><button class="btn p sm" onclick="devEdit()">${IC.plus||''} Neues Autohaus</button></div>
+ <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>`<div class="dv-row"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(t.n===1?' Fahrzeug':' Fahrzeuge')}</small></div><button class="btn sm" onclick="devEdit('${E(t.id)}')">Bearbeiten</button><button class="btn p sm" onclick="devOpen('${E(t.id)}')">Öffnen</button></div>`).join('')}</div></div>`}
+function devPaint(){const h=$('devhome');if(!h.hidden)h.innerHTML=devHtml()}
+async function devHome(){dataReset();useTenant(null);$('auth').hidden=true;$('boot').hidden=true;const h=$('devhome');h.hidden=false;DEVL=null;devPaint();
+ try{const[ts,leg]=await Promise.all([rootDb.collection('autohaeuser').get(),rootDb.collection('vehicles').limit(1).get().catch(()=>null)]);
+  DEVL={list:ts.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de')),legacy:!!(leg&&leg.docs.length)}}
+ catch(e){console.error(e);DEVL={list:[],legacy:false,err:'Kein Zugriff auf die Autohäuser. Sind die neuen Firestore-Regeln eingetragen?'}}
+ devPaint();
+ for(const t of DEVL.list){try{const q=rootDb.collection('autohaeuser/'+t.id+'/vehicles');t.n=q.count?(await q.count().get()).data().count:(await q.get()).size}catch(e){t.n='?'}devPaint()}}
+function devOpen(id){const t=id==='legacy'?'legacy':DEVL&&DEVL.list.find(x=>x.id===id);if(!t)return;
+ useTenant(t==='legacy'?null:{id:t.id,name:t.name||t.id,domain:t.domain});$('devhome').hidden=true;S.view='dash';S.pickSite=true;enterApp()}
+function devBack(){if(typeof sdDirty==='function'&&S.view==='set'&&sdDirty()&&!confirm('Ungespeicherte Änderungen in den Einstellungen verwerfen?'))return;devHome()}
+const slugOf=t=>(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'autohaus';
+const normDom=d=>(d||'').trim().toLowerCase().replace(/^.*@/,'').replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/^www\./,'');
+function devEdit(id){const t=id&&DEVL.list.find(x=>x.id===id);
+ modal(`<header><div style="flex:1"><h3>${t?'Autohaus bearbeiten':'Neues Autohaus'}</h3>${t?`<span class="muted">ID: <span class="mono">${E(t.id)}</span></span>`:''}</div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
+ <div class="sb"><p class="msg" id="mDv" role="alert"></p>
+ <label class="f">Name<input id="dvName" value="${E(t?t.name||'':'')}" placeholder="z. B. Autohaus Muster"></label>
+ <label class="f">E-Mail-Domain der Mitarbeiter<input id="dvDom" value="${E(t?t.domain||'':'')}" placeholder="z. B. autohaus-muster.at" autocapitalize="off" spellcheck="false"></label>
+ <span class="hint">Nur wer eine E-Mail-Adresse mit dieser Domain hat (z. B. vorname.nachname@autohaus-muster.at), kann sich bei diesem Autohaus registrieren und anmelden.</span>
+ ${t?'':`<label class="f">Erster Standort<input id="dvSite" placeholder="z. B. Salzburg"></label><span class="hint">Weitere Standorte kann das Autohaus später selbst hinzufügen.</span>`}</div>
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="dvSave" onclick="devSave(${t?`'${E(t.id)}'`:''})">${t?'Speichern':'Anlegen'}</button></footer>`)}
+async function devSave(id){const t=id&&DEVL.list.find(x=>x.id===id),name=$('dvName').value.trim(),dom=normDom($('dvDom').value),site=$('dvSite')?$('dvSite').value.trim():'',err=x=>msg('mDv',x);
+ if(!name)return err('Bitte einen Namen eingeben.');
+ if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom))return err('Bitte eine gültige Domain eingeben, z. B. autohaus-muster.at');
+ if(FREEMAIL.includes(dom))return err('@'+dom+' ist ein öffentlicher E-Mail-Anbieter – dann könnte sich jeder registrieren. Bitte die Firmen-Domain des Autohauses verwenden.');
+ const other=DEVL.list.find(x=>x.domain===dom&&x.id!==id);if(other)return err('Diese Domain gehört schon zu „'+(other.name||other.id)+'“.');
+ if(!t&&dom===LEGACY_DOM&&DEVL.legacy)return err('Für @'+LEGACY_DOM+' bitte „Daten übernehmen“ verwenden, damit der bestehende Bestand mitkommt.');
+ busy('dvSave',true,'Speichern …');
+ try{const d=await rootDb.doc('domains/'+dom).get();if(d.exists&&d.data().tid!==id){busy('dvSave',false,t?'Speichern':'Anlegen');return err('Diese Domain ist schon einem Autohaus zugeordnet.')}
+  if(t){await rootDb.doc('autohaeuser/'+id).set({name,domain:dom},{merge:true});await rootDb.doc('domains/'+dom).set({tid:id,name});if(t.domain&&t.domain!==dom)await rootDb.doc('domains/'+t.domain).delete();toast('Gespeichert.')}
+  else{const ids=new Set(DEVL.list.map(x=>x.id));let nid=slugOf(name),k=2;while(ids.has(nid))nid=slugOf(name)+'-'+k++;
+   await rootDb.doc('autohaeuser/'+nid).set({name,domain:dom,created:new Date().toISOString(),by:S.acct.email});
+   if(site)await rootDb.doc('autohaeuser/'+nid+'/settings/cfg').set({sites:[site]},{merge:true});
+   await rootDb.doc('domains/'+dom).set({tid:nid,name});toast('„'+name+'“ angelegt. Mitarbeiter mit @'+dom+' können sich jetzt registrieren.')}
+  closeM();devHome()}
+ catch(e){console.error(e);busy('dvSave',false,t?'Speichern':'Anlegen');err('Speichern nicht möglich ('+(e.code||e.message||e)+'). Sind die neuen Firestore-Regeln eingetragen?')}}
+/* Bestand vor der Aufteilung (alte Sammlungen ganz oben) in einen eigenen Autohaus-Bereich kopieren.
+   Erst wenn alles kopiert ist, wird domains/{LEGACY_DOM} angelegt – das ist der Umschalter für die Mitarbeiter. */
+const MIG_COLS=['vehicles','tasks','problems','log','notes','photos','settings'];
+function devMigModal(){modal(`<header><div style="flex:1"><h3>Bestehende Daten übernehmen</h3><span class="muted">@${LEGACY_DOM}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
+ <div class="sb"><p class="msg" id="mDv" role="alert"></p>
+ <label class="f">Name des Autohauses<input id="dvName" value="Autohaus Reiser"></label>
+ <p>Kopiert werden alle Fahrzeuge, Maßnahmen, Probleme, Notizen, Fotos, die Historie und die Einstellungen. Die alten Daten bleiben unverändert als Sicherung erhalten.</p>
+ <p class="hint">Am besten dann machen, wenn gerade niemand in der App arbeitet. Wer die App offen hat, wird nach dem Umschalten automatisch neu geladen.</p>
+ <p id="dvProg" class="muted" aria-live="polite"></p></div>
+ <footer><button class="btn" id="dvCancel" onclick="closeM()">Abbrechen</button><button class="btn p" id="dvSave" onclick="devMigrate()">Jetzt übernehmen</button></footer>`)}
+async function devMigrate(){const name=$('dvName').value.trim()||'Autohaus Reiser',prog=t=>{const p=$('dvProg');if(p)p.textContent=t};
+ if(DEVL.list.some(x=>x.domain===LEGACY_DOM))return msg('mDv','Die Daten wurden bereits übernommen.');
+ const ids=new Set(DEVL.list.map(x=>x.id));let id=slugOf(name),k=2;while(ids.has(id))id=slugOf(name)+'-'+k++;
+ busy('dvSave',true,'Wird übernommen …');busy('dvCancel',true);modalLock=true;let n=0,fail=0,total=0;
+ try{for(const c of MIG_COLS){const s=await rootDb.collection(c).get();total+=s.docs.length;
+   await pool(s.docs.map(d=>async()=>{try{await rootDb.doc('autohaeuser/'+id+'/'+c+'/'+d.id).set(d.data());n++}catch(e){fail++;console.error(c,d.id,e)}prog(`${n} von ${total} Einträgen kopiert …`)}),12)}
+  if(fail)throw new Error(fail+' Einträge konnten nicht kopiert werden');
+  await rootDb.doc('autohaeuser/'+id).set({name,domain:LEGACY_DOM,created:new Date().toISOString(),by:S.acct.email,migrated:new Date().toISOString(),copied:n});
+  await rootDb.doc('domains/'+LEGACY_DOM).set({tid:id,name});
+  modalLock=false;closeM();toast(n+' Einträge übernommen. „'+name+'“ arbeitet ab jetzt im eigenen Bereich.');devHome()}
+ catch(e){console.error(e);modalLock=false;busy('dvSave',false,'Erneut versuchen');busy('dvCancel',false);msg('mDv','Übernahme abgebrochen: '+(e.message||e.code||e)+'. Es wurde noch nichts umgeschaltet – einfach erneut versuchen.')}}
 /* Nach dem Anmelden: Standort wählen */
 function sitePickHtml(){const L=SITES(),n=x=>RAW.veh.filter(v=>!v.archived&&siteOf(v)===x).length;
  return`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>Standort wählen</h1><p class="muted">Hallo ${E((S.acct&&S.acct.name||'').split(' ')[0])}, an welchem Standort arbeitest du heute?</p>
  ${S.cfgOk?`<div class="sp-list">${L.map((x,i)=>`<button class="sp-btn" onclick="pickSite(${i})">${IC.pin}<b>${E(x)}</b>${S.ready.veh?`<small>${n(x)} ${n(x)===1?'Fahrzeug':'Fahrzeuge'}</small>`:''}</button>`).join('')}</div>
  ${L.length>1?`<button class="link" onclick="pickSite(-1)">Alle Standorte anzeigen</button>`:''}`:'<p class="muted">Wird geladen …</p>'}
- <button class="link sp-out" onclick="logout()">Abmelden</button></div>`}
+ ${S.dev?`<button class="link sp-out" onclick="devBack()">← Zur Kundenübersicht</button>`:`<button class="link sp-out" onclick="logout()">Abmelden</button>`}</div>`}
 function pickSite(i){S.pickSite=false;$('sitepick').hidden=true;$('sitepick').innerHTML='';S.view='dash';setSite(i<0?'*':SITES()[i],true)}
 function profileModal(){const a=S.acct;modal(`<header><div class="av" style="width:44px;height:44px;font-size:16px">${E(initials(a.name))}</div><div style="flex:1"><h3>${E(a.name)}</h3><span class="muted">${E(a.email)}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><p class="msg" id="mP" role="alert"></p>
@@ -2688,7 +2791,7 @@ function render(){if(!db||!S.acct||$('app').hidden)return;if(Date.now()<holdR){c
  /* Noch keine Daten (z. B. direkt nach „Aktualisieren“, Zwischenspeicher leer): Ladeanzeige statt lauter Nullen */
  if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){$('main').innerHTML='<div style="display:grid;place-items:center;min-height:50vh;color:var(--mu)"><p>Wird geladen …</p></div>';return}
  const f={dash,tour,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p" onclick="probModal()">${IC.plus} Problem melden</button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett}[S.view]||dash;
- const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');$('main').innerHTML=demoBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
+ const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');$('main').innerHTML=demoBar()+devBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
  if(pv!==lastView){const m=$('main');m.classList.remove('pg-in');if(lastView&&!RM()){void m.offsetWidth;m.classList.add('pg-in');clearTimeout(m._pg);m._pg=setTimeout(()=>m.classList.remove('pg-in'),600)}lastView=pv}document.body.classList.toggle('has-sel',S.selMode);
  if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}else if(e.target.id==='nq'){S.nq=e.target.value;render()}else if(e.target.id==='pkq'){S.pkQ=e.target.value;render()}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
@@ -2723,11 +2826,18 @@ function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=
    Standardwert (6 Wochen) gerechnet und der Plan bei jedem Neuladen umgeschrieben. */
 const srvOk={veh:0,tasks:0,cfg:0};
 async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
-function signedIn(u){S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};enterApp()}
+function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
+ if(S.dev){if(!same||!subscribed)devHome();return}
+ useTenant(t);enterApp();if(t==='legacy')legacyWatch()}
+/* Erstes Autohaus, noch im alten Bestand: sobald der Entwickler die Daten übernommen hat, neu laden → ab dann neuer Bereich */
+function legacyWatch(){unsubs.push(rootDb.doc('domains/'+LEGACY_DOM).onSnapshot(s=>{if(s.exists&&!S.dev&&!TEN)location.reload()},()=>{}))}
+/* Daten des geöffneten Autohauses abbestellen und leeren (beim Abmelden und beim Wechsel in der Kundenübersicht) */
+function dataReset(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];S.log=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.log=[];RAW.notes=[];S.notes=[];
+ S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;lastView=''}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
-function signedOut(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];S.log=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.log=[];RAW.notes=[];S.notes=[];
- const was=!!S.acct||autoOut;S.acct=null;S.pickSite=false;S.cfgOk=0;$('sitepick').hidden=true;$('sitepick').innerHTML='';try{localStorage.removeItem('tqsAct')}catch(e){}$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;$('boot').hidden=true;$('auth').hidden=false;if(was){authTab('login');msg('mLogin',autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',1)}autoOut=false}
+function signedOut(){dataReset();S.dev=false;useTenant(null);DEVL=null;$('devhome').hidden=true;$('devhome').innerHTML='';
+ const was=!!S.acct||autoOut;S.acct=null;try{localStorage.removeItem('tqsAct')}catch(e){}$('boot').hidden=true;$('auth').hidden=false;if(was){authTab('login');msg('mLogin',autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',1)}autoOut=false}
 
 /* ---------- Offline ---------- */
 /* Firebase hält Änderungen ohne Netz zurück und überträgt sie später. Damit die Knöpfe dabei nicht "hängen",
@@ -2744,10 +2854,10 @@ let auth=null;
 (()=>{const fail=t=>{$('boot').innerHTML=`<p style="max-width:520px">${t}</p>`};
  if(typeof firebase==='undefined')return fail('Firebase konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.');
  if(!firebaseConfig.apiKey||/HIER/.test(firebaseConfig.apiKey))return fail('Firebase ist noch nicht eingerichtet: Bitte den <b>firebaseConfig</b>-Block oben in der index.html mit den Werten aus der Firebase-Konsole ersetzen.');
- firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.languageCode='de';db=firebase.firestore();
+ firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.languageCode='de';rootDb=db=firebase.firestore();
  try{if(db.enablePersistence)db.enablePersistence({synchronizeTabs:false}).catch(e=>console.warn('Offline-Speicher nicht verfügbar:',e&&e.code))}catch(e){}
  patchOffline();
- auth.onAuthStateChanged(u=>{if(holdAuth)return;if(u&&u.emailVerified&&okDomain(u.email)){if(actAge()>SESS){autoOut=true;auth.signOut();return}signedIn(u)}else{if(u)auth.signOut();signedOut()}})})();
+ auth.onAuthStateChanged(async u=>{if(holdAuth)return;if(u&&u.emailVerified){const t=await tenantOf(u.email);if(holdAuth||auth.currentUser!==u)return;if(!t){auth.signOut();signedOut();return}if(actAge()>SESS){autoOut=true;auth.signOut();return}signedIn(u,t)}else{if(u)auth.signOut();signedOut()}})})();
 </script>
 </body>
 </html>

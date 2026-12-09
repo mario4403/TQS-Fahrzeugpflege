@@ -129,7 +129,10 @@ ${body}` : ''}
   return { to: person.email, subject, text, html, count: n };
 }
 
-/* Hauptprogramm */
+/* Hauptprogramm
+   Läuft für jedes Autohaus (autohaeuser/{id}/…) einzeln. Solange das erste Autohaus seine Daten noch im alten
+   Bereich hat (domains/<LEGACY_DOM> fehlt), wird zusätzlich der alte Bestand ganz oben verarbeitet. */
+const LEGACY_DOM = 'autohaus-reiser.at';
 async function main() {
   const now = viennaNow(), dry = process.env.DRY_RUN === '1';
   const sa = process.env.FIREBASE_SERVICE_ACCOUNT;
@@ -137,47 +140,55 @@ async function main() {
   const { initializeApp, cert } = await import('firebase-admin/app');
   const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
   initializeApp({ credential: cert(JSON.parse(sa)) });
-  const db = getFirestore(), ref = db.doc('settings/reminders');
-  const rem = (await ref.get()).data() || {};
-  const force = process.env.FORCE === '1', people = due(rem, now, force);
+  const db = getFirestore();
+  const force = process.env.FORCE === '1';
   if (force) console.log('Testlauf: E-Mail wird an alle Empfänger geschickt, auch wenn sie heute schon eine bekommen haben.');
-  console.log(`Wien ${now.day} ${now.hour}:xx – fällige Empfänger: ${people.length}`);
-  if (!people.length) { await ref.set({ run: { at: new Date().toISOString(), sent: 0 } }, { merge: true }); return; }
+
+  const scopes = (await db.collection('autohaeuser').get()).docs.map(d => ({ pre: `autohaeuser/${d.id}/`, name: d.data().name || d.id }));
+  if (!(await db.doc(`domains/${LEGACY_DOM}`).get()).exists) scopes.push({ pre: '', name: 'Bestand vor der Aufteilung' });
 
   const smtp = { host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 465), user: process.env.SMTP_USER, pass: process.env.SMTP_PASS };
   const from = process.env.MAIL_FROM || (smtp.user ? `Fahrzeugpflege <${smtp.user}>` : '');
   const canSend = !dry && smtp.host && smtp.user && smtp.pass;
   if (!canSend) console.log(dry ? 'DRY_RUN: es wird nichts verschickt.' : 'SMTP ist nicht eingerichtet – es wird nichts verschickt.');
-
-  const [cf, vs, ts] = await Promise.all([
-    db.doc('settings/cfg').get(),
-    db.collection('vehicles').get(),
-    db.collection('tasks').where('status', 'in', ['Offen', 'In Bearbeitung']).get(),
-  ]);
-  const sites = ((cf.data() || {}).sites || []).filter(Boolean), vehicles = vs.docs.map(d => d.data()), tasks = ts.docs.map(d => d.data());
-  if (!sites.length) sites.push('Mondsee');
   let transport = null;
   if (canSend) {
     const nodemailer = (await import('nodemailer')).default;
     transport = nodemailer.createTransport({ host: smtp.host, port: smtp.port, secure: smtp.port === 465, auth: { user: smtp.user, pass: smtp.pass } });
   }
-  let sent = 0;
-  for (const p of people) {
-    const list = listFor(p, vehicles, tasks, now.day, sites), upd = {};
-    if (!list.length && !p.empty) { upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = 0; await ref.update(upd); console.log(`${p.email}: nichts fällig, keine E-Mail.`); continue; }
-    const m = buildMail(p, list, now.day);
-    if (!canSend) { console.log(`--- ${m.to}: ${m.subject}\n${m.text}`); continue; }
-    try {
-      await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: m.html });
-      sent++; upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = m.count; upd[`r.${p.uid}.err`] = FieldValue.delete();
-      console.log(`${m.to}: verschickt (${m.count}).`);
-    } catch (e) {
-      upd[`r.${p.uid}.err`] = String(e && e.message || e).slice(0, 200);
-      console.error(`${m.to}: Fehler – ${upd[`r.${p.uid}.err`]}`);
+
+  for (const sc of scopes) {
+    const ref = db.doc(`${sc.pre}settings/reminders`);
+    const rem = (await ref.get()).data() || {};
+    const people = due(rem, now, force);
+    console.log(`[${sc.name}] Wien ${now.day} ${now.hour}:xx – fällige Empfänger: ${people.length}`);
+    if (!people.length) { await ref.set({ run: { at: new Date().toISOString(), sent: 0 } }, { merge: true }); continue; }
+
+    const [cf, vs, ts] = await Promise.all([
+      db.doc(`${sc.pre}settings/cfg`).get(),
+      db.collection(`${sc.pre}vehicles`).get(),
+      db.collection(`${sc.pre}tasks`).where('status', 'in', ['Offen', 'In Bearbeitung']).get(),
+    ]);
+    const sites = ((cf.data() || {}).sites || []).filter(Boolean), vehicles = vs.docs.map(d => d.data()), tasks = ts.docs.map(d => d.data());
+    if (!sites.length) sites.push('Mondsee');
+    let sent = 0;
+    for (const p of people) {
+      const list = listFor(p, vehicles, tasks, now.day, sites), upd = {};
+      if (!list.length && !p.empty) { upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = 0; await ref.update(upd); console.log(`${p.email}: nichts fällig, keine E-Mail.`); continue; }
+      const m = buildMail(p, list, now.day);
+      if (!canSend) { console.log(`--- ${m.to}: ${m.subject}\n${m.text}`); continue; }
+      try {
+        await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: m.html });
+        sent++; upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = m.count; upd[`r.${p.uid}.err`] = FieldValue.delete();
+        console.log(`${m.to}: verschickt (${m.count}).`);
+      } catch (e) {
+        upd[`r.${p.uid}.err`] = String(e && e.message || e).slice(0, 200);
+        console.error(`${m.to}: Fehler – ${upd[`r.${p.uid}.err`]}`);
+      }
+      await ref.update(upd);
     }
-    await ref.update(upd);
+    await ref.set({ run: { at: new Date().toISOString(), sent } }, { merge: true });
   }
-  await ref.set({ run: { at: new Date().toISOString(), sent } }, { merge: true });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
