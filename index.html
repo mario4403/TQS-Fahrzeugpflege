@@ -183,6 +183,8 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .tm-t{flex:1;min-width:0}.tm-row>.btn,.tm-row>.dv-pill{flex:none}.tm-t b{display:block}.tm-t small{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
 .tm-row select{width:auto;flex:none;font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx)}
 .tm-hint{font-size:14px;color:var(--mu);margin:0}
+fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:contents}fieldset.ro .panel{opacity:.72}
+.ro-note{max-width:640px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--grb);font-size:14px;margin-bottom:12px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g2>.f{min-width:0}@media(max-width:560px){.g2{grid-template-columns:1fr}}
 .lg-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;padding:10px 2px;border-bottom:1px solid var(--bd);font-size:14.5px}.lg-row small{color:var(--mu)}
 @media(max-width:560px){.tm-row{flex-wrap:wrap}.tm-t{flex-basis:calc(100% - 52px)}.tm-row .btn,.tm-row select{flex:1}.lg-row{grid-template-columns:1fr}}.devbar .ic{color:var(--wa,#f2a93b)}
@@ -1217,7 +1219,22 @@ const dtAT=v=>{const d=new Date(v);return isNaN(d)?'–':d.toLocaleString('de-AT
 function planTerm(t){const p=planOf(t.plan);if(!p||!t.start)return null;const st=new Date(t.start+'T12:00:00'),now=new Date();
  if(p.days){const end=new Date(st);end.setDate(end.getDate()+p.days);const left=Math.ceil((end-now)/864e5);return{end,label:'Endet am',left,over:left<0}}
  const nx=new Date(st);while(nx<=now)nx.setMonth(nx.getMonth()+p.months);return{end:nx,label:'Nächste Verlängerung',left:Math.ceil((nx-now)/864e5),over:false}}
+/* Zugang laut Abo: status 'active' | 'ending' (gekündigt zum Laufzeitende) | 'blocked' (sofort gesperrt);
+   until = Zeitpunkt, ab dem gesperrt ist (Testphase: Start + 30 Tage; gekündigt: Laufzeitende). Jahresabos ohne until verlängern sich. */
+const untilOf=d=>{const u=d&&d.until;if(!u)return null;const x=u.toDate?u.toDate():new Date(u.seconds?u.seconds*1000:u);return isNaN(x)?null:x};
+const tenExpired=d=>!!d&&(d.status==='blocked'||(!!untilOf(d)&&untilOf(d)<=new Date()));
+function aboUntil(plan,start,status){const p=planOf(plan);if(status==='blocked')return new Date();if(!p||!start)return null;
+ if(p.days){const e=new Date(start+'T00:00:00');e.setDate(e.getDate()+p.days);return e}
+ if(status==='ending'){const t=planTerm({plan,start});return t?new Date(t.end.getFullYear(),t.end.getMonth(),t.end.getDate()):null}return null}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* Einstellungen des Autohauses (Pflegeplan, Grenzwerte, Standorte, Marken, Fahrzeug-Vorgaben) ändern nur Admins.
+   Ohne Rollen (Demo, alter Bestand) dürfen alle. Persönliches (Anzeige, eigene Erinnerungen) darf jeder. */
+const canCfg=()=>!TEN||S.dev||S.role==='admin';
+const needAdmin=()=>{if(canCfg())return false;toast('Nur Admins können die Einstellungen des Autohauses ändern.');return true};
+/* Admins sehen 14 Tage vor dem Ende einen Hinweis */
+const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=untilOf(S.ten);if(!u)return'';const left=Math.ceil((u-new Date())/864e5);if(left>14||left<0)return'';
+ const p=planOf(S.ten.plan),trial=p&&p.days;return`<div class="demobar devbar">${IC.warn||''}<span><b>${trial?'Testphase':'Abo'} endet ${left<=1?'morgen':'in '+left+' Tagen'}</b> (${dAT(ymd(u))}). Danach ist die App für alle gesperrt, die Daten bleiben erhalten.</span>${S.upg?'<span class="dv-pill">angefragt</span>':`<button class="btn sm" onclick="askUpgrade('${trial?'start':(p?p.id:'start')}')">${trial?'Abo abschließen':'Verlängerung anfragen'}</button>`}</div>`};
 
 /* ---------- Fahrzeuglimit laut Abo ----------
    Aktive (nicht archivierte) Fahrzeuge aller Standorte zählen. Ohne Abo (Demo, alter Bestand) kein Limit. */
@@ -1321,7 +1338,9 @@ function devTenantHtml(){const t=DEVL.list.find(x=>x.id===DEVT.id)||{},ov=DEVT.o
    <div class="dv-kv"><span>Aktive Fahrzeuge</span><span><b>${ov?act:'…'}</b>${lim?' / '+lim:''}${over?' <span class="dv-pill warn">über dem Limit</span>':''}</span></div>${lim?`<div class="dv-bar${over?' over':''}"><i style="width:${pct}%"></i></div>`:''}
    ${ov&&ov.upg?`<p class="msg okm" style="display:block;margin:0"><b>Upgrade angefragt:</b> ${E((planOf(ov.upg.plan)||{}).name||ov.upg.plan)} · ${E(ov.upg.by||'')} (${E(ov.upg.email||'')}) am ${dAT(ov.upg.at)}</p>`:''}
    <div class="dv-kv"><span>Abostart</span><span>${dAT(t.start)}</span></div>
-   ${term?`<div class="dv-kv"><span>${term.label}</span><span>${dAT(ymd(term.end))}${term.over?' <span class="dv-pill warn">abgelaufen</span>':term.left<=30?` <span class="dv-pill warn">in ${term.left} Tagen</span>`:''}</span></div>`:''}</div>
+   <div class="dv-kv"><span>Status</span><span>${aboPill(t)}</span></div>
+   ${untilOf(t)?`<div class="dv-kv"><span>Zugang bis</span><span>${dAT(ymd(untilOf(t)))}</span></div>`:''}
+   ${term&&!untilOf(t)?`<div class="dv-kv"><span>${term.label}</span><span>${dAT(ymd(term.end))}${term.over?' <span class="dv-pill warn">abgelaufen</span>':term.left<=30?` <span class="dv-pill warn">in ${term.left} Tagen</span>`:''}</span></div>`:''}</div>
   <div class="dv-card"><h3>Bestand</h3><div class="dv-big">${ov?act:'…'} <small class="muted" style="font-size:15px;font-weight:500">aktiv</small></div>
    <div class="dv-kv"><span>davon Gebrauchtwagen</span><span>${ov?ov.used:'…'}</span></div><div class="dv-kv"><span>davon Elektro</span><span>${ov?ov.ev:'…'}</span></div>
    <div class="dv-kv"><span>Archiviert</span><span>${ov?ov.arch:'…'}</span></div><div class="dv-kv"><span>Offene Probleme</span><span>${ov?ov.prob:'…'}</span></div>
@@ -1351,13 +1370,14 @@ function devTenantHtml(){const t=DEVL.list.find(x=>x.id===DEVT.id)||{},ov=DEVT.o
    Nur für den Entwickler-Zugang: alle Autohäuser sehen, neue anlegen, bearbeiten und jedes wie ein Mitarbeiter öffnen. */
 let DEVL=null;
 const FREEMAIL=['gmail.com','googlemail.com','gmx.at','gmx.net','gmx.de','outlook.com','hotmail.com','live.com','live.at','yahoo.com','yahoo.de','icloud.com','me.com','web.de','aon.at','a1.net','chello.at','t-online.de','proton.me','protonmail.com'];
+const aboPill=t=>tenExpired(t)?`<span class="dv-pill warn">${t.status==='blocked'?'gesperrt':'abgelaufen'}</span>`:t.status==='ending'?'<span class="dv-pill warn">gekündigt</span>':'<span class="dv-pill">aktiv</span>';
 const devBar=()=>S.dev&&!DEMO?`<div class="demobar devbar">${IC.set||''}<span><b>Entwicklermodus</b> – ${E(TEN?TEN.name:'Erstes Autohaus (alter Bestand)')}</span><button class="btn sm" onclick="devBack()">Zur Kundenübersicht</button></div>`:'';
 function devHtml(){const L=DEVL&&DEVL.list,mig=DEVL&&DEVL.legacy&&!L.some(t=>t.domain===LEGACY_DOM);
  return`<div class="dv-box"><div class="dv-top">${LOGO}<div><h1>Kundenübersicht</h1><p class="muted">Entwickler-Zugang · ${E(S.acct?S.acct.email:'')}</p></div><button class="btn sm" onclick="logout()">Abmelden</button></div>
  ${mig?`<div class="dv-mig"><b>Bestehende Daten übernehmen</b><p>Die Daten des ersten Autohauses (<b>@${LEGACY_DOM}</b>) liegen noch im alten Bereich. Übernimm sie in einen eigenen Autohaus-Bereich – danach arbeiten alle Mitarbeiter automatisch dort. Die alten Daten bleiben als Sicherung erhalten.</p>
   <div><button class="btn p sm" onclick="devMigModal()">Daten übernehmen …</button><button class="btn sm" onclick="devOpen('legacy')">Alten Bestand öffnen</button></div></div>`:''}
  <div class="dv-h"><h2>Autohäuser${L?' ('+L.length+')':''}</h2><button class="btn p sm" onclick="devEdit()">${IC.plus||''} Neues Autohaus</button></div>
- <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>{const p=planOf(t.plan);return`<div class="dv-row" style="cursor:pointer" onclick="devTenant('${E(t.id)}')"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}${p?` <span class="dv-pill">${E(p.name)}</span>`:''}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(p&&p.limit?' / '+p.limit:'')+' Fahrzeuge'}${t.m==null?'':' · '+t.m+(t.m===1?' Mitarbeiter:in':' Mitarbeiter:innen')}</small></div><button class="btn sm" onclick="event.stopPropagation();devTenant('${E(t.id)}')">Verwalten</button><button class="btn p sm" onclick="event.stopPropagation();devOpen('${E(t.id)}')">Öffnen</button></div>`}).join('')}</div></div>`}
+ <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>{const p=planOf(t.plan);return`<div class="dv-row" style="cursor:pointer" onclick="devTenant('${E(t.id)}')"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}${p?` <span class="dv-pill">${E(p.name)}</span>`:''}${tenExpired(t)||t.status==='ending'?' '+aboPill(t):''}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(p&&p.limit?' / '+p.limit:'')+' Fahrzeuge'}${t.m==null?'':' · '+t.m+(t.m===1?' Mitarbeiter:in':' Mitarbeiter:innen')}</small></div><button class="btn sm" onclick="event.stopPropagation();devTenant('${E(t.id)}')">Verwalten</button><button class="btn p sm" onclick="event.stopPropagation();devOpen('${E(t.id)}')">Öffnen</button></div>`}).join('')}</div></div>`}
 function devPaint(){const h=$('devhome');if(!h.hidden)h.innerHTML=DEVT&&DEVL&&DEVL.list?devTenantHtml():devHtml()}
 async function devHome(){const keep=DEVT&&DEVT.id,keepTab=DEVT&&DEVT.tab;dataReset();useTenant(null);DEVT=null;TEAM=null;$('auth').hidden=true;$('boot').hidden=true;const h=$('devhome');h.hidden=false;DEVL=null;devPaint();
  try{const[ts,leg]=await Promise.all([rootDb.collection('autohaeuser').get(),rootDb.collection('vehicles').limit(1).get().catch(()=>null)]);
@@ -1384,6 +1404,8 @@ function devEdit(id){const t=id&&DEVL.list.find(x=>x.id===id);
  <b style="margin-top:6px">Abo</b>
  <div class="g2"><label class="f">Gewähltes Abo<select id="dvPlan"><option value="">– bitte wählen –</option>${PLANS.map(p=>`<option value="${p.id}" ${t&&t.plan===p.id?'selected':''}>${E(p.name)} – ${E(p.txt)}</option>`).join('')}</select></label>
  <label class="f">Abostart<input id="dvStart" type="date" value="${E(t&&t.start?t.start:ymd(new Date()))}"></label></div>
+ <label class="f">Status<select id="dvStatus"><option value="active" ${!t||!t.status||t.status==='active'?'selected':''}>Aktiv – Jahresabo verlängert sich automatisch</option><option value="ending" ${t&&t.status==='ending'?'selected':''}>Gekündigt – läuft bis zum Laufzeitende</option><option value="blocked" ${t&&t.status==='blocked'?'selected':''}>Gesperrt – sofort kein Zugriff</option></select></label>
+ <span class="hint">Die Testphase sperrt automatisch nach 30 Tagen. Gesperrt heißt: niemand im Autohaus kommt mehr hinein, alle Daten bleiben erhalten.</span>
  ${t?`<hr style="border:0;border-top:1px solid var(--bd);width:100%;margin:4px 0"><b>Aktivierungscode</b>${t.code?`<div class="code-big" style="font-size:26px;padding:12px">${E(fmtCode(t.code))}</div>`:'<p class="muted" style="margin:0">Noch kein Code vorhanden.</p>'}<div style="display:flex;gap:8px;flex-wrap:wrap">${t.code?`<button class="btn sm" onclick="copyCode('${E(t.code)}')">Kopieren</button>`:''}<button class="btn sm" onclick="devNewCode('${E(t.id)}')">${t.code?'Neuen Code erzeugen':'Code erzeugen'}</button></div><span class="hint">Ein neuer Code gilt nur für künftige Registrierungen – bereits freigeschaltete Mitarbeiter bleiben freigeschaltet.</span>`:`<label class="f">Erster Standort<input id="dvSite" placeholder="z. B. Salzburg"></label><span class="hint">Weitere Standorte kann das Autohaus später selbst hinzufügen.</span><p class="hint" style="margin:0">Nach dem Anlegen bekommst du den Aktivierungscode angezeigt und zusätzlich per E-Mail.</p>`}</div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="dvSave" onclick="devSave(${t?`'${E(t.id)}'`:''})">${t?'Speichern':'Anlegen'}</button></footer>`)}
 async function devSave(id){const t=id&&DEVL.list.find(x=>x.id===id),name=$('dvName').value.trim(),dom=normDom($('dvDom').value),site=$('dvSite')?$('dvSite').value.trim():'',err=x=>msg('mDv',x);
@@ -1394,14 +1416,14 @@ async function devSave(id){const t=id&&DEVL.list.find(x=>x.id===id),name=$('dvNa
  if(!t&&dom===LEGACY_DOM&&DEVL.legacy)return err('Für @'+LEGACY_DOM+' bitte „Daten übernehmen“ verwenden, damit der bestehende Bestand mitkommt.');
  const contact={name:$('dvCName').value.trim(),email:$('dvCMail').value.trim(),phone:$('dvCTel').value.trim()},plan=$('dvPlan').value,start=$('dvStart').value;
  if(contact.email&&!okMail(contact.email))return err('Bitte eine gültige Kontakt-E-Mail eingeben.');
- if(!plan)return err('Bitte ein Abo wählen.');if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return err('Bitte den Abostart eingeben.');
+ if(!plan)return err('Bitte ein Abo wählen.');const status=$('dvStatus').value,uD=aboUntil(plan,start,status),until=uD?firebase.firestore.Timestamp.fromDate(uD):null;if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return err('Bitte den Abostart eingeben.');
  busy('dvSave',true,'Speichern …');
  try{const d=await rootDb.doc('domains/'+dom).get();if(d.exists&&d.data().tid!==id){busy('dvSave',false,t?'Speichern':'Anlegen');return err('Diese Domain ist schon einem Autohaus zugeordnet.')}
-  if(t){await rootDb.doc('autohaeuser/'+id).set({name,domain:dom,contact,plan,start},{merge:true});tLog(id,'Autohausdaten geändert (Entwickler)'+(t.plan!==plan?': Abo '+((planOf(t.plan)||{}).name||'–')+' → '+((planOf(plan)||{}).name||plan):''));
+  if(t){await rootDb.doc('autohaeuser/'+id).set({name,domain:dom,contact,plan,start,status,until},{merge:true});if((t.status||'active')!==status)tLog(id,'Abo-Status: '+({active:'aktiv',ending:'gekündigt zum Laufzeitende',blocked:'gesperrt'})[status]);tLog(id,'Autohausdaten geändert (Entwickler)'+(t.plan!==plan?': Abo '+((planOf(t.plan)||{}).name||'–')+' → '+((planOf(plan)||{}).name||plan):''));
    if(t.plan!==plan){try{await rootDb.doc('autohaeuser/'+id+'/settings/upgrade').delete()}catch(e){}}await rootDb.doc('domains/'+dom).set({tid:id,name});if(t.domain&&t.domain!==dom)await rootDb.doc('domains/'+t.domain).delete();toast('Gespeichert.')}
   else{const ids=new Set(DEVL.list.map(x=>x.id));let nid=slugOf(name),k=2;while(ids.has(nid))nid=slugOf(name)+'-'+k++;
    const code=newCode();
-   await rootDb.doc('autohaeuser/'+nid).set({name,domain:dom,code,contact,plan,start,created:new Date().toISOString(),by:S.acct.email});
+   await rootDb.doc('autohaeuser/'+nid).set({name,domain:dom,code,contact,plan,start,status,until,created:new Date().toISOString(),by:S.acct.email});
    if(site)await rootDb.doc('autohaeuser/'+nid+'/settings/cfg').set({sites:[site]},{merge:true});
    await rootDb.doc('domains/'+dom).set({tid:nid,name});await codeMail(nid,name,dom,code);
    await devHome();devCodeModal(name,code,true);return}
@@ -1586,7 +1608,7 @@ async function brandMigrate(){if(DEMO||S.cfg.brandMig)return;const ch=RAW.veh.fi
  await pool(ch.map(v=>async()=>{const b=brandCanon(v.brand);try{await db.doc('vehicles/'+v.fin).update({brand:b});log(v.fin,`Marke vereinheitlicht: „${v.brand}“ → „${b}“`);v.brand=b;n++}catch(e){fail++}}),6);
  if(!fail)try{await db.doc('settings/cfg').set({brandMig:new Date().toISOString(),brandMigN:n},{merge:true})}catch(e){}
  if(n)toast(`Marke bei ${n} ${n===1?'Fahrzeug':'Fahrzeugen'} vereinheitlicht.`)}
-async function brandCfg(p,quiet){try{await db.doc('settings/cfg').set(p,{merge:true})}catch(e){toast('Speichern nicht möglich: keine Schreibrechte.');return false}S.cfg={...S.cfg,...p};if(!quiet)render();return true}
+async function brandCfg(p,quiet){if(needAdmin())return false;try{await db.doc('settings/cfg').set(p,{merge:true})}catch(e){toast('Speichern nicht möglich: keine Schreibrechte.');return false}S.cfg={...S.cfg,...p};if(!quiet)render();return true}
 let curV=null;
 const uniq=a=>[...new Set(a.filter(Boolean))].sort(new Intl.Collator('de',{numeric:true}).compare);
 let vPhoto='',vPhotoL=null,crop=null;
@@ -1881,7 +1903,7 @@ function delVehModal(fin){const v=veh(fin);if(!v.fin||!v.archived)return;const k
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn" style="background:#c62828;border-color:#c62828;color:#fff" id="dvsv" disabled onclick="delVeh('${fin}')">Endgültig löschen</button></footer>`);
  setTimeout(()=>{const i=$('dvk');if(i){i.focus();i.oninput=()=>{$('dvsv').disabled=i.value.trim().toUpperCase()!==key}}},50)}
 async function delVeh(fin){const v=veh(fin);if(!v.fin||!v.archived)return;busy('dvsv',true,'Löschen …');
- const refs=[...RAW.tasks.filter(t=>t.fin===fin).map(t=>db.doc('tasks/'+t._id)),...RAW.prob.filter(p=>p.fin===fin).map(p=>db.doc('problems/'+p._id)),...RAW.log.filter(l=>l.fin===fin).map(l=>db.doc('log/'+l._id))];
+ const refs=[...RAW.tasks.filter(t=>t.fin===fin).map(t=>db.doc('tasks/'+t._id)),...RAW.prob.filter(p=>p.fin===fin).map(p=>db.doc('problems/'+p._id))];/* Historie bleibt erhalten (nur ergänzbar, nie löschbar) */log(fin,'Fahrzeug endgültig gelöscht: '+vname(v)+(v.plate?' · '+v.plate:''));
  try{await pool(refs.map(r=>()=>r.delete()),8);
   await db.doc('photos/'+fin).delete().catch(()=>{});await db.doc('vehicles/'+fin).delete()}
  catch(e){console.error(e);busy('dvsv',false,'Endgültig löschen');return $('dverr').textContent='Löschen nicht möglich: keine Berechtigung (Firestore-Regeln) oder keine Verbindung.'}
@@ -2490,7 +2512,7 @@ function sdRem(p,quiet){S.sd=S.sd||{};S.sd.rem={...(S.sd.rem||{}),...p};sdClean(
 function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#ffffff':'#132029'}
 function sdTheme(t){S.sd=S.sd||{};S.sd.theme=t;applyTheme(t);sdClean();render()}
 function sdReset(){if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;render();toast('Änderungen verworfen.')}
-async function sdSave(){const d=S.sd;if(!d)return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8]};
+async function sdSave(){const d=S.sd;if(!d)return;if(d.cfg&&Object.keys(d.cfg).length&&needAdmin())return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8]};
  for(const k in nums)if(k in cfg){const n=+cfg[k];if(!isFinite(n)||n<nums[k][0]||n>nums[k][1])return toast('Bitte einen gültigen Wert eintragen ('+({wk:'Intervall',v12:'12V-Grenze',hv:'HV-Grenze',tire:'Reifendruck'})[k]+').');cfg[k]=n}
  if(d.rem){const r={...myRem(),...d.rem};if(r.on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email||''))return toast('Bitte eine gültige E-Mail-Adresse für die Erinnerungen eintragen.')}
  busy('sdsave',true,'Speichern …');
@@ -2506,7 +2528,7 @@ async function sdSave(){const d=S.sd;if(!d)return;const cfg={...(d.cfg||{})},num
 /* Einstellungen verlassen mit ungespeicherten Änderungen: nachfragen */
 let sdWasSet=false;
 window.addEventListener('beforeunload',e=>{if(sdDirty()){e.preventDefault();e.returnValue=''}});
-function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G=(k,h)=>k===tab?h:'';
+function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G=(k,h)=>k===tab?((k==='plan'||k==='veh')&&!canCfg()?`<div class="ro-note">${IC.lock||IC.warn||''}<span>Diese Einstellungen gelten für das ganze Autohaus und können nur von Admins geändert werden.</span></div><fieldset class="ro" disabled>${h}</fieldset>`:h):'';
  const rows=[['≤ 14 Tage nach Eingang',['','hv','','','folie',''],'HV · ggf. Folie applizieren'],['30 Tage nach Eingang',['reifen','','','','',''],''],['3 Monate',['','b12','hv','bremse','',''],''],['6 Monate',['reifen','b12','hv','bremse','',''],''],['9 Monate',['','b12','hv','bremse','',''],''],['12 Monate',['reifen','b12','hv','bremse','','reinigung'],''],['15 / 18 / 21 / 24 Monate','wdh','Zyklus wiederholt sich; Säuberung wieder nach 24 Monaten']];
  const th=(S.sd&&S.sd.theme)||getTheme();
  return`<div class="head"><h2>Einstellungen</h2></div>
@@ -2542,9 +2564,9 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  <button class="toggle ${c.transpFree?'on':''}" onclick="${c.transpFree?'sdCfg({transpFree:false})':"if(confirm('Freie Bearbeitung des Transportmodus einschalten? Das gilt nach dem Speichern für alle Benutzer.'))sdCfg({transpFree:true})"}" aria-pressed="${!!c.transpFree}"><span class="sw-t"></span><span><b>Freie Bearbeitung ${c.transpFree?'an':'aus'}</b><small>${c.transpFree?'Transport- und Schauraummodus sind frei änderbar':'Beide Modi können nur einmal ausgeschaltet werden'}</small></span></button>
  </div></section>`)}
  ${sdBarHtml()}`}
-async function setUsedDef(on){try{await db.doc('settings/cfg').set({usedDef:on},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
+async function setUsedDef(on){if(needAdmin())return;try{await db.doc('settings/cfg').set({usedDef:on},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
  S.cfg={...S.cfg,usedDef:on};log('',`Gebrauchtwagen-Vorauswahl ${on?'eingeschaltet':'ausgeschaltet'}`);render();toast(on?'Neue Fahrzeuge sind jetzt als Gebrauchtwagen vorausgewählt.':'Neue Fahrzeuge werden wieder als Neuwagen angelegt.')}
-async function setTranspFree(on){if(on&&!confirm('Freie Bearbeitung des Transportmodus wirklich einschalten? Das gilt für alle Benutzer.'))return;
+async function setTranspFree(on){if(needAdmin())return;if(on&&!confirm('Freie Bearbeitung des Transportmodus wirklich einschalten? Das gilt für alle Benutzer.'))return;
  try{await db.doc('settings/cfg').set({transpFree:on},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
  S.cfg={...S.cfg,transpFree:on};log('',`Freie Bearbeitung des Transportmodus ${on?'eingeschaltet':'ausgeschaltet'}`);render();toast(on?'Transportmodus ist jetzt frei bearbeitbar.':'Freie Bearbeitung ausgeschaltet.')}
 /* ---------- Erinnerungs-E-Mails ----------
@@ -2600,7 +2622,7 @@ async function installApp(){if(!installEvt)return;installEvt.prompt();try{await 
 function getTheme(){try{return localStorage.getItem('tqs_theme')||'auto'}catch(e){return'auto'}}
 function setTheme(t){try{localStorage.setItem('tqs_theme',t)}catch(e){}
  if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#ffffff':'#132029'}render()}
-async function saveCfg(){const c={wk:+$('s_wk').value||42,v12:+$('s_v12').value||12.5,hv:+$('s_hv').value||25,tire:+$('s_tire').value||3.5};try{await db.doc('settings/cfg').set(c,{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}S.cfg={...S.cfg,...c};for(const v of S.veh)await sync(v);toast('Gespeichert. Termine wurden neu berechnet.')}
+async function saveCfg(){if(needAdmin())return;const c={wk:+$('s_wk').value||42,v12:+$('s_v12').value||12.5,hv:+$('s_hv').value||25,tire:+$('s_tire').value||3.5};try{await db.doc('settings/cfg').set(c,{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}S.cfg={...S.cfg,...c};for(const v of S.veh)await sync(v);toast('Gespeichert. Termine wurden neu berechnet.')}
 
 /* ---------- FIN scannen / suchen ---------- */
 const SCANF=['code_39','code_128','data_matrix','qr_code','pdf417'];
@@ -2887,7 +2909,7 @@ function navHtml(late,pr){const pkc=pkCount();const A=S.veh.filter(v=>!v.archive
  const sub=([f,l])=>(f==='show'||f==='miss')&&!cnt[f]?'':`<a class="sub ${S.view==='veh_l'&&S.fl===f?'on':''}" onclick="goVeh('${f}')">${l}<span class="n${f==='miss'?' r':''}">${cnt[f]}</span></a>`;
  const N=Object.fromEntries(NAV.map(n=>[n[0],n]));
  const cs=x=>RAW.veh.filter(v=>!v.archived&&(x==='*'||siteOf(v)===x)).length,q=x=>E(x).replace(/'/g,"\\'");
- const st=`<div class="nsec">Standort</div>${SITES().map(x=>`<a class="sub site ${S.site===x?'on':''}" onclick="setSite('${q(x)}')">${IC.pin}${E(x)}<span class="n">${cs(x)}</span></a>`).join('')}${SITES().length>1?`<a class="sub site ${S.site==='*'?'on':''}" onclick="setSite('*')">${IC.pin}Alle Standorte<span class="n">${cs('*')}</span></a>`:''}<a class="sub site add" onclick="siteModal()">${IC.plus}Standort hinzufügen</a>`;
+ const st=`<div class="nsec">Standort</div>${SITES().map(x=>`<a class="sub site ${S.site===x?'on':''}" onclick="setSite('${q(x)}')">${IC.pin}${E(x)}<span class="n">${cs(x)}</span></a>`).join('')}${SITES().length>1?`<a class="sub site ${S.site==='*'?'on':''}" onclick="setSite('*')">${IC.pin}Alle Standorte<span class="n">${cs('*')}</span></a>`:''}${canCfg()?`<a class="sub site add" onclick="siteModal()">${IC.plus}Standort hinzufügen</a>`:''}`;
  return`${DEMO?`<div class="nsec">Demo</div><a class="sub site on">${IC.pin}${DEMO_SITE}</a><a class="sub site add" onclick="endDemo()">${IC.up}Zur Anmeldung</a>`:st}<div class="nsec">Übersicht</div>${a(N.dash)}${a(N.tour)}${a(N.cal)}
  <div class="nsec">Bestand</div>${a(N.veh_l).replace('</a>',`<button class="ntog ${navVehOpen()?'open':''}" onclick="event.stopPropagation();navVehToggle()" title="${navVehOpen()?'Unterpunkte einklappen':'Neuwagen, Gebrauchtwagen, Schauraum, Archiv anzeigen'}" aria-label="Unterpunkte ein-/ausklappen" aria-expanded="${navVehOpen()}">${IC.chevd}</button></a>`)}${VSUB.filter(([f])=>navVehOpen()||!NVFOLD.includes(f)||(S.view==='veh_l'&&S.fl===f)).map(x=>NVFOLD.includes(x[0])?sub(x).replace('<a class="sub ',`<a data-fold="1" class="${navAnim?'nin ':''}sub `):sub(x)).join('')}${a(N.pk)}${a(N.prob)}${a(N.notes)}
  <div class="nsec">Verwaltung</div><a data-v="imp" onclick="importModal()" title="Fahrzeugliste importieren">${IC.up}<span class="lb">Liste importieren</span></a>${canTeam()?a(['team','Mitarbeiter',IC.user]):''}${a(N.set)}`}
@@ -2904,7 +2926,7 @@ function renderNav(){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t
  $('nav').innerHTML=`<div class="brand">${LOGO}<div><b>Fahrzeugpflege</b>${DEMO?'<small>Demo-Version</small>':''}</div><button class="relb relb-n${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren (neueste Version laden)" aria-label="App aktualisieren">${IC.reload}</button></div>
  <div class="nl">${navHtml(late,pr)}</div>
  <button class="scanb" onclick="scanModal()" title="FIN scannen oder suchen">${IC.scan}<span class="lb">FIN scannen</span></button>
- <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${E(x).replace(/'/g,"\\'")}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,'-',[IC.plus,'Standort hinzufügen','siteModal()']],{b:'sm sitebtn',title:'Standort wechseln'})}</div>
+ <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${E(x).replace(/'/g,"\\'")}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,...(canCfg()?['-',[IC.plus,'Standort hinzufügen','siteModal()']]:[])],{b:'sm sitebtn',title:'Standort wechseln'})}</div>
  <button class="relb relb-m${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren" aria-label="App aktualisieren">${IC.reload}</button>
  <div class="mnav">${dd(IC.menu+(pr?`<span class="mn-n">${pr}</span>`:''),[[IC.pk,'§57a-Pickerl'+(pkCount()?` <b class="mn-c">${pkCount()}</b>`:''),"go('pk')"],[IC.warn,'Probleme'+(pr?` <b class="mn-c">${pr}</b>`:''),"go('prob')"],[IC.note,'Notizen',"go('notes')"],[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()'],canTeam()?[IC.user,'Mitarbeiter',"go('team')"]:null,[IC.set,'Einstellungen',"go('set')"],'-',[IC.user,E(me())+`<small>${E(S.acct.email||'')}</small>`,'profileModal()']],{b:'mnb',title:'Menü'})}</div>
  <button class="me" onclick="profileModal()" title="Profil"><span class="av">${E(initials(me()))}</span><div><b>${E(me())}</b><small>${E(S.acct.email)}</small></div></button>`;
@@ -2932,7 +2954,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.clos
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.dd.open')){e.stopImmediatePropagation();ddClose()}},true);
 /* „Fahrzeug hinzufügen“ mit Menü: anlegen, scannen, Liste importieren */
 const addBtn=()=>`<div class="split"><button class="btn p" onclick="vehModal()">${IC.plus} Fahrzeug hinzufügen</button>${dd(IC.chevd,[[IC.plus,'Fahrzeug anlegen','vehModal()'],[IC.scan,'FIN scannen','scanModal()'],'-',[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()']],{b:'p',title:'Weitere Möglichkeiten zum Hinzufügen'})}</div>`;
-function siteModal(){if(DEMO)return toast('In der Demo-Version gibt es nur einen Standort.');modal(`<header><div style="flex:1"><h3>Standort hinzufügen</h3><span class="muted">z. B. ein weiterer Betrieb oder eine Filiale</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
+function siteModal(){if(DEMO)return toast('In der Demo-Version gibt es nur einen Standort.');if(needAdmin())return;modal(`<header><div style="flex:1"><h3>Standort hinzufügen</h3><span class="muted">z. B. ein weiterer Betrieb oder eine Filiale</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Name des Standorts<input id="sitn" placeholder="z. B. Salzburg" maxlength="40" onkeydown="if(event.key==='Enter')saveSite()"></label>
  <p class="hint">Der neue Standort startet leer: Dashboard, Fahrzeuge und Maßnahmen zeigen dann nur seine Fahrzeuge. Die Fahrzeuge der anderen Standorte bleiben gespeichert und sind jederzeit über „Standort“ oder „Alle Standorte“ erreichbar.</p><p class="msg err" id="siterr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="sitsv" onclick="saveSite()">Standort anlegen</button></footer>`);setTimeout(()=>$('sitn')&&$('sitn').focus(),50)}
@@ -2943,12 +2965,12 @@ async function saveSite(){const n=$('sitn').value.trim().replace(/\s+/g,' '),L=S
 function siteRenModal(i){const L=SITES(),o=L[i];modal(`<header><div style="flex:1"><h3>Standort umbenennen</h3><span class="muted">${E(o)}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Neuer Name<input id="sitn" value="${E(o)}" maxlength="40" onkeydown="if(event.key==='Enter')saveSiteRen(${i})"></label><p class="msg err" id="siterr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="sitsv" onclick="saveSiteRen(${i})">Speichern</button></footer>`)}
-async function saveSiteRen(i){const L=SITES(),o=L[i],n=$('sitn').value.trim().replace(/\s+/g,' ');if(!n||n===o)return closeM();
+async function saveSiteRen(i){if(needAdmin())return;const L=SITES(),o=L[i],n=$('sitn').value.trim().replace(/\s+/g,' ');if(!n||n===o)return closeM();
  if(n==='*'||L.some((x,j)=>j!==i&&x.toLowerCase()===n.toLowerCase()))return $('siterr').textContent='Diesen Standort gibt es schon.';
  const nl=L.map((x,j)=>j===i?n:x),mv=RAW.veh.filter(v=>v.site===o);busy('sitsv',true,'Speichern …');
  try{await db.doc('settings/cfg').set({sites:nl},{merge:true});await pool(mv.map(v=>()=>db.doc('vehicles/'+v.fin).update({site:n})),6)}catch(e){busy('sitsv',false,'Speichern');return $('siterr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
  S.cfg={...S.cfg,sites:nl};mv.forEach(v=>v.site=n);if(S.site===o)S.site=n;try{localStorage.setItem('tqsSite',S.site)}catch(e){}log('',`Standort umbenannt: ${o} → ${n}`);closeM();render();toast('Standort umbenannt.')}
-async function delSite(i){const L=SITES(),o=L[i];if(L.length<2)return;if(RAW.veh.some(v=>siteOf(v)===o))return toast('Der Standort hat noch Fahrzeuge. Bitte zuerst verschieben oder löschen.');
+async function delSite(i){if(needAdmin())return;const L=SITES(),o=L[i];if(L.length<2)return;if(RAW.veh.some(v=>siteOf(v)===o))return toast('Der Standort hat noch Fahrzeuge. Bitte zuerst verschieben oder löschen.');
  if(!confirm(`Standort „${o}“ entfernen?`))return;const nl=L.filter((x,j)=>j!==i);
  try{await db.doc('settings/cfg').set({sites:nl},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
  S.cfg={...S.cfg,sites:nl};log('',`Standort entfernt: ${o}`);render();toast('Standort entfernt.')}
@@ -3007,7 +3029,7 @@ function render(){if(!db||!S.acct||$('app').hidden)return;if(Date.now()<holdR){c
  /* Noch keine Daten (z. B. direkt nach „Aktualisieren“, Zwischenspeicher leer): Ladeanzeige statt lauter Nullen */
  if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){$('main').innerHTML='<div style="display:grid;place-items:center;min-height:50vh;color:var(--mu)"><p>Wird geladen …</p></div>';return}
  const f={dash,tour,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p" onclick="probModal()">${IC.plus} Problem melden</button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage}[S.view]||dash;
- const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');$('main').innerHTML=demoBar()+devBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
+ const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');$('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
  if(pv!==lastView){const m=$('main');m.classList.remove('pg-in');if(lastView&&!RM()){void m.offsetWidth;m.classList.add('pg-in');clearTimeout(m._pg);m._pg=setTimeout(()=>m.classList.remove('pg-in'),600)}lastView=pv}document.body.classList.toggle('has-sel',S.selMode);
  if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}else if(e.target.id==='nq'){S.nq=e.target.value;render()}else if(e.target.id==='pkq'){S.pkQ=e.target.value;render()}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
@@ -3032,7 +3054,7 @@ addEventListener('pageshow',e=>{if(e.persisted){hiddenAt=hiddenAt||Date.now()-6*
 addEventListener('online',()=>{if(S.acct){syncStart();try{db.enableNetwork()}catch(e){}}});
 function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=false;
  if(!subscribed){subscribed=true;syncStart();S.ten=null;S.upg=null;
-  if(TEN){unsubs.push(rootDb.doc('autohaeuser/'+TEN.id).onSnapshot(s=>{S.ten=s.exists?s.data():null;soon()},()=>{}));unsubs.push(db.doc('settings/upgrade').onSnapshot(s=>{S.upg=s.exists?s.data():null},()=>{}))}
+  if(TEN){unsubs.push(rootDb.doc('autohaeuser/'+TEN.id).onSnapshot(s=>{S.ten=s.exists?s.data():null;if(!S.dev&&tenExpired(S.ten))return location.reload();soon()},()=>{}));unsubs.push(db.doc('settings/upgrade').onSnapshot(s=>{S.upg=s.exists?s.data():null},()=>{}))}
   const sub=(n,k)=>{let got=false;unsubs.push(db.collection(n).onSnapshot({includeMetadataChanges:true},s=>{syncSeen(k,s);if(!s.metadata.fromCache&&k in srvOk)srvOk[k]=1;/* nur Statuswechsel (Cache → Server), keine geänderten Daten: nicht neu zeichnen */if(got&&!s.docChanges().length){migrate();return}got=true;RAW[k]=s.docs.map(d=>({...d.data(),_id:d.id}));applySite();if(k in S.ready)S.ready[k]=1;migrate();soon()},e=>{console.error(n,e);if(e.code==='permission-denied')toast('Kein Zugriff auf die Datenbank. Sind die Firestore-Regeln eingetragen?')}));}
   sub('vehicles','veh');sub('tasks','tasks');sub('problems','prob');sub('log','log');sub('notes','notes');
   unsubs.push(db.doc('settings/cfg').onSnapshot({includeMetadataChanges:true},s=>{S.cfg={...DEF,...(s.data()||{})};S.cfgOk=1;if(S.pickSite)render();if(!s.metadata.fromCache){srvOk.cfg=1;migrate()}soon()},e=>console.error(e)),db.doc('settings/reminders').onSnapshot(s=>{S.rem=s.data()||{};if(S.view==='set')soon()},e=>console.warn('Erinnerungen',e)))}
@@ -3045,12 +3067,14 @@ const srvOk={veh:0,tasks:0,cfg:0};
 async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
 function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
  if(S.dev){if(!same||!subscribed)devHome();return}
- if(t&&typeof t==='object'){memberState(u,t).then(m=>{if(!auth||auth.currentUser!==u)return;if(m.state==='ok'){S.role=m.role;useTenant(t);enterApp();memberWatch(u,t)}else if(m.state==='blocked')blockedScreen(t);else activateScreen(u,t)});return}
+ if(t&&typeof t==='object'){memberState(u,t).then(m=>{if(!auth||auth.currentUser!==u)return;if(m.state==='ok'){S.role=m.role;useTenant(t);enterApp();memberWatch(u,t)}else if(m.state==='expired')expiredScreen(t,m);else if(m.state==='blocked')blockedScreen(t);else activateScreen(u,t)});return}
  S.role=null;useTenant(t);enterApp();if(t==='legacy')legacyWatch()}
 /* Mitgliedschaft im Autohaus: ok (+ Rolle) · blocked (vom Admin entfernt) · none (Code noch nicht eingegeben). Offline: zuletzt bekannter Stand. */
 async function memberState(u,t){const k='tqsMem:'+t.id+':'+u.uid,mail=(u.email||'').toLowerCase();
  try{const s=await memRef(t,u.uid).get();
-  if(s.exists){const role=s.data().role==='admin'?'admin':'member';try{localStorage.setItem(k,role)}catch(e){}return{state:'ok',role}}
+  if(s.exists){const role=s.data().role==='admin'?'admin':'member';try{localStorage.setItem(k,role)}catch(e){}
+   try{const td=await rootDb.doc('autohaeuser/'+t.id).get();if(td.exists&&tenExpired(td.data()))return{state:'expired',role,ten:td.data()}}catch(e){}
+   return{state:'ok',role}}
   try{localStorage.removeItem(k)}catch(e){}
   try{const b=await rootDb.doc('autohaeuser/'+t.id+'/blocked/'+mail).get();if(b.exists)return{state:'blocked'}}catch(e){}
   if(t.invited){try{await memRef(t,u.uid).set({email:mail,name:u.displayName||'',at:new Date().toISOString(),role:'member'});return{state:'ok',role:'member'}}catch(e){console.warn('Einladung nicht einlösbar',e)}}
@@ -3061,6 +3085,18 @@ let kicked=false;
 function memberWatch(u,t){unsubs.push(memRef(t,u.uid).onSnapshot(s=>{if(s.metadata.fromCache)return;
  if(!s.exists){try{localStorage.removeItem('tqsMem:'+t.id+':'+u.uid)}catch(e){}kicked=true;auth.signOut();return}
  const r=s.data().role==='admin'?'admin':'member';if(r!==S.role){S.role=r;try{localStorage.setItem('tqsMem:'+t.id+':'+u.uid,r)}catch(e){}if(S.view==='team'&&r!=='admin')S.view='dash';render()}},()=>{}))}
+function expiredScreen(t,m){const h=$('sitepick'),d=m.ten||{},p=planOf(d.plan),trial=p&&p.days&&d.status!=='blocked',u=untilOf(d);S.role=m.role;
+ $('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
+ h.innerHTML=`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>${trial?'Testphase beendet':d.status==='blocked'?'Zugang pausiert':'Abo beendet'}</h1>
+ <p class="muted">${trial?`Die kostenlose Testphase von <b>${E(t.name)}</b> ist ${u?'am '+dAT(ymd(u))+' ':''}abgelaufen.`:d.status==='blocked'?`Der Zugang von <b>${E(t.name)}</b> ist derzeit pausiert.`:`Das Abo von <b>${E(t.name)}</b> ist ${u?'am '+dAT(ymd(u))+' ':''}ausgelaufen.`} Alle Daten bleiben gespeichert und sind nach der Verlängerung sofort wieder da.</p>
+ ${m.role==='admin'?`<p class="msg" id="mExp" role="alert" style="width:100%"></p><button class="btn p" id="expBtn" style="width:100%;justify-content:center;padding:12px" onclick="askRenew('${E(t.id)}')">${trial?'Abo abschließen':'Verlängerung anfragen'}</button>`:'<p class="hint" style="margin:0">Bitte wende dich an den Admin deines Autohauses.</p>'}
+ <button class="link sp-out" onclick="logout()">Abmelden</button></div>`}
+/* Auch ohne aktives Abo erlaubt: Anfrage in settings/upgrade (siehe Firestore-Regeln) */
+async function askRenew(tid){busy('expBtn',true,'Wird gesendet …');
+ try{const td=await rootDb.doc('autohaeuser/'+tid).get(),d=td.data()||{},p=planOf(d.plan);
+  await rootDb.doc('autohaeuser/'+tid+'/settings/upgrade').set({plan:p&&!p.days?p.id:'start',from:d.plan||'',kind:'renew',by:S.acct.name,email:S.acct.email,at:new Date().toISOString()});
+  busy('expBtn',false,'Angefragt');$('expBtn').disabled=true;msg('mExp','Anfrage gesendet – wir melden uns bei dir.',1)}
+ catch(e){busy('expBtn',false,'Erneut versuchen');msg('mExp','Senden nicht möglich ('+(e.code||e.message)+').')}}
 function blockedScreen(t){const h=$('sitepick');$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
  h.innerHTML=`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>Zugang gesperrt</h1>
  <p class="muted">Dein Zugang zu <b>${E(t.name||'diesem Autohaus')}</b> wurde entfernt. Wenn das ein Irrtum ist, wende dich an den Admin deines Autohauses.</p>
