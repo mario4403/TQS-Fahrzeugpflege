@@ -1378,12 +1378,15 @@ function devHtml(){const L=DEVL&&DEVL.list,mig=DEVL&&DEVL.legacy&&!L.some(t=>t.d
   <div><button class="btn p sm" onclick="devMigModal()">Daten übernehmen …</button><button class="btn sm" onclick="devOpen('legacy')">Alten Bestand öffnen</button></div></div>`:''}
  <div class="dv-h"><h2>Autohäuser${L?' ('+L.length+')':''}</h2><button class="btn p sm" onclick="devEdit()">${IC.plus||''} Neues Autohaus</button></div>
  <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>{const p=planOf(t.plan);return`<div class="dv-row" style="cursor:pointer" onclick="devTenant('${E(t.id)}')"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}${p?` <span class="dv-pill">${E(p.name)}</span>`:''}${tenExpired(t)||t.status==='ending'?' '+aboPill(t):''}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(p&&p.limit?' / '+p.limit:'')+' Fahrzeuge'}${t.m==null?'':' · '+t.m+(t.m===1?' Mitarbeiter:in':' Mitarbeiter:innen')}</small></div><button class="btn sm" onclick="event.stopPropagation();devTenant('${E(t.id)}')">Verwalten</button><button class="btn p sm" onclick="event.stopPropagation();devOpen('${E(t.id)}')">Öffnen</button></div>`}).join('')}</div></div>`}
-function devPaint(){const h=$('devhome');if(!h.hidden)h.innerHTML=DEVT&&DEVL&&DEVL.list?devTenantHtml():devHtml()}
+function devPaint(){const h=$('devhome');if(!h.hidden){h.innerHTML=DEVT&&DEVL&&DEVL.list?devTenantHtml():devHtml();navSave()}}
 async function devHome(){const keep=DEVT&&DEVT.id,keepTab=DEVT&&DEVT.tab;dataReset();useTenant(null);DEVT=null;TEAM=null;$('auth').hidden=true;$('boot').hidden=true;const h=$('devhome');h.hidden=false;DEVL=null;devPaint();
  try{const[ts,leg]=await Promise.all([rootDb.collection('autohaeuser').get(),rootDb.collection('vehicles').limit(1).get().catch(()=>null)]);
   DEVL={list:ts.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de')),legacy:!!(leg&&leg.docs.length)}}
  catch(e){console.error(e);DEVL={list:[],legacy:false,err:'Kein Zugriff auf die Autohäuser. Sind die neuen Firestore-Regeln eingetragen?'}}
- if(keep&&DEVL.list.some(x=>x.id===keep))devTenant(keep,keepTab);else devPaint();
+ const st=navPending;navPending=null;
+ if(!keep&&st&&st.dev&&st.mode==='app'&&st.ten&&DEVL.list.some(x=>x.id===st.ten)){devOpen(st.ten);navApply(st);render()}
+ else if(!keep&&st&&st.dev&&st.mode==='devpage'&&st.dvt&&DEVL.list.some(x=>x.id===st.dvt)){devTenant(st.dvt,st.dvTab);if(st.y)setTimeout(()=>{$('devhome').scrollTop=st.y},300)}
+ else if(keep&&DEVL.list.some(x=>x.id===keep))devTenant(keep,keepTab);else devPaint();
  const cnt=async p=>{const q=rootDb.collection(p);return q.count?(await q.count().get()).data().count:(await q.get()).size};
  for(const t of DEVL.list){try{const vs=await rootDb.collection('autohaeuser/'+t.id+'/vehicles').get();t.n=vs.docs.filter(d=>!d.data().archived).length}catch(e){t.n='?'}try{t.m=await cnt('autohaeuser/'+t.id+'/members')}catch(e){t.m=null}devPaint()}}
 function devOpen(id){const t=id==='legacy'?'legacy':DEVL&&DEVL.list.find(x=>x.id===id);if(!t)return;
@@ -3039,16 +3042,26 @@ addEventListener('blur',touchEnd);document.addEventListener('visibilitychange',t
 /* Während ein Fenster offen ist, wird die Seite dahinter nicht neu gezeichnet – sobald es zu ist, sofort nachholen,
    sonst bleiben alte Zahlen stehen (z. B. nach dem Abhaken einer Maßnahme im Fenster) */
 {const mo=new MutationObserver(()=>{if(blocked&&$('mod').hidden&&$('alrt').hidden){blocked=false;soon()}});['mod','alrt'].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:['hidden']}))}
-let holdR=0,lastView='';const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function render(){if(!db||!S.acct||$('app').hidden)return;if(Date.now()<holdR){clearTimeout(rT);rT=setTimeout(render,holdR-Date.now()+20);return}
+let holdR=0,lastView='';
+/* ---------- Ansicht beim Neuladen behalten ----------
+   Merkt sich (nur in diesem Browser-Tab) Seite, Fahrzeug, Reiter und Scrollposition; nach „Aktualisieren“ geht es dort weiter. */
+const NAVK='tqsNav';let navPending=null,navScroll=0;
+function navSave(){if(!S.acct||DEMO)return;const dp=S.dev&&!$('devhome').hidden;
+ try{sessionStorage.setItem(NAVK,JSON.stringify({u:S.acct.uid,dev:!!S.dev,mode:dp?'devpage':'app',ten:TEN?TEN.id:null,view:S.view,sel:S.sel,tab:S.tab,setTab:S.setTab||null,cv:S.cv,dvt:DEVT?DEVT.id:null,dvTab:DEVT?DEVT.tab:null,y:dp?($('devhome').scrollTop||0):(window.scrollY||0)}))}catch(e){}}
+function navLoad(uid){try{const st=JSON.parse(sessionStorage.getItem(NAVK)||'null');return st&&st.u===uid?st:null}catch(e){return null}}
+function navApply(st){S.view=st.view||'dash';S.sel=st.sel||null;S.tab=st.tab||'plan';if(st.setTab)S.setTab=st.setTab;if(st.cv)S.cv=st.cv;navScroll=st.y||0;S.pickSite=false;const sp=$('sitepick');if(sp&&!ACT){sp.hidden=true;sp.innerHTML=''}}
+addEventListener('pagehide',navSave);const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function render(){if(!db||!S.acct||$('app').hidden)return;navSave();if(Date.now()<holdR){clearTimeout(rT);rT=setTimeout(render,holdR-Date.now()+20);return}
  if(sdWasSet&&S.view!=='set'&&sdDirty()){if(confirm('Es gibt ungespeicherte Änderungen in den Einstellungen. Verwerfen?')){if(S.sd.theme)applyTheme(getTheme());S.sd=null}else S.view='set'}sdWasSet=S.view==='set';applySite();
  if(S.pickSite){$('sitepick').hidden=false;$('sitepick').innerHTML=sitePickHtml();return}if(!$('mod').hidden||!$('alrt').hidden){blocked=true;return}
  S.vis=[];if(S.selMode&&S.selKey!==S.view+'|'+S.sel+'|'+S.tab){S.selMode=false;S.pick=new Set()}
  renderNav();
  /* Noch keine Daten (z. B. direkt nach „Aktualisieren“, Zwischenspeicher leer): Ladeanzeige statt lauter Nullen */
  if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){$('main').innerHTML='<div style="display:grid;place-items:center;min-height:50vh;color:var(--mu)"><p>Wird geladen …</p></div>';return}
+ if(S.view==='veh'&&S.ready.veh&&!RAW.veh.some(v=>v.fin===S.sel)){S.view='veh_l';S.sel=null}
  const f={dash,tour,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p" onclick="probModal()">${IC.plus} Problem melden</button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage}[S.view]||dash;
- const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');$('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
+ const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');if(navScroll&&S.ready.veh&&S.ready.tasks){const y=navScroll;navScroll=0;setTimeout(()=>window.scrollTo(0,y),60)}
+ $('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
  if(pv!==lastView){const m=$('main');m.classList.remove('pg-in');if(lastView&&!RM()){void m.offsetWidth;m.classList.add('pg-in');clearTimeout(m._pg);m._pg=setTimeout(()=>m.classList.remove('pg-in'),600)}lastView=pv}document.body.classList.toggle('has-sel',S.selMode);
  if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}else if(e.target.id==='nq'){S.nq=e.target.value;render()}else if(e.target.id==='pkq'){S.pkQ=e.target.value;render()}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
@@ -3084,10 +3097,11 @@ function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=
    Standardwert (6 Wochen) gerechnet und der Plan bei jedem Neuladen umgeschrieben. */
 const srvOk={veh:0,tasks:0,cfg:0};
 async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
-function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
+function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;const nav=S.pickSite?null:navLoad(u.uid);navPending=nav;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
  if(S.dev){if(!same||!subscribed)devHome();return}
- if(t&&typeof t==='object'){memberState(u,t).then(m=>{if(!auth||auth.currentUser!==u)return;if(m.state==='ok'){S.role=m.role;useTenant(t);enterApp();memberWatch(u,t)}else if(m.state==='expired')expiredScreen(t,m);else if(m.state==='blocked')blockedScreen(t);else activateScreen(u,t)});return}
- S.role=null;useTenant(t);enterApp();if(t==='legacy')legacyWatch()}
+ const navOk=st=>st&&st.mode==='app'&&!st.dev&&(st.ten||null)===(t&&typeof t==='object'?t.id:null);
+ if(t&&typeof t==='object'){memberState(u,t).then(m=>{if(!auth||auth.currentUser!==u)return;if(m.state==='ok'){S.role=m.role;useTenant(t);if(navOk(navPending))navApply(navPending);navPending=null;enterApp();memberWatch(u,t)}else if(m.state==='expired')expiredScreen(t,m);else if(m.state==='blocked')blockedScreen(t);else activateScreen(u,t)});return}
+ S.role=null;useTenant(t);if(navOk(navPending))navApply(navPending);navPending=null;enterApp();if(t==='legacy')legacyWatch()}
 /* Mitgliedschaft im Autohaus: ok (+ Rolle) · blocked (vom Admin entfernt) · none (Code noch nicht eingegeben). Offline: zuletzt bekannter Stand. */
 async function memberState(u,t){const k='tqsMem:'+t.id+':'+u.uid,mail=(u.email||'').toLowerCase();
  try{const s=await memRef(t,u.uid).get();
@@ -3144,7 +3158,7 @@ function dataReset(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];subscribe
  S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;lastView=''}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
-function signedOut(){dataReset();S.dev=false;S.role=null;useTenant(null);DEVL=null;DEVT=null;$('devhome').hidden=true;$('devhome').innerHTML='';
+function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S.dev=false;S.role=null;useTenant(null);DEVL=null;DEVT=null;$('devhome').hidden=true;$('devhome').innerHTML='';
  const was=!!S.acct||autoOut;S.acct=null;try{localStorage.removeItem('tqsAct')}catch(e){}$('boot').hidden=true;$('auth').hidden=false;if(was){authTab('login');msg('mLogin',kicked?'Dein Zugang zu diesem Autohaus wurde entfernt. Bitte wende dich an den Admin deines Autohauses.':autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',kicked?0:1)}autoOut=false;kicked=false}
 
 /* ---------- Offline ---------- */
