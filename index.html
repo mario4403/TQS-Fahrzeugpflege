@@ -1219,6 +1219,24 @@ function planTerm(t){const p=planOf(t.plan);if(!p||!t.start)return null;const st
  const nx=new Date(st);while(nx<=now)nx.setMonth(nx.getMonth()+p.months);return{end:nx,label:'Nächste Verlängerung',left:Math.ceil((nx-now)/864e5),over:false}}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
+/* ---------- Fahrzeuglimit laut Abo ----------
+   Aktive (nicht archivierte) Fahrzeuge aller Standorte zählen. Ohne Abo (Demo, alter Bestand) kein Limit. */
+const vLimit=()=>{const p=TEN&&S.ten?planOf(S.ten.plan):null;return p&&p.limit?p.limit:null};
+const vActive=()=>RAW.veh.filter(v=>!v.archived).length;
+const vFree=()=>{const l=vLimit();return l==null?Infinity:Math.max(0,l-vActive())};
+const nextPlan=()=>{const l=vLimit()||0;return PLANS.filter(p=>!p.days&&(p.limit==null||p.limit>l)).sort((a,b)=>(a.limit||1e9)-(b.limit||1e9))[0]||null};
+function limitModal(extra){const l=vLimit(),np=nextPlan(),u=S.upg,cur=planOf(S.ten&&S.ten.plan);
+ modal(`<header><div style="flex:1"><h3>Fahrzeuglimit erreicht</h3><span class="muted">Abo ${E(cur?cur.name:'')}: ${vActive()} von ${l} Fahrzeugen aktiv</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
+ <div class="sb"><div class="dv-bar over" style="height:10px"><i style="width:100%"></i></div>
+ <p style="margin:0"><b>Dein Limit von ${l} Fahrzeugen ist erreicht.</b>${extra?' '+E(extra):''}</p>
+ ${np?`<p style="margin:0">Jetzt auf <b>${E(np.name)}</b> upgraden und ${np.limit?'bis zu '+np.limit:'unbegrenzt viele'} Fahrzeuge verwalten.</p>`:''}
+ <p class="hint" style="margin:0">Archivierte Fahrzeuge zählen nicht zum Limit – ein verkauftes Fahrzeug zu archivieren schafft sofort Platz.</p>
+ ${u?`<p class="msg okm" style="display:block">Upgrade auf ${E((planOf(u.plan)||{}).name||u.plan)} wurde am ${dAT(u.at)} von ${E(u.by||'')} angefragt.</p>`:''}<p class="msg" id="mUp" role="alert"></p></div>
+ <footer><button class="btn" onclick="closeM()">Schließen</button>${np&&!(u&&u.plan===np.id)?`<button class="btn p" id="upBtn" onclick="askUpgrade('${np.id}')">Upgrade auf ${E(np.name)} anfragen</button>`:''}</footer>`)}
+async function askUpgrade(plan){busy('upBtn',true,'Wird gesendet …');
+ try{await db.doc('settings/upgrade').set({plan,from:S.ten&&S.ten.plan||'',by:me(),email:S.acct.email,at:new Date().toISOString()});log('','Upgrade angefragt: '+((planOf(plan)||{}).name||plan));closeM();toast('Anfrage gesendet – wir melden uns bei dir.')}
+ catch(e){busy('upBtn',false,'Upgrade anfragen');msg('mUp','Senden nicht möglich ('+(e.code||e.message)+').')}}
+
 /* ---------- Mitarbeiterverwaltung (Admin eines Autohauses und Entwickler) ----------
    members/{uid}: registrierte Mitarbeiter mit Rolle (admin|member) · blocked/{email}: entfernte Adressen, die sich nicht
    mehr anmelden oder registrieren können · invites/{email} (ganz oben): vom Admin hinzugefügte Adressen, auch fremde
@@ -1284,7 +1302,7 @@ function devTenant(id,tab){const t=DEVL&&DEVL.list.find(x=>x.id===id);if(!t)retu
 function devTab(tab){if(!DEVT)return;DEVT.tab=tab;devPaint();const t=DEVL.list.find(x=>x.id===DEVT.id);if(t&&tab==='log')devLoadLog(t);if(t&&tab==='ov'){devLoadOv(t);devLoadLog(t)}if(t&&tab==='team')loadTeam(t.id,t.name||t.id,'dev')}
 function devBackList(){DEVT=null;TEAM=null;devPaint()}
 async function devLoadOv(t){const base='autohaeuser/'+t.id,ov={};
- try{const[vs,pr,cf]=await Promise.all([rootDb.collection(base+'/vehicles').get(),rootDb.collection(base+'/problems').where('status','==','Offen').get(),rootDb.doc(base+'/settings/cfg').get()]);
+ try{const[vs,pr,cf,up]=await Promise.all([rootDb.collection(base+'/vehicles').get(),rootDb.collection(base+'/problems').where('status','==','Offen').get(),rootDb.doc(base+'/settings/cfg').get(),rootDb.doc(base+'/settings/upgrade').get()]);ov.upg=up.exists?up.data():null;
   const all=vs.docs.map(d=>d.data());ov.active=all.filter(v=>!v.archived).length;ov.arch=all.length-ov.active;ov.used=all.filter(v=>!v.archived&&v.used).length;ov.ev=all.filter(v=>!v.archived&&v.ev).length;
   ov.prob=pr.size;ov.sites=((cf.data()||{}).sites||[]).filter(Boolean);ov.names=Object.fromEntries(all.map(v=>[v.fin,[v.brand,v.model].filter(Boolean).join(' ')+(v.plate?' · '+v.plate:'')]))}
  catch(e){console.error(e);ov.err='Übersicht nicht ladbar ('+(e.code||e.message)+').'}
@@ -1301,6 +1319,7 @@ function devTenantHtml(){const t=DEVL.list.find(x=>x.id===DEVT.id)||{},ov=DEVT.o
   body=`${ov&&ov.err?`<p class="msg err" style="display:block">${E(ov.err)}</p>`:''}<div class="dv-grid">
   <div class="dv-card"><h3>Abo</h3><div class="dv-big">${E(p?p.name:'Kein Abo gewählt')}</div>${p?`<small class="muted">${E(p.txt)}</small>`:''}
    <div class="dv-kv"><span>Aktive Fahrzeuge</span><span><b>${ov?act:'…'}</b>${lim?' / '+lim:''}${over?' <span class="dv-pill warn">über dem Limit</span>':''}</span></div>${lim?`<div class="dv-bar${over?' over':''}"><i style="width:${pct}%"></i></div>`:''}
+   ${ov&&ov.upg?`<p class="msg okm" style="display:block;margin:0"><b>Upgrade angefragt:</b> ${E((planOf(ov.upg.plan)||{}).name||ov.upg.plan)} · ${E(ov.upg.by||'')} (${E(ov.upg.email||'')}) am ${dAT(ov.upg.at)}</p>`:''}
    <div class="dv-kv"><span>Abostart</span><span>${dAT(t.start)}</span></div>
    ${term?`<div class="dv-kv"><span>${term.label}</span><span>${dAT(ymd(term.end))}${term.over?' <span class="dv-pill warn">abgelaufen</span>':term.left<=30?` <span class="dv-pill warn">in ${term.left} Tagen</span>`:''}</span></div>`:''}</div>
   <div class="dv-card"><h3>Bestand</h3><div class="dv-big">${ov?act:'…'} <small class="muted" style="font-size:15px;font-weight:500">aktiv</small></div>
@@ -1378,7 +1397,8 @@ async function devSave(id){const t=id&&DEVL.list.find(x=>x.id===id),name=$('dvNa
  if(!plan)return err('Bitte ein Abo wählen.');if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return err('Bitte den Abostart eingeben.');
  busy('dvSave',true,'Speichern …');
  try{const d=await rootDb.doc('domains/'+dom).get();if(d.exists&&d.data().tid!==id){busy('dvSave',false,t?'Speichern':'Anlegen');return err('Diese Domain ist schon einem Autohaus zugeordnet.')}
-  if(t){await rootDb.doc('autohaeuser/'+id).set({name,domain:dom,contact,plan,start},{merge:true});tLog(id,'Autohausdaten geändert (Entwickler)');await rootDb.doc('domains/'+dom).set({tid:id,name});if(t.domain&&t.domain!==dom)await rootDb.doc('domains/'+t.domain).delete();toast('Gespeichert.')}
+  if(t){await rootDb.doc('autohaeuser/'+id).set({name,domain:dom,contact,plan,start},{merge:true});tLog(id,'Autohausdaten geändert (Entwickler)'+(t.plan!==plan?': Abo '+((planOf(t.plan)||{}).name||'–')+' → '+((planOf(plan)||{}).name||plan):''));
+   if(t.plan!==plan){try{await rootDb.doc('autohaeuser/'+id+'/settings/upgrade').delete()}catch(e){}}await rootDb.doc('domains/'+dom).set({tid:id,name});if(t.domain&&t.domain!==dom)await rootDb.doc('domains/'+t.domain).delete();toast('Gespeichert.')}
   else{const ids=new Set(DEVL.list.map(x=>x.id));let nid=slugOf(name),k=2;while(ids.has(nid))nid=slugOf(name)+'-'+k++;
    const code=newCode();
    await rootDb.doc('autohaeuser/'+nid).set({name,domain:dom,code,contact,plan,start,created:new Date().toISOString(),by:S.acct.email});
@@ -1570,7 +1590,7 @@ async function brandCfg(p,quiet){try{await db.doc('settings/cfg').set(p,{merge:t
 let curV=null;
 const uniq=a=>[...new Set(a.filter(Boolean))].sort(new Intl.Collator('de',{numeric:true}).compare);
 let vPhoto='',vPhotoL=null,crop=null;
-function vehModal(fin,pre){if(!fin&&demoFull())return;const v=RAW.veh.find(x=>x.fin===fin)||{...(S.cfg.usedDef?{used:true,transp:false}:{transp:true}),...(pre||{})};curV=v;vPhoto=okPhoto(v.photo)?v.photo:'';vPhotoL=null;crop=null;const cn=v.color||'',isC=cn&&!COLORS.some(c=>c[0]===cn);
+function vehModal(fin,pre){if(!fin&&demoFull())return;if(!fin&&vFree()<1)return limitModal();const v=RAW.veh.find(x=>x.fin===fin)||{...(S.cfg.usedDef?{used:true,transp:false}:{transp:true}),...(pre||{})};curV=v;vPhoto=okPhoto(v.photo)?v.photo:'';vPhotoL=null;crop=null;const cn=v.color||'',isC=cn&&!COLORS.some(c=>c[0]===cn);
  modal(`<header><h3>${fin?'Fahrzeug bearbeiten':'Neues Fahrzeug'}</h3><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><div class="prev" id="vprev"></div>
  <div class="phrow"><input type="file" id="vph" accept="image/*" hidden><button class="btn sm" type="button" onclick="$('vph').click()">${IC.camera} <span id="vphl">${vPhoto?'Foto ändern':'Foto hinzufügen'}</span></button><button class="btn sm" type="button" id="vphe" hidden onclick="cropOpen()">Ausschnitt ändern</button><button class="btn sm" type="button" id="vphx" style="color:var(--ba)" ${vPhoto?'':'hidden'} onclick="vPhoto='';vPhotoL='';this.hidden=true;$('vphl').textContent='Foto hinzufügen';$('vphs').textContent='Foto wird beim Speichern entfernt – dann ist wieder die Skizze zu sehen.';vPrev()">Foto entfernen</button><span class="hint" id="vphs">${vPhoto?'':'Optional: 1 Foto, wird statt der Skizze angezeigt.'}</span></div>
@@ -1761,6 +1781,7 @@ function vPrev(){if(!$('vprev'))return;$('vcw').hidden=$('vcol').value!=='__c';c
  $('vhint').innerHTML=v.used?'Gebrauchtwagen: Transport- und Schauraummodus werden <b>nicht</b> aktiviert.':curV&&curV.fin&&!curV.used&&!v.transp?`Transportmodus: <b>${offTxt(curV)}</b>.`:'Transportmodus ist <b>an</b>. Ausschalten auf der Fahrzeugseite, sobald er entfernt wurde.'}
 async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();const f=formVeh(),fin=old||f.fin,err=t=>{$('verr').textContent=t};
  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(fin))return err('Die FIN muss 17 Zeichen haben (Buchstaben ohne I, O, Q und Ziffern).');
+ if(!old&&vFree()<1)return err('Dein Limit von '+vLimit()+' Fahrzeugen ist erreicht. Archiviere ein Fahrzeug oder frag ein Upgrade an.');
  if(!old&&RAW.veh.some(v=>v.fin===fin))return err((x=>x&&siteOf(x)!==S.site&&S.site!=='*'?`Diese FIN gibt es schon am Standort ${siteOf(x)}. `:'')(veh(fin))+'Ein Fahrzeug mit dieser FIN gibt es bereits.');
  if(!f.brand||!f.model)return err('Bitte Marke und Modell angeben.');
  if(!f.deliv)return err('Bitte das Eingangsdatum angeben: daraus entsteht der Pflegeplan.');
@@ -1865,7 +1886,7 @@ async function delVeh(fin){const v=veh(fin);if(!v.fin||!v.archived)return;busy('
   await db.doc('photos/'+fin).delete().catch(()=>{});await db.doc('vehicles/'+fin).delete()}
  catch(e){console.error(e);busy('dvsv',false,'Endgültig löschen');return $('dverr').textContent='Löschen nicht möglich: keine Berechtigung (Firestore-Regeln) oder keine Verbindung.'}
  delete PHL[fin];$('mod').hidden=true;$('mb').innerHTML='';S.sel=null;S.view='list';render();toast('Fahrzeug und alle zugehörigen Daten gelöscht.')}
-async function archive(fin){const v=veh(fin);v.archived=!v.archived;await db.doc('vehicles/'+fin).update({archived:v.archived});log(fin,v.archived?'Archiviert':'Reaktiviert');await sync(v);toast(v.archived?'Archiviert. Offene Termine wurden entfernt.':'Reaktiviert. Pflegeplan neu erstellt.')}
+async function archive(fin){const v=veh(fin);if(v.archived&&vFree()<1)return limitModal('Das Fahrzeug kann erst wieder aktiviert werden, wenn ein Platz frei ist.');v.archived=!v.archived;await db.doc('vehicles/'+fin).update({archived:v.archived});log(fin,v.archived?'Archiviert':'Reaktiviert');await sync(v);toast(v.archived?'Archiviert. Offene Termine wurden entfernt.':'Reaktiviert. Pflegeplan neu erstellt.')}
 
 /* ---------- Fahrzeugliste importieren (Excel .xlsx, CSV oder PDF-Tabelle) ---------- */
 const PDFJS_V='6.2.108',PDFJS=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/legacy/build/pdf.min.mjs`,PDFJS_W=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/legacy/build/pdf.worker.min.mjs`;
@@ -1993,7 +2014,8 @@ function impShow(){const{rs,file}=impData,nw=rs.filter(r=>r.st==='new'),hv=rs.fi
  const upd=()=>{const n=document.querySelectorAll('.impc:checked').length;$('impsv').disabled=!n;$('impsv').textContent=n?`${n} ${n===1?'Fahrzeug':'Fahrzeuge'} anlegen`:'Keine neuen Fahrzeuge'};
  document.querySelectorAll('.impc').forEach(c=>c.onchange=upd);$('impall').onchange=e=>{document.querySelectorAll('.impc').forEach(c=>c.checked=e.target.checked);upd()};upd()}
 async function impSave(){if(!impData)return;if(DEMO&&RAW.veh.length+[...document.querySelectorAll('.impc:checked')].length>1)return $('imperr').textContent='In der Demo-Version kann nur 1 Fahrzeug angelegt werden – bitte nur ein Fahrzeug auswählen oder anmelden/registrieren.';const used=$('impu').checked,past=$('impp').checked,site=$('imps').value,T=TD(),sel=[...document.querySelectorAll('.impc:checked')].map(c=>impData.rs[+c.dataset.i]).filter(r=>!RAW.veh.some(v=>v.fin===r.fin));
- if(!sel.length)return;const b=$('impsv');b.disabled=true;let done=0,fail=0;
+ if(!sel.length)return;if(sel.length>vFree()){const f=vFree();$('imperr').innerHTML=(f?`Dein Abo erlaubt noch <b>${f}</b> ${f===1?'Fahrzeug':'Fahrzeuge'} – du hast ${sel.length} ausgewählt. Bitte höchstens ${f} auswählen`:`Dein Limit von ${vLimit()} Fahrzeugen ist erreicht`)+` oder <a href="#" onclick="event.preventDefault();limitModal()">ein Upgrade anfragen</a>.`;return}
+ const b=$('impsv');b.disabled=true;let done=0,fail=0;
  const docs=sel.map(r=>({fin:r.fin,brand:r.brand,model:r.model,variant:r.variant,body:'',color:r.color,colorHex:'',loc:r.loc,spot:r.spot,plate:r.plate,nr:'',km:r.km==null?'':r.km,kmAt:r.km==null?'':T,
   deliv:r.deliv,ez:r.ez,bj:r.bj||'',fuel:r.fuel,solar:false,hyb:r.hyb&&!r.ev,ev:r.ev,used,transp:!used,transpOff:'',show:false,showOn:'',showOff:'',archived:false,site,photo:'',photoL:0,imp:{at:T,file:impData.file,stock:r.stock||''}}));
  await pool(docs.map(v=>async()=>{try{await db.doc('vehicles/'+v.fin).set(v);log(v.fin,`Fahrzeug importiert aus „${impData.file}“`);if(v.deliv){await sync(v);
@@ -3009,7 +3031,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 addEventListener('pageshow',e=>{if(e.persisted){hiddenAt=hiddenAt||Date.now()-6*3600e3-1;appResume()}});
 addEventListener('online',()=>{if(S.acct){syncStart();try{db.enableNetwork()}catch(e){}}});
 function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=false;
- if(!subscribed){subscribed=true;syncStart();
+ if(!subscribed){subscribed=true;syncStart();S.ten=null;S.upg=null;
+  if(TEN){unsubs.push(rootDb.doc('autohaeuser/'+TEN.id).onSnapshot(s=>{S.ten=s.exists?s.data():null;soon()},()=>{}));unsubs.push(db.doc('settings/upgrade').onSnapshot(s=>{S.upg=s.exists?s.data():null},()=>{}))}
   const sub=(n,k)=>{let got=false;unsubs.push(db.collection(n).onSnapshot({includeMetadataChanges:true},s=>{syncSeen(k,s);if(!s.metadata.fromCache&&k in srvOk)srvOk[k]=1;/* nur Statuswechsel (Cache → Server), keine geänderten Daten: nicht neu zeichnen */if(got&&!s.docChanges().length){migrate();return}got=true;RAW[k]=s.docs.map(d=>({...d.data(),_id:d.id}));applySite();if(k in S.ready)S.ready[k]=1;migrate();soon()},e=>{console.error(n,e);if(e.code==='permission-denied')toast('Kein Zugriff auf die Datenbank. Sind die Firestore-Regeln eingetragen?')}));}
   sub('vehicles','veh');sub('tasks','tasks');sub('problems','prob');sub('log','log');sub('notes','notes');
   unsubs.push(db.doc('settings/cfg').onSnapshot({includeMetadataChanges:true},s=>{S.cfg={...DEF,...(s.data()||{})};S.cfgOk=1;if(S.pickSite)render();if(!s.metadata.fromCache){srvOk.cfg=1;migrate()}soon()},e=>console.error(e)),db.doc('settings/reminders').onSnapshot(s=>{S.rem=s.data()||{};if(S.view==='set')soon()},e=>console.warn('Erinnerungen',e)))}
