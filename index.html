@@ -1362,7 +1362,7 @@ function devTenantHtml(){const t=DEVL.list.find(x=>x.id===DEVT.id)||{},ov=DEVT.o
   ${DEVT.more?`<button class="btn sm" style="align-self:center" onclick="devMoreLog()">Ältere Einträge laden</button>`:''}`}
  return`<div class="dv-box"><button class="dv-back" onclick="devBackList()">← Alle Autohäuser</button>
  <div class="dv-top"><div class="dv-ic" style="width:48px;height:48px;font-size:17px;flex:none">${E(initials(t.name||'?'))}</div><div><h1>${E(t.name||t.id)}</h1><p class="muted">@${E(t.domain||'–')}${p?' · '+E(p.name):''}</p></div>
-  <button class="btn sm" id="dvExp" onclick="devExport('${E(t.id)}')" title="Alle Daten als Excel-Datei herunterladen">${IC.dl} Export</button><button class="btn sm" onclick="devEdit('${E(t.id)}')">Bearbeiten</button><button class="btn p sm" onclick="devOpen('${E(t.id)}')">Autohaus öffnen</button></div>
+  <button class="btn sm" id="dvExp" onclick="devExport('${E(t.id)}')" title="Alle Daten als ZIP herunterladen: Excel-Liste und Pflegeprotokolle aller Fahrzeuge (PDF)">${IC.dl} Export</button><button class="btn sm" onclick="devEdit('${E(t.id)}')">Bearbeiten</button><button class="btn p sm" onclick="devOpen('${E(t.id)}')">Autohaus öffnen</button></div>
  <div class="dv-tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${DEVT.tab===k}" class="${DEVT.tab===k?'on':''}" onclick="devTab('${k}')">${l}</button>`).join('')}</div>
  ${body}</div>`}
 
@@ -1371,12 +1371,12 @@ function devTenantHtml(){const t=DEVL.list.find(x=>x.id===DEVT.id)||{},ov=DEVT.o
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
 function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
- for(const[name,text]of files){const nb=enc.encode(name),db=enc.encode(text),crc=CRC(db);
+ for(const[name,data]of files){const nb=enc.encode(name),db=typeof data==='string'?enc.encode(data):data,crc=CRC(db);
   const lh=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
   parts.push(lh,nb,db);cen.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
   off+=lh.length+nb.length+db.length}
  const cs=cen.reduce((a,b)=>a+b.length,0),n=files.length;
- return new Blob([...parts,...cen,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(n),...u16(n),...u32(cs),...u32(off),...u16(0)])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+ return new Blob([...parts,...cen,new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(n),...u16(n),...u32(cs),...u32(off),...u16(0)])],{type:files.mime||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 function xlsxBlob(sheets){const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
  const serial=d=>(d.getTime()-d.getTimezoneOffset()*6e4)/864e5+25569;
@@ -1425,8 +1425,20 @@ async function devExport(id){const t=DEVL&&DEVL.list.find(x=>x.id===id);if(!t)re
     rows:bySort(L,'at').map(x=>[x.at||'',x.by||'',x.fin||'',vn[x.fin]||'',x.text||''])},
    {name:'Mitarbeiter',cols:[['Name',22],['E-Mail',30],['Rolle',12],['Status',26],['Seit',12]],
     rows:[...M.map(x=>[x.name||'',x.email||'',x.role==='admin'?'Admin':'Mitarbeiter','registriert',x.at||'']),...I.map(x=>[x.person||'',x.email,'','hinzugefügt, nicht registriert',x.at||'']),...B.map(x=>[x.name||'',x.email,'','gesperrt',x.at||''])]}];
-  const fn='Export_'+(t.name||id).replace(/[^\wÄÖÜäöüß-]+/g,'_')+'_'+ymd(new Date())+'.xlsx';
-  download(xlsxBlob(sheets),fn);tLog(id,'Datenexport als Excel erstellt (Entwickler)');toast('Export „'+fn+'“ wird heruntergeladen.')}
+  const tag=(t.name||id).replace(/[^\wÄÖÜäöüß-]+/g,'_')+'_'+ymd(new Date());
+  const xl=new Uint8Array(await xlsxBlob(sheets).arrayBuffer());
+  /* Pflegeprotokolle aller Fahrzeuge in einem PDF: die Protokoll-Funktion arbeitet mit den Daten der App,
+     deshalb kurz die Daten dieses Autohauses einsetzen und danach den vorherigen Zustand zurückholen */
+  const vs=V.slice().sort((a,b)=>(a.archived?1:0)-(b.archived?1:0)||(String(a.brand||'')+a.model).localeCompare(String(b.brand||'')+b.model,'de')||String(a.fin).localeCompare(String(b.fin)));
+  const keep={cfg:S.cfg,tasks:S.tasks,taskAll:S.taskAll,veh:S.veh,rv:RAW.veh,rt:RAW.tasks,db};let pdf=null;
+  try{S.cfg={...DEF,...cf};RAW.veh=V;S.veh=V;RAW.tasks=T;S.taskAll=T;S.tasks=T.filter(x=>!x.removed);db=scopedDb(rootDb,base);
+   const doc=PDFDoc(842,595);
+   for(let i=0;i<vs.length;i++){const b=$('dvExp');if(b)b.textContent=`Protokolle ${i+1} / ${vs.length} …`;let ph=null;try{ph=await pdfPhoto(vs[i],640,.8)}catch(e){}protoPages(doc,vs[i],ph);if(i%10===9)await new Promise(r=>setTimeout(r))}
+   pdf=vs.length?doc.bytes('Pflegeprotokolle '+(t.name||id)):null}
+  finally{S.cfg=keep.cfg;S.tasks=keep.tasks;S.taskAll=keep.taskAll;S.veh=keep.veh;RAW.veh=keep.rv;RAW.tasks=keep.rt;db=keep.db}
+  const files=[['Fahrzeugliste_'+tag+'.xlsx',xl],...(pdf?[['Pflegeprotokolle_'+tag+'.pdf',pdf]]:[])];files.mime='application/zip';
+  const fn='Export_'+tag+'.zip';download(zipStore(files),fn);
+  tLog(id,'Datenexport erstellt (Entwickler): Excel-Liste'+(pdf?' und Pflegeprotokolle von '+vs.length+' Fahrzeugen':''));toast('Export „'+fn+'“ wird heruntergeladen.')}
  catch(e){console.error(e);toast('Export nicht möglich ('+(e.code||e.message)+').')}
  devPaint()}
 
@@ -2190,15 +2202,21 @@ function pdfChart(doc,x,y,w,h,[title,rs,o],C){
   if(cx-lastX>=44||i===rs.length-1&&cx-lastX>=30){doc.text(cx,py+pH+12,fmt(r.d).slice(0,6)+fmt(r.d).slice(8),{size:6.5,color:C.mu,align:'center'});lastX=cx}});
  doc.line([[px,py],[px,py+pH],[px+pW,py+pH]],'#9aa6b2',.6)}
 /* Fahrzeugfoto fürs PDF: große Version, falls vorhanden, sonst das kleine; immer als JPEG */
-async function pdfPhoto(v){if(!okPhoto(v.photo))return null;let src=v.photo;
+async function pdfPhoto(v,maxW,q){if(!okPhoto(v.photo))return null;let src=v.photo;
  if(v.photoL){try{let d=PHL[v.fin];if(!d){const s=await Promise.race([db.doc('photos/'+v.fin).get(),new Promise((_,no)=>setTimeout(no,4000))]);d=s.exists&&s.data().data;if(okPhotoL(d))PHL[v.fin]=d;else d=null}if(d)src=d}catch(e){}}
- const im=new Image();im.src=src;await im.decode();const w=Math.min(im.naturalWidth,1200),h=Math.round(w*im.naturalHeight/im.naturalWidth);
+ const im=new Image();im.src=src;await im.decode();const w=Math.min(im.naturalWidth,maxW||1200),h=Math.round(w*im.naturalHeight/im.naturalWidth);
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
- const b=atob(c.toDataURL('image/jpeg',.88).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{jpg:u,w,h}}
+ const b=atob(c.toDataURL('image/jpeg',q||.88).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{jpg:u,w,h}}
 async function pdfProtokoll(fin){const v=veh(fin);if(!v.fin)return;
  let ph=null;try{ph=await pdfPhoto(v)}catch(e){console.warn('Foto fürs PDF',e)}
- try{
- const T=TD(),W=842,H=595,M=36,doc=PDFDoc(W,H);
+ try{const doc=PDFDoc(842,595);protoPages(doc,v,ph);
+ const T=TD(),blob=new Blob([doc.bytes(`Pflegeprotokoll ${v.fin}`)],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=`Pflegeprotokoll_${v.fin}_${T}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ toast('PDF-Protokoll wird heruntergeladen.')
+ }catch(e){console.error(e);toast('PDF konnte nicht erstellt werden.')}}
+/* Protokollseiten eines Fahrzeugs an ein PDF anhängen (Einzel-PDF und Sammel-PDF im Export). Fußzeile zählt nur die eigenen Seiten. */
+function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
+ {const T=TD(),W=842,H=595,M=36;
  const C={tx:'#14202b',mu:'#5b6877',bd:'#d6dde4',ac:'#0b6a96',hd:'#132029',ok:'#1b8a4c',ba:'#c42b2b',wa:'#9a6a00',z:'#f4f7fb',okb:'#e0f3e8',bab:'#fbe3e1',wab:'#fdf0cc',grb:'#e8ecf0'};
  const ts=S.tasks.filter(t=>t.fin===fin&&(t.due<=T||t.status==='Erledigt')).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(a.done||'')<(b.done||'')?-1:1);
  const nDone=ts.filter(t=>t.status==='Erledigt').length,nLate=ts.filter(t=>t.status!=='Erledigt'&&t.due<T).length;
@@ -2254,17 +2272,14 @@ async function pdfProtokoll(fin){const v=veh(fin);if(!v.fin)return;
  const full=W-2*M,half=(full-16)/2;
  pdfChart(doc,M,y,full,chH,c12,C);y+=chH+gap;
  if(hasHv){pdfChart(doc,M,y,half,chH,cHv,C);pdfChart(doc,M+half+16,y,half,chH,cTi,C)}else pdfChart(doc,M,y,full,chH,cTi,C);
- const N=doc.count;for(let i=0;i<N;i++){doc.goto(i);
+ const N=doc.count;for(let i=P0;i<N;i++){doc.goto(i);
   doc.text(M,H-16,`TQS Fahrzeugpflege · ${v.fin} · erstellt am ${fmt(T)} von ${me()}`,{size:7,color:C.mu});
-  doc.text(W-M,H-16,`Seite ${i+1} von ${N}`,{size:7,color:C.mu,align:'right'});
+  doc.text(W-M,H-16,`Seite ${i-P0+1} von ${N-P0}`,{size:7,color:C.mu,align:'right'});
   /* Unterschriftsfeld unten rechts auf jeder Seite */
   const sw=250,sh=30,sx=W-M-sw,sy=H-58;
   doc.rect(sx,sy,sw,sh,'#ffffff',C.bd,.7);doc.line([[sx+10,sy+19],[sx+sw-10,sy+19]],C.mu,.5);
   doc.text(sx+10,sy+27,'Datum, Unterschrift',{size:6.5,color:C.mu});doc.text(sx+sw-10,sy+27,'geprüft',{size:6.5,color:C.mu,align:'right'})}
- const blob=new Blob([doc.bytes(`Pflegeprotokoll ${v.fin}`)],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download=`Pflegeprotokoll_${v.fin}_${T}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
- toast('PDF-Protokoll wird heruntergeladen.')
- }catch(e){console.error(e);toast('PDF konnte nicht erstellt werden.')}}
+ }}
 
 /* ---------- Probleme ---------- */
 function probModal(fin){modal(`<header><h3>Problem melden</h3><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header><div class="sb"><div class="fg">
