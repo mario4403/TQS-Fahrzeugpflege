@@ -183,6 +183,16 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .tm-t{flex:1;min-width:0}.tm-row>.btn,.tm-row>.dv-pill{flex:none}.tm-t b{display:block}.tm-t small{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
 .tm-row select{width:auto;flex:none;font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx)}
 .tm-hint{font-size:14px;color:var(--mu);margin:0}
+.st-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.st-k{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}.st-k b{display:block;font-size:28px;line-height:1.1}.st-k span{color:var(--mu);font-size:13.5px}.st-k small{display:block;color:var(--mu);font-size:12px;margin-top:4px}
+.st-chart{width:100%;height:auto;display:block}.st-chart text{fill:var(--mu);font-size:11px;font-family:inherit}.st-chart .v{fill:var(--tx);font-weight:700}
+.st-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mu)}.st-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.st-tbl{width:100%;border-collapse:collapse;font-size:14px}.st-tbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--bd)}.st-tbl td{padding:9px 10px;border-bottom:1px solid var(--bd)}.st-tbl td.n,.st-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.st-bar{display:inline-block;height:6px;border-radius:99px;background:var(--ok);vertical-align:middle;margin-left:8px}
+.ob-dots{display:flex;gap:6px;align-items:center}.ob-dots i{width:8px;height:8px;border-radius:99px;background:var(--bd);transition:all var(--t2,.2s) var(--ease,ease)}.ob-dots i.on{width:22px;background:var(--ac)}.ob-dots i.done{background:var(--ac);opacity:.45}
+.ob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.ob-grid label{display:flex;gap:8px;align-items:flex-start;padding:10px;border:1px solid var(--bd);border-radius:10px;cursor:pointer;font-size:14px;transition:border-color var(--t1,.15s) var(--ease-io,ease)}.ob-grid label:hover{border-color:var(--ac)}.ob-grid small{display:block;color:var(--mu);font-size:12px}
+.ob-opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font:inherit;cursor:pointer;transition:border-color var(--t1,.15s) var(--ease-io,ease),background var(--t1,.15s) var(--ease-io,ease)}.ob-opt:hover{border-color:var(--ac);background:var(--grb)}.ob-opt b{display:block}.ob-opt small{color:var(--mu)}
+.ob-inv{white-space:pre-wrap;font-size:13.5px;line-height:1.5;padding:12px;border-radius:10px;background:var(--grb);border:1px solid var(--bd)}
 fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:contents}fieldset.ro .panel{opacity:.72}
 .ro-note{max-width:640px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--grb);font-size:14px;margin-bottom:12px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g2>.f{min-width:0}@media(max-width:560px){.g2{grid-template-columns:1fr}}
@@ -847,6 +857,7 @@ const IC={
  note:SV('<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>'),
  up:SV('<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'),
  dl:SV('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'),
+ stat:SV('<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>'),
  more:SV('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
  chevd:SV('<path d="M6 9l6 6 6-6"/>'),
  edit:SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
@@ -1011,7 +1022,7 @@ const st=t=>{if(t.status==='Erledigt')return['s-ok','Erledigt'];if(t.due<TD())re
 /* Standorte (Betriebe): alle Daten liegen roh in RAW, S.veh/S.tasks/S.prob/S.log zeigen nur den gewählten Standort.
    Fahrzeuge ohne Standort gehören zum ersten Standort der Liste. */
 const RAW={veh:[],tasks:[],prob:[],log:[],notes:[]};
-const SITES=()=>{const s=((S.cfg&&S.cfg.sites)||[]).filter(Boolean);return s.length?s:['Mondsee']};
+const SITES=()=>{const s=((S.cfg&&S.cfg.sites)||[]).filter(Boolean);return s.length?s:[TEN&&TEN.domain&&TEN.domain!=='autohaus-reiser.at'?'Hauptstandort':'Mondsee']};
 const siteOf=v=>v&&v.site&&SITES().includes(v.site)?v.site:SITES()[0];
 function applySite(){const L=SITES();if(!S.site&&!DEMO)try{S.site=localStorage.getItem('tqsSite')||''}catch(e){}if(S.site!=='*'&&!L.includes(S.site))S.site=L[0];
  const all=S.site==='*',vs=all?RAW.veh:RAW.veh.filter(v=>siteOf(v)===S.site),fins=new Set(vs.map(v=>v.fin));
@@ -1236,6 +1247,116 @@ const needAdmin=()=>{if(canCfg())return false;toast('Nur Admins können die Eins
 const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=untilOf(S.ten);if(!u)return'';const left=Math.ceil((u-new Date())/864e5);if(left>14||left<0)return'';
  const p=planOf(S.ten.plan),trial=p&&p.days;return`<div class="demobar devbar">${IC.warn||''}<span><b>${trial?'Testphase':'Abo'} endet ${left<=1?'morgen':'in '+left+' Tagen'}</b> (${dAT(ymd(u))}). Danach ist die App für alle gesperrt, die Daten bleiben erhalten.</span>${S.upg?'<span class="dv-pill">angefragt</span>':`<button class="btn sm" onclick="askUpgrade('${trial?'start':(p?p.id:'start')}')">${trial?'Abo abschließen':'Verlängerung anfragen'}</button>`}</div>`};
 
+/* ---------- Fehlerberichte an den Entwickler ----------
+   Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
+   Der Entwickler sieht sie in der Kundenübersicht. */
+const APPV='13';let ERRN=0;const ERRK=new Set();
+const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
+function errReport(m,stk,src){try{
+ const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
+ if(!u||DEMO||!rootDb||ERRN>=8||ERR_IGN.test(m)||ERR_IGN.test(src))return;const k=m+'|'+src;if(ERRK.has(k))return;ERRK.add(k);ERRN++;
+ rootDb.collection('errors').add({msg:m,stack:stk,src,url:(location.pathname+location.hash).slice(0,200),ua:navigator.userAgent.slice(0,200),ver:APPV,
+  tid:TEN?String(TEN.id).slice(0,60):(S.dev?'dev':'legacy'),tname:TEN?String(TEN.name||'').slice(0,80):'',uid:u.uid,who:String(u.email||'').slice(0,100),view:String(S.view||'').slice(0,40),at:new Date().toISOString()}).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>{if(e.target&&e.target!==window&&!e.error)return;errReport(e.message||(e.error&&e.error.message),e.error&&e.error.stack,(e.filename||'').replace(location.origin,'')+(e.lineno?':'+e.lineno+':'+e.colno:''))});
+window.addEventListener('unhandledrejection',e=>{const r=e.reason||{};errReport((r.code?r.code+': ':'')+(r.message||String(r)),r.stack,'Promise')});
+let DERR=null;
+async function devErrLoad(){try{const q=await rootDb.collection('errors').orderBy('at','desc').limit(200).get();DERR=q.docs.map(d=>({...d.data(),id:d.id}))}catch(e){DERR={err:e.code||e.message}}devPaint()}
+function devErrHtml(){if(!DERR)return'';if(DERR.err)return`<div class="dv-h" style="margin-top:28px"><h2>Fehlerberichte</h2></div><div class="dv-empty">Fehlerberichte nicht lesbar (${E(DERR.err)}). Sind die Regeln für <span class="mono">errors</span> eingetragen?</div>`;
+ const g={};DERR.forEach(x=>{const k=x.msg+'|'+(x.src||'');const o=g[k]=g[k]||{msg:x.msg,src:x.src,stack:x.stack,ids:[],last:x,who:new Set(),ten:new Set()};o.ids.push(x.id);o.who.add(x.who);o.ten.add(x.tname||x.tid);if(x.at>o.last.at)o.last=x});
+ const G=Object.values(g).sort((a,b)=>b.last.at>a.last.at?1:-1);window.__derr=G;
+ const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<60?'vor '+Math.max(1,m)+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':dAT(t.slice(0,10))};
+ return`<div class="dv-h" style="margin-top:28px"><h2>Fehlerberichte${G.length?' ('+G.length+')':''}</h2>${G.length?`<button class="btn sm" onclick="devErrDel()">Alle löschen</button>`:''}</div>
+ <div class="dv-list">${!G.length?'<div class="dv-empty">Keine Fehler gemeldet – alles läuft.</div>':G.map((o,i)=>`<details class="dv-row" style="display:block"><summary style="display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none"><div class="dv-ic" style="background:color-mix(in srgb,var(--ba) 14%,transparent);color:var(--ba)">${o.ids.length}×</div><div class="dv-t" style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${E(o.msg)}</b><small>${ago(o.last.at)} · ${E([...o.ten].filter(Boolean).join(', '))} · ${E([...o.who].filter(Boolean).length)} Benutzer · Ansicht ${E(o.last.view||'–')} · v${E(o.last.ver||'?')}</small></div><button class="btn sm" onclick="event.preventDefault();devErrDel(${i})">Erledigt</button></summary>
+  <div style="margin-top:10px;font-size:12.5px;display:flex;flex-direction:column;gap:6px"><div class="muted">${E(o.src||'')} · ${E([...o.who].filter(Boolean).join(', '))}</div><div class="muted" style="overflow-wrap:anywhere">${E(o.last.ua||'')}</div>${o.stack?`<pre class="mono" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px;border-radius:8px;background:var(--grb);max-height:240px;overflow:auto">${E(o.stack)}</pre>`:''}</div></details>`).join('')}</div>`}
+async function devErrDel(i){const G=window.__derr||[],ids=i==null?G.flatMap(o=>o.ids):(G[i]||{ids:[]}).ids;if(i==null&&!confirm('Alle '+ids.length+' Fehlerberichte löschen?'))return;
+ try{for(let k=0;k<ids.length;k+=50)await Promise.all(ids.slice(k,k+50).map(id=>rootDb.doc('errors/'+id).delete()));DERR=Array.isArray(DERR)?DERR.filter(x=>!ids.includes(x.id)):DERR;devPaint();toast(ids.length===1?'Fehlerbericht gelöscht.':ids.length+' Fehlerberichte gelöscht.')}catch(e){toast('Löschen nicht möglich ('+(e.code||e.message)+').')}}
+
+/* ---------- Auswertung (Admins) ----------
+   Zeitraum 3/6/12 Monate, aktueller Standort (oder alle). Pünktlich = erledigt spätestens am Fälligkeitstag. */
+function statPage(){if(!canTeam())return dash();const P=S.stP||6,T=TD(),d0=new Date();d0.setDate(1);d0.setMonth(d0.getMonth()-(P-1));const from=ymd(d0);
+ const all=S.tasks,done=all.filter(t=>t.status==='Erledigt'&&t.done&&t.done>=from&&t.done<=T),onT=t=>t.done<=t.due;
+ const late=done.filter(t=>!onT(t)),pct=n=>done.length?Math.round(n/done.length*100):0,over=all.filter(t=>t.status!=='Erledigt'&&t.due<T);
+ const dly=late.map(t=>Math.round((new Date(t.done)-new Date(t.due))/864e5)),avg=dly.length?Math.round(dly.reduce((a,b)=>a+b,0)/dly.length):0;
+ const rs=readings().filter(r=>r.d>=from&&r.d<=T),rl=rs.filter(low);
+ /* Monate */
+ const ms=[];for(let i=0;i<P;i++){const d=new Date(d0);d.setMonth(d0.getMonth()+i);ms.push(ymd(d).slice(0,7))}
+ const mon=ms.map(m=>{const x=done.filter(t=>t.done.slice(0,7)===m);return{m,ok:x.filter(onT).length,lt:x.filter(t=>!onT(t)).length,due:all.filter(t=>t.due.slice(0,7)===m&&t.due<=T).length}});
+ const mx=Math.max(1,...mon.map(x=>Math.max(x.ok+x.lt,x.due))),W=720,H=230,L=34,B=28,cw=(W-L-8)/P,bw=Math.min(46,cw*.56),sy=v=>H-B-(v/mx)*(H-B-22);
+ const nice=mx<=5?1:mx<=10?2:mx<=25?5:mx<=50?10:mx<=100?20:mx<=250?50:100,ticks=[];for(let v=0;v<=mx;v+=nice)ticks.push(v);
+ const MN=['Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+ const chart=`<svg class="st-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Erledigte Maßnahmen pro Monat, pünktlich und verspätet">
+  ${ticks.map(v=>`<line x1="${L}" x2="${W-4}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--bd)" stroke-width="1"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${v}</text>`).join('')}
+  ${mon.map((x,i)=>{const cx=L+cw*i+cw/2,yo=sy(x.ok),yl=sy(x.ok+x.lt);return`<rect x="${cx-bw/2}" y="${yo}" width="${bw}" height="${H-B-yo}" rx="3" fill="var(--ok)"/>${x.lt?`<rect x="${cx-bw/2}" y="${yl}" width="${bw}" height="${yo-yl}" rx="3" fill="var(--wa)"/>`:''}
+   ${x.due?`<line x1="${cx-bw/2-5}" x2="${cx+bw/2+5}" y1="${sy(x.due)}" y2="${sy(x.due)}" stroke="var(--tx)" stroke-width="2" stroke-dasharray="4 3"/>`:''}
+   ${x.ok+x.lt?`<text class="v" x="${cx}" y="${yl-6}" text-anchor="middle">${x.ok+x.lt}</text>`:''}<text x="${cx}" y="${H-9}" text-anchor="middle">${MN[+x.m.slice(5)-1]} ${x.m.slice(2,4)}</text>`}).join('')}</svg>`;
+ /* Mitarbeiter */
+ const ppl={};done.forEach(t=>{const k=t.who||'unbekannt';const o=ppl[k]=ppl[k]||{n:0,ok:0,last:''};o.n++;if(onT(t))o.ok++;if(t.done>o.last)o.last=t.done});
+ const pr=Object.entries(ppl).sort((a,b)=>b[1].n-a[1].n),pmax=Math.max(1,...pr.map(x=>x[1].n));
+ /* Kategorien */
+ const cats=Object.keys(CAT).map(c=>{const d=done.filter(t=>catOf(t)===c);return{c,n:d.length,ok:d.filter(onT).length,ov:over.filter(t=>catOf(t)===c).length}}).filter(x=>x.n||x.ov);
+ /* Batterie */
+ const bv={};rl.forEach(r=>{const o=bv[r.t.fin]=bv[r.t.fin]||{n:0,last:null};o.n++;if(!o.last||r.d>o.last.d)o.last=r});
+ const bl=Object.entries(bv).sort((a,b)=>b[1].n-a[1].n||(b[1].last.d>a[1].last.d?1:-1)).slice(0,10);
+ const per=[3,6,12].map(n=>`<button role="tab" aria-selected="${P===n}" class="${P===n?'on':''}" onclick="S.stP=${n};render()">${n} Monate</button>`).join('');
+ return`<div class="head"><h2>Auswertung</h2><div class="tabs" role="tablist" style="margin:0">${per}</div></div>
+ <p class="muted" style="margin:-6px 0 14px">${S.site==='*'?'Alle Standorte':'Standort '+E(S.site)} · ${dAT(from)} bis heute</p>
+ <div class="st-kpis">
+  <div class="st-k"><b>${done.length}</b><span>Maßnahmen erledigt</span></div>
+  <div class="st-k"><b style="color:${pct(done.length-late.length)>=90?'var(--ok)':pct(done.length-late.length)>=70?'var(--wa)':'var(--ba)'}">${done.length?pct(done.length-late.length)+' %':'–'}</b><span>pünktlich erledigt</span>${late.length?`<small>${late.length} verspätet, im Schnitt ${avg} ${avg===1?'Tag':'Tage'}</small>`:''}</div>
+  <div class="st-k"><b style="color:${over.length?'var(--ba)':'var(--ok)'}">${over.length}</b><span>aktuell überfällig</span></div>
+  <div class="st-k"><b style="color:${rl.length?'var(--ba)':'var(--ok)'}">${rl.length}</b><span>Messwerte unter dem Grenzwert</span><small>von ${rs.length} Messungen</small></div>
+ </div>
+ <section class="panel" style="margin-bottom:14px"><div class="ph"><h3>Erledigt pro Monat</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">${chart}
+  <div class="st-leg"><span><i style="background:var(--ok)"></i>pünktlich</span><span><i style="background:var(--wa)"></i>verspätet</span><span><i style="background:none;border-top:2px dashed var(--tx);border-radius:0;height:0;width:14px"></i>in diesem Monat fällig</span></div></div></section>
+ <div class="dv-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px">
+ <section class="panel"><div class="ph"><h3>Nach Mitarbeiter:in</h3></div><div class="pb" style="overflow-x:auto">${pr.length?`<table class="st-tbl"><tr><th>Name</th><th class="n">Erledigt</th><th class="n">Pünktlich</th><th class="n">Zuletzt</th></tr>${pr.map(([k,o])=>`<tr><td>${E(k)}</td><td class="n">${o.n}<span class="st-bar" style="width:${Math.round(o.n/pmax*60)}px"></span></td><td class="n">${Math.round(o.ok/o.n*100)} %</td><td class="n">${dAT(o.last)}</td></tr>`).join('')}</table>`:'<p class="muted" style="margin:0">Im Zeitraum wurde noch nichts erledigt.</p>'}</div></section>
+ <section class="panel"><div class="ph"><h3>Nach Bereich</h3></div><div class="pb" style="overflow-x:auto">${cats.length?`<table class="st-tbl"><tr><th>Bereich</th><th class="n">Erledigt</th><th class="n">Pünktlich</th><th class="n">Überfällig</th></tr>${cats.map(x=>`<tr><td>${E(CAT[x.c])}</td><td class="n">${x.n}</td><td class="n">${x.n?Math.round(x.ok/x.n*100)+' %':'–'}</td><td class="n" style="${x.ov?'color:var(--ba);font-weight:700':''}">${x.ov}</td></tr>`).join('')}</table>`:'<p class="muted" style="margin:0">Noch keine Daten.</p>'}</div></section>
+ </div>
+ <section class="panel" style="margin-top:14px"><div class="ph"><h3>Batterie & Reifendruck im Blick</h3><span class="muted">Fahrzeuge mit Werten unter dem Grenzwert</span></div><div class="pb" style="overflow-x:auto">${bl.length?`<table class="st-tbl"><tr><th>Fahrzeug</th><th class="n">Unterschreitungen</th><th class="n">Letzter niedriger Wert</th><th class="n">Am</th></tr>${bl.map(([f,o])=>{const v=veh(f);return`<tr style="cursor:pointer" onclick="openVeh('${f}','batt')"><td><b>${E(vname(v)||f)}</b><br><small class="muted mono">${E(v.plate||'…'+f.slice(-6))}</small></td><td class="n">${o.n}</td><td class="n" style="color:var(--ba);font-weight:700">${valTxt(o.last.cat,o.last.v)} <small class="muted">${E(CAT[o.last.cat]||'')}</small></td><td class="n">${dAT(o.last.d)}</td></tr>`}).join('')}</table>`:'<p class="muted" style="margin:0">Keine Werte unter dem Grenzwert im Zeitraum – sehr gut.</p>'}</div></section>`}
+
+/* ---------- Ersteinrichtung für ein neues Autohaus ----------
+   Startet einmal für den Admin, solange das Autohaus noch keine Fahrzeuge hat und nicht eingerichtet ist (cfg.onboarded).
+   Schritte: Willkommen · Standorte · Marken · Kollegen einladen · Fahrzeuge. Später erneut über Einstellungen → Allgemein. */
+let OB=null,obShown=false;
+const OB_N=['Willkommen','Standorte','Marken','Kollegen einladen','Fahrzeuge'];
+function obCheck(){if(obShown||!TEN||S.dev||S.role!=='admin'||S.cfg.onboarded||RAW.veh.length||DEMO)return;obShown=true;setTimeout(()=>{if($('mod').hidden&&!S.pickSite)obStart()},600)}
+const SITES_REAL=()=>((S.cfg&&S.cfg.sites)||[]).filter(Boolean);
+function obStart(){OB={step:0,sites:SITES_REAL().slice(),newSite:'',groups:new Set(BRAND_GROUPS.map((g,i)=>i).filter(i=>BRAND_GROUPS[i][1].some(b=>BRANDS_ON().includes(b))))};obPaint()}
+const appUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const inviteText=()=>{const t=S.ten||{},d=t.domain||(TEN&&TEN.domain)||'';return`Hallo!\n\nWir verwenden ab sofort die Fahrzeugpflege-App für die Standzeitpflege unserer Fahrzeuge.\n\nSo kommst du hinein:\n1. ${appUrl()} öffnen\n2. „Registrieren“ wählen und deine Firmen-E-Mail${d?' (@'+d+')':''} eintragen\n3. Aktivierungscode: ${fmtCode(t.code||'')}\n4. Bestätigungs-E-Mail öffnen und den Link anklicken – fertig.\n\nTipp: Die App lässt sich am Handy und am PC wie eine App installieren.`};
+function obPaint(){if(!OB)return;const st=OB.step,last=OB_N.length-1;let body='';
+ if(st===0)body=`<p style="margin:0;font-size:16px">Willkommen bei der Fahrzeugpflege, <b>${E((S.acct.name||'').split(' ')[0])}</b>!</p><p style="margin:0">In vier kurzen Schritten ist <b>${E(TEN.name||'euer Autohaus')}</b> startklar: Standorte festlegen, Marken auswählen, Kollegen einladen und die ersten Fahrzeuge anlegen. Das dauert etwa drei Minuten, und alles lässt sich später in den Einstellungen ändern.</p>`;
+ if(st===1)body=`<p style="margin:0">An welchen Standorten stehen eure Fahrzeuge? Jeder Standort hat seinen eigenen Bestand.</p>
+  ${OB.sites.map((x,i)=>`<div class="tm-row" style="padding:8px 12px">${IC.pin}<div class="tm-t"><b>${E(x)}</b></div>${SITES_REAL().includes(x)?'':`<button class="btn sm" onclick="OB.sites.splice(${i},1);obPaint()">Entfernen</button>`}</div>`).join('')}
+  <div style="display:flex;gap:8px"><input id="obSite" class="act-in" style="font:inherit;font-size:15px;letter-spacing:0;text-align:left;text-transform:none;padding:10px 12px" placeholder="${OB.sites.length?'Weiterer Standort, z. B. Salzburg':'Name des Standorts, z. B. Salzburg'}" onkeydown="if(event.key==='Enter'){event.preventDefault();obAddSite()}"><button class="btn" onclick="obAddSite()">${IC.plus} Hinzufügen</button></div>`;
+ if(st===2)body=`<p style="margin:0">Welche Marken führt ihr? Nur diese erscheinen beim Anlegen eines Fahrzeugs in der Auswahl.</p>
+  <div style="display:flex;gap:8px"><button class="btn sm" onclick="OB.groups=new Set(BRAND_GROUPS.map((g,i)=>i));obPaint()">Alle</button><button class="btn sm" onclick="OB.groups=new Set();obPaint()">Keine</button></div>
+  <div class="ob-grid">${BRAND_GROUPS.map((g,i)=>`<label><input type="checkbox" ${OB.groups.has(i)?'checked':''} onchange="this.checked?OB.groups.add(${i}):OB.groups.delete(${i})"><span><b>${E(g[0])}</b>${g[1].length>1||g[1][0]!==g[0]?`<small>${E(g[1].join(', '))}</small>`:''}</span></label>`).join('')}</div>`;
+ if(st===3){const t=S.ten||{};body=`<p style="margin:0">Deine Kollegen registrieren sich selbst mit ihrer Firmen-E-Mail${t.domain?` (<b>@${E(t.domain)}</b>)`:''} und diesem Aktivierungscode:</p>
+  <div class="code-big">${E(fmtCode(t.code||''))}</div>
+  <div class="ob-inv" id="obInv">${E(inviteText())}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="obCopyInv()">Einladungstext kopieren</button><a class="btn" style="text-decoration:none;color:inherit" href="mailto:?subject=${encodeURIComponent('Fahrzeugpflege-App: dein Zugang')}&body=${encodeURIComponent(inviteText())}">Per E-Mail senden</a></div>
+  <span class="hint">Kollegen mit einer anderen E-Mail-Domain fügst du später unter „Mitarbeiter“ hinzu. Dort siehst du auch alle registrierten Kollegen.</span>`}
+ if(st===4)body=`<p style="margin:0">Wie kommen eure Fahrzeuge in die App?</p>
+  <button class="ob-opt" onclick="obFinish('imp')">${IC.up}<span><b>Excel-, CSV- oder PDF-Liste importieren</b><small>Am schnellsten: z. B. die Lagerliste aus dem Händlersystem</small></span></button>
+  <button class="ob-opt" onclick="obFinish('scan')">${IC.scan}<span><b>FIN scannen</b><small>Mit der Handykamera direkt am Fahrzeug</small></span></button>
+  <button class="ob-opt" onclick="obFinish('add')">${IC.plus}<span><b>Fahrzeug von Hand anlegen</b><small>Marke, Modell und Karosserie erkennt die App aus der FIN</small></span></button>`;
+ modal(`<header><div style="flex:1"><h3>${OB_N[st]}</h3><span class="muted">Einrichtung · Schritt ${st+1} von ${OB_N.length}</span></div><button class="x" onclick="obLater()" aria-label="Später fortsetzen">×</button></header>
+ <div class="sb"><div class="ob-dots" aria-hidden="true">${OB_N.map((x,i)=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div><p class="msg" id="mOb" role="alert"></p>${body}</div>
+ <footer>${st?`<button class="btn" onclick="obGo(-1)">Zurück</button>`:`<button class="btn" onclick="obLater()">Später</button>`}${st<last?`<button class="btn p" id="obNext" onclick="obGo(1)">${st?'Weiter':'Los geht’s'}</button>`:`<button class="btn p" onclick="obFinish()">Fertig</button>`}</footer>`)}
+function obAddSite(){const el=$('obSite'),n=(el&&el.value||'').trim().replace(/\s+/g,' ');if(!n)return;if(n==='*'||OB.sites.some(x=>x.toLowerCase()===n.toLowerCase()))return msg('mOb','Diesen Standort gibt es schon.');OB.sites.push(n);obPaint();setTimeout(()=>{const i=$('obSite');if(i)i.focus()},30)}
+function obCopyInv(){(navigator.clipboard?navigator.clipboard.writeText(inviteText()):Promise.reject()).then(()=>toast('Einladungstext kopiert.'),()=>toast('Kopieren nicht möglich – bitte markieren und kopieren.'))}
+async function obGo(d){if(!OB)return;
+ if(d>0&&OB.step===1){const el=$('obSite');if(el&&el.value.trim())obAddSite();if(!OB.sites.length)return msg('mOb','Bitte mindestens einen Standort eintragen.');
+  const L=SITES_REAL();if(OB.sites.join('|')!==L.join('|')){try{await db.doc('settings/cfg').set({sites:OB.sites},{merge:true});S.cfg={...S.cfg,sites:OB.sites};OB.sites.filter(x=>!L.includes(x)).forEach(x=>log('','Standort angelegt: '+x));if(!SITES().includes(S.site))setSite(OB.sites[0],true)}catch(e){return msg('mOb','Speichern nicht möglich ('+(e.code||e.message)+').')}}}
+ if(d>0&&OB.step===2){if(!OB.groups.size)return msg('mOb','Bitte mindestens eine Marke bzw. einen Konzern wählen.');
+  const all=OB.groups.size===BRAND_GROUPS.length,sel=all?null:[...new Set([...[...OB.groups].flatMap(i=>BRAND_GROUPS[i][1]),...(S.cfg.brandsCustom||[])])];
+  if(JSON.stringify(sel)!==JSON.stringify(brandSel())){try{await db.doc('settings/cfg').set({brandSel:sel},{merge:true});S.cfg={...S.cfg,brandSel:sel};log('','Marken bei der Einrichtung gewählt: '+(all?'alle':[...OB.groups].map(i=>BRAND_GROUPS[i][0]).join(', ')))}catch(e){return msg('mOb','Speichern nicht möglich ('+(e.code||e.message)+').')}}}
+ OB.step=Math.max(0,Math.min(OB_N.length-1,OB.step+d));obPaint()}
+function obLater(){OB=null;closeM();toast('Die Einrichtung findest du jederzeit unter Einstellungen → Allgemein.')}
+async function obFinish(next){OB=null;closeM();try{await db.doc('settings/cfg').set({onboarded:new Date().toISOString()},{merge:true});S.cfg={...S.cfg,onboarded:new Date().toISOString()};log('','Einrichtung abgeschlossen')}catch(e){}
+ render();if(next==='imp')importModal();else if(next==='scan')scanModal();else if(next==='add')vehModal();else toast('Alles eingerichtet – viel Erfolg mit der Fahrzeugpflege!')}
+
 /* ---------- Fahrzeuglimit laut Abo ----------
    Aktive (nicht archivierte) Fahrzeuge aller Standorte zählen. Ohne Abo (Demo, alter Bestand) kein Limit. */
 const vLimit=()=>{const p=TEN&&S.ten?planOf(S.ten.plan):null;return p&&p.limit?p.limit:null};
@@ -1280,7 +1401,8 @@ function teamBody(){const T=TEAM;if(!T||!T.list)return T&&T.err?`<p class="tm-hi
  ${T.inv.length?`<div class="tm-sec"><h3>Hinzugefügt, noch nicht registriert (${T.inv.length})</h3>${T.inv.map((x,i)=>`<div class="tm-row"><div class="dv-ic">${IC.user||''}</div><div class="tm-t"><b>${E(x.person||x.email)}</b><small>${E(x.email)} · hinzugefügt ${dAT(x.at)}${x.by?' von '+E(x.by):''}</small></div><button class="btn sm" onclick="teamRevoke(${i})">Zurückziehen</button></div>`).join('')}</div>`:''}
  ${T.blk.length?`<div class="tm-sec"><h3>Gesperrt (${T.blk.length})</h3>${T.blk.map((x,i)=>`<div class="tm-row"><div class="dv-ic">${IC.warn||''}</div><div class="tm-t"><b>${E(x.name||x.email)}</b><small>${E(x.email)} · gesperrt ${dAT(x.at)}${x.by?' von '+E(x.by):''}</small></div><button class="btn sm" onclick="teamUnblock(${i})">Wieder freigeben</button></div>`).join('')}</div>`:''}`}
 function teamPage(){if(!canTeam())return dash();if(!TEAM||TEAM.tid!==TEN.id||TEAM.ctx!=='app')setTimeout(()=>loadTeam(TEN.id,TEN.name,'app'));
- return`<div class="head"><h2>Mitarbeiter</h2><button class="btn p" onclick="teamAddModal()">${IC.plus} Mitarbeiter hinzufügen</button></div><section class="panel"><div class="pb" style="display:flex;flex-direction:column;gap:12px">${TEAM&&TEAM.tid===TEN.id?teamBody():'<p class="tm-hint">Wird geladen …</p>'}</div></section>`}
+ const cd=S.ten&&S.ten.code;
+ return`<div class="head"><h2>Mitarbeiter</h2><button class="btn p" onclick="teamAddModal()">${IC.plus} Mitarbeiter hinzufügen</button></div>${cd?`<section class="panel" style="margin-bottom:14px"><div class="pb" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span>Aktivierungscode für neue Kollegen:</span><button class="dv-code" style="margin:0;font-size:15px" onclick="copyCode('${E(cd)}')">${E(fmtCode(cd))} <span>kopieren</span></button><button class="btn sm" onclick="obCopyInv()">Einladungstext kopieren</button></div></section>`:''}<section class="panel"><div class="pb" style="display:flex;flex-direction:column;gap:12px">${TEAM&&TEAM.tid===TEN.id?teamBody():'<p class="tm-hint">Wird geladen …</p>'}</div></section>`}
 const tLog=(tid,text)=>rootDb.collection('autohaeuser/'+tid+'/log').add({fin:'',text,by:me(),at:new Date().toISOString()}).catch(()=>{});
 async function teamRemove(i){const T=TEAM,x=T&&T.list[i];if(!x)return;const mail=(x.email||'').toLowerCase();
  if(!confirm(`${x.name||mail} entfernen?\n\n${mail} kann sich danach nicht mehr bei ${T.tname} anmelden oder neu registrieren. Wieder freigeben geht jederzeit über „Mitarbeiter hinzufügen“.`))return;
@@ -1402,8 +1524,11 @@ function xlsxBlob(sheets){const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ---------- Entwickler: alle Daten eines Autohauses als Excel ---------- */
-async function devExport(id){const t=DEVL&&DEVL.list.find(x=>x.id===id);if(!t)return;const base='autohaeuser/'+id,g=c=>rootDb.collection(base+'/'+c).get().then(s=>s.docs.map(d=>({_id:d.id,...d.data()})));
- busy('dvExp',true,'Export wird erstellt …');
+function devExport(id){const t=DEVL&&DEVL.list.find(x=>x.id===id);if(t)exportTenant(t,'dvExp',devPaint)}
+/* Admin eines Autohauses: derselbe Export für das eigene Autohaus (DSGVO: Herausgabe der Daten) */
+function adminExport(){if(!TEN||!canTeam())return;exportTenant({...(S.ten||{}),id:TEN.id,name:(S.ten&&S.ten.name)||TEN.name,domain:(S.ten&&S.ten.domain)||TEN.domain},'exExp',()=>{applySite();render()})}
+async function exportTenant(t,btn,done){const id=t.id,base='autohaeuser/'+id,g=c=>rootDb.collection(base+'/'+c).get().then(s=>s.docs.map(d=>({_id:d.id,...d.data()})));
+ busy(btn,true,'Export wird erstellt …');
  try{const[V,T,P,N,L,M,B,I,cf]=await Promise.all([g('vehicles'),g('tasks'),g('problems'),g('notes'),g('log'),g('members'),g('blocked'),rootDb.collection('invites').where('tid','==',id).get().then(s=>s.docs.map(d=>({email:d.id,...d.data()}))),rootDb.doc(base+'/settings/cfg').get().then(s=>s.data()||{})]);
   const vn=Object.fromEntries(V.map(v=>[v.fin,[v.brand,v.model].filter(Boolean).join(' ')])),pl=Object.fromEntries(V.map(v=>[v.fin,v.plate||'']));
   const bySort=(a,k)=>a.slice().sort((x,y)=>String(y[k]||'').localeCompare(String(x[k]||'')));
@@ -1433,14 +1558,14 @@ async function devExport(id){const t=DEVL&&DEVL.list.find(x=>x.id===id);if(!t)re
   const keep={cfg:S.cfg,tasks:S.tasks,taskAll:S.taskAll,veh:S.veh,rv:RAW.veh,rt:RAW.tasks,db};let pdf=null;
   try{S.cfg={...DEF,...cf};RAW.veh=V;S.veh=V;RAW.tasks=T;S.taskAll=T;S.tasks=T.filter(x=>!x.removed);db=scopedDb(rootDb,base);
    const doc=PDFDoc(842,595);
-   for(let i=0;i<vs.length;i++){const b=$('dvExp');if(b)b.textContent=`Protokolle ${i+1} / ${vs.length} …`;let ph=null;try{ph=await pdfPhoto(vs[i],640,.8)}catch(e){}protoPages(doc,vs[i],ph);if(i%10===9)await new Promise(r=>setTimeout(r))}
+   for(let i=0;i<vs.length;i++){const b=$(btn);if(b)b.textContent=`Protokolle ${i+1} / ${vs.length} …`;let ph=null;try{ph=await pdfPhoto(vs[i],640,.8)}catch(e){}protoPages(doc,vs[i],ph);if(i%10===9)await new Promise(r=>setTimeout(r))}
    pdf=vs.length?doc.bytes('Pflegeprotokolle '+(t.name||id)):null}
   finally{S.cfg=keep.cfg;S.tasks=keep.tasks;S.taskAll=keep.taskAll;S.veh=keep.veh;RAW.veh=keep.rv;RAW.tasks=keep.rt;db=keep.db}
   const files=[['Fahrzeugliste_'+tag+'.xlsx',xl],...(pdf?[['Pflegeprotokolle_'+tag+'.pdf',pdf]]:[])];files.mime='application/zip';
   const fn='Export_'+tag+'.zip';download(zipStore(files),fn);
-  tLog(id,'Datenexport erstellt (Entwickler): Excel-Liste'+(pdf?' und Pflegeprotokolle von '+vs.length+' Fahrzeugen':''));toast('Export „'+fn+'“ wird heruntergeladen.')}
+  tLog(id,'Datenexport erstellt'+(S.dev?' (Entwickler)':'')+': Excel-Liste'+(pdf?' und Pflegeprotokolle von '+vs.length+' Fahrzeugen':''));toast('Export „'+fn+'“ wird heruntergeladen.')}
  catch(e){console.error(e);toast('Export nicht möglich ('+(e.code||e.message)+').')}
- devPaint()}
+ done()}
 
 /* ---------- Entwickler: Kundenübersicht ----------
    Nur für den Entwickler-Zugang: alle Autohäuser sehen, neue anlegen, bearbeiten und jedes wie ein Mitarbeiter öffnen. */
@@ -1453,7 +1578,7 @@ function devHtml(){const L=DEVL&&DEVL.list,mig=DEVL&&DEVL.legacy&&!L.some(t=>t.d
  ${mig?`<div class="dv-mig"><b>Bestehende Daten übernehmen</b><p>Die Daten des ersten Autohauses (<b>@${LEGACY_DOM}</b>) liegen noch im alten Bereich. Übernimm sie in einen eigenen Autohaus-Bereich – danach arbeiten alle Mitarbeiter automatisch dort. Die alten Daten bleiben als Sicherung erhalten.</p>
   <div><button class="btn p sm" onclick="devMigModal()">Daten übernehmen …</button><button class="btn sm" onclick="devOpen('legacy')">Alten Bestand öffnen</button></div></div>`:''}
  <div class="dv-h"><h2>Autohäuser${L?' ('+L.length+')':''}</h2><button class="btn p sm" onclick="devEdit()">${IC.plus||''} Neues Autohaus</button></div>
- <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>{const p=planOf(t.plan);return`<div class="dv-row" style="cursor:pointer" onclick="devTenant('${E(t.id)}')"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}${p?` <span class="dv-pill">${E(p.name)}</span>`:''}${tenExpired(t)||t.status==='ending'?' '+aboPill(t):''}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(p&&p.limit?' / '+p.limit:'')+' Fahrzeuge'}${t.m==null?'':' · '+t.m+(t.m===1?' Mitarbeiter:in':' Mitarbeiter:innen')}</small></div><button class="btn sm" onclick="event.stopPropagation();devTenant('${E(t.id)}')">Verwalten</button><button class="btn p sm" onclick="event.stopPropagation();devOpen('${E(t.id)}')">Öffnen</button></div>`}).join('')}</div></div>`}
+ <div class="dv-list">${!L?'<div class="dv-empty">Wird geladen …</div>':DEVL.err?`<div class="dv-empty">${E(DEVL.err)}</div>`:!L.length?'<div class="dv-empty">Noch keine Autohäuser angelegt.</div>':L.map(t=>{const p=planOf(t.plan);return`<div class="dv-row" style="cursor:pointer" onclick="devTenant('${E(t.id)}')"><div class="dv-ic">${E(initials(t.name))}</div><div class="dv-t"><b>${E(t.name||t.id)}${p?` <span class="dv-pill">${E(p.name)}</span>`:''}${tenExpired(t)||t.status==='ending'?' '+aboPill(t):''}</b><small>@${E(t.domain||'–')} · ${t.n==null?'…':t.n+(p&&p.limit?' / '+p.limit:'')+' Fahrzeuge'}${t.m==null?'':' · '+t.m+(t.m===1?' Mitarbeiter:in':' Mitarbeiter:innen')}</small></div><button class="btn sm" onclick="event.stopPropagation();devTenant('${E(t.id)}')">Verwalten</button><button class="btn p sm" onclick="event.stopPropagation();devOpen('${E(t.id)}')">Öffnen</button></div>`}).join('')}</div>${devErrHtml()}</div>`}
 function devPaint(){const h=$('devhome');if(!h.hidden){h.innerHTML=DEVT&&DEVL&&DEVL.list?devTenantHtml():devHtml();navSave()}}
 async function devHome(){const keep=DEVT&&DEVT.id,keepTab=DEVT&&DEVT.tab;dataReset();useTenant(null);DEVT=null;TEAM=null;$('auth').hidden=true;$('boot').hidden=true;const h=$('devhome');h.hidden=false;DEVL=null;devPaint();
  try{const[ts,leg]=await Promise.all([rootDb.collection('autohaeuser').get(),rootDb.collection('vehicles').limit(1).get().catch(()=>null)]);
@@ -1463,6 +1588,7 @@ async function devHome(){const keep=DEVT&&DEVT.id,keepTab=DEVT&&DEVT.tab;dataRes
  if(!keep&&st&&st.dev&&st.mode==='app'&&st.ten&&DEVL.list.some(x=>x.id===st.ten)){devOpen(st.ten);navApply(st);render()}
  else if(!keep&&st&&st.dev&&st.mode==='devpage'&&st.dvt&&DEVL.list.some(x=>x.id===st.dvt)){devTenant(st.dvt,st.dvTab);if(st.y)setTimeout(()=>{$('devhome').scrollTop=st.y},300)}
  else if(keep&&DEVL.list.some(x=>x.id===keep))devTenant(keep,keepTab);else devPaint();
+ devErrLoad();
  const cnt=async p=>{const q=rootDb.collection(p);return q.count?(await q.count().get()).data().count:(await q.get()).size};
  for(const t of DEVL.list){try{const vs=await rootDb.collection('autohaeuser/'+t.id+'/vehicles').get();t.n=vs.docs.filter(d=>!d.data().archived).length}catch(e){t.n='?'}try{t.m=await cnt('autohaeuser/'+t.id+'/members')}catch(e){t.m=null}devPaint()}}
 function devOpen(id){const t=id==='legacy'?'legacy':DEVL&&DEVL.list.find(x=>x.id===id);if(!t)return;
@@ -2637,7 +2763,11 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  ${G('allg',`<section class="panel" style="max-width:640px"><div class="ph"><h3>Erscheinungsbild</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
  <div class="th-seg" role="radiogroup" aria-label="Erscheinungsbild">${[['light','☀︎ Hell'],['dark','☾ Dunkel'],['auto','Automatisch']].map(o=>`<button role="radio" aria-checked="${th===o[0]}" class="${th===o[0]?'on':''}" onclick="sdTheme('${o[0]}')">${o[1]}</button>`).join('')}</div>
  <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser. Die Vorschau ist sofort sichtbar, übernommen wird sie mit „Speichern“.</span></div></section>
- ${appPanel()}`)}
+ ${appPanel()}
+ ${TEN&&canTeam()?`<section class="panel" style="max-width:640px"><div class="ph"><h3>Einrichtung</h3>${S.cfg.onboarded?'<span class="pill s-ok">abgeschlossen</span>':''}</div><div class="pb" style="display:flex;flex-direction:column;gap:10px"><p class="hint" style="margin:0">Der Assistent führt durch Standorte, Marken, Kollegen einladen und die ersten Fahrzeuge.</p><div><button class="btn" onclick="obStart()">Einrichtung starten</button></div></div></section>
+ <section class="panel" style="max-width:640px"><div class="ph"><h3>Datenexport</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
+ <p class="hint" style="margin:0">Alle Daten von ${E(TEN.name||'eurem Autohaus')} als ZIP-Datei: eine Excel-Liste (Fahrzeuge, Maßnahmen, Probleme, Notizen, Historie, Mitarbeiter) und die Pflegeprotokolle aller Fahrzeuge in einem PDF. Alle Standorte.</p>
+ <div><button class="btn" id="exExp" onclick="adminExport()">${IC.dl} Alle Daten exportieren</button></div></div></section>`:''}`)}
  ${G('mail',mailPanel())}
  ${G('plan',`<section class="panel"><div class="ph"><h3>Pflegeprogramm Neufahrzeuge</h3><span class="muted">TQS Anlage 1, Abschnitt 3.2 · Fristen ab Eingangsdatum</span></div>
  <div class="scroll"><table class="mx"><tr><th>Termin</th><th>Reifendruck</th><th>12V-Batterie</th><th>HV-Batterie</th><th>Bremsen</th><th>Folie</th><th>Säuberung</th></tr>
@@ -3013,7 +3143,7 @@ function navHtml(late,pr){const pkc=pkCount();const A=S.veh.filter(v=>!v.archive
  const st=`<div class="nsec">Standort</div>${SITES().map(x=>`<a class="sub site ${S.site===x?'on':''}" onclick="setSite('${q(x)}')">${IC.pin}${E(x)}<span class="n">${cs(x)}</span></a>`).join('')}${SITES().length>1?`<a class="sub site ${S.site==='*'?'on':''}" onclick="setSite('*')">${IC.pin}Alle Standorte<span class="n">${cs('*')}</span></a>`:''}${canCfg()?`<a class="sub site add" onclick="siteModal()">${IC.plus}Standort hinzufügen</a>`:''}`;
  return`${DEMO?`<div class="nsec">Demo</div><a class="sub site on">${IC.pin}${DEMO_SITE}</a><a class="sub site add" onclick="endDemo()">${IC.up}Zur Anmeldung</a>`:st}<div class="nsec">Übersicht</div>${a(N.dash)}${a(N.tour)}${a(N.cal)}
  <div class="nsec">Bestand</div>${a(N.veh_l).replace('</a>',`<button class="ntog ${navVehOpen()?'open':''}" onclick="event.stopPropagation();navVehToggle()" title="${navVehOpen()?'Unterpunkte einklappen':'Neuwagen, Gebrauchtwagen, Schauraum, Archiv anzeigen'}" aria-label="Unterpunkte ein-/ausklappen" aria-expanded="${navVehOpen()}">${IC.chevd}</button></a>`)}${VSUB.filter(([f])=>navVehOpen()||!NVFOLD.includes(f)||(S.view==='veh_l'&&S.fl===f)).map(x=>NVFOLD.includes(x[0])?sub(x).replace('<a class="sub ',`<a data-fold="1" class="${navAnim?'nin ':''}sub `):sub(x)).join('')}${a(N.pk)}${a(N.prob)}${a(N.notes)}
- <div class="nsec">Verwaltung</div><a data-v="imp" onclick="importModal()" title="Fahrzeugliste importieren">${IC.up}<span class="lb">Liste importieren</span></a>${canTeam()?a(['team','Mitarbeiter',IC.user]):''}${a(N.set)}`}
+ <div class="nsec">Verwaltung</div><a data-v="imp" onclick="importModal()" title="Fahrzeugliste importieren">${IC.up}<span class="lb">Liste importieren</span></a>${canTeam()?a(['stat','Auswertung',IC.stat])+a(['team','Mitarbeiter',IC.user]):''}${a(N.set)}`}
 /* Unterpunkte Neuwagen / Gebrauchtwagen / Im Schauraum / Archiv einklappbar (pro Gerät gemerkt) */
 const NVFOLD=['new','used','show','arch'];
 function navVehOpen(){try{return localStorage.getItem('tqsNavVeh')!=='0'}catch(e){return true}}
@@ -3029,7 +3159,7 @@ function renderNav(){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t
  <button class="scanb" onclick="scanModal()" title="FIN scannen oder suchen">${IC.scan}<span class="lb">FIN scannen</span></button>
  <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${E(x).replace(/'/g,"\\'")}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,...(canCfg()?['-',[IC.plus,'Standort hinzufügen','siteModal()']]:[])],{b:'sm sitebtn',title:'Standort wechseln'})}</div>
  <button class="relb relb-m${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren" aria-label="App aktualisieren">${IC.reload}</button>
- <div class="mnav">${dd(IC.menu+(pr?`<span class="mn-n">${pr}</span>`:''),[[IC.pk,'§57a-Pickerl'+(pkCount()?` <b class="mn-c">${pkCount()}</b>`:''),"go('pk')"],[IC.warn,'Probleme'+(pr?` <b class="mn-c">${pr}</b>`:''),"go('prob')"],[IC.note,'Notizen',"go('notes')"],[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()'],canTeam()?[IC.user,'Mitarbeiter',"go('team')"]:null,[IC.set,'Einstellungen',"go('set')"],'-',[IC.user,E(me())+`<small>${E(S.acct.email||'')}</small>`,'profileModal()']],{b:'mnb',title:'Menü'})}</div>
+ <div class="mnav">${dd(IC.menu+(pr?`<span class="mn-n">${pr}</span>`:''),[[IC.pk,'§57a-Pickerl'+(pkCount()?` <b class="mn-c">${pkCount()}</b>`:''),"go('pk')"],[IC.warn,'Probleme'+(pr?` <b class="mn-c">${pr}</b>`:''),"go('prob')"],[IC.note,'Notizen',"go('notes')"],[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()'],canTeam()?[IC.stat,'Auswertung',"go('stat')"]:null,canTeam()?[IC.user,'Mitarbeiter',"go('team')"]:null,[IC.set,'Einstellungen',"go('set')"],'-',[IC.user,E(me())+`<small>${E(S.acct.email||'')}</small>`,'profileModal()']],{b:'mnb',title:'Menü'})}</div>
  <button class="me" onclick="profileModal()" title="Profil"><span class="av">${E(initials(me()))}</span><div><b>${E(me())}</b><small>${E(S.acct.email)}</small></div></button>`;
  const on=v=>S.view===v||(S.view==='veh'&&v==='veh_l'),TB=[['dash','Start',IC.dash,late],['tour','Rundgang',IC.route],['scan','Scannen',IC.scan],['cal','Kalender',IC.cal],['veh_l','Fahrzeuge',IC.car]];
  $('tabbar').innerHTML=TB.map(([v,l,ic,c])=>v==='scan'?`<button class="tb-scan" onclick="scanModal()" aria-label="FIN scannen"><span class="tb-c">${ic}</span><span>${l}</span></button>`:
@@ -3138,7 +3268,7 @@ function render(){if(!db||!S.acct||$('app').hidden)return;navSave();if(Date.now(
  /* Noch keine Daten (z. B. direkt nach „Aktualisieren“, Zwischenspeicher leer): Ladeanzeige statt lauter Nullen */
  if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){$('main').innerHTML='<div style="display:grid;place-items:center;min-height:50vh;color:var(--mu)"><p>Wird geladen …</p></div>';return}
  if(S.view==='veh'&&S.ready.veh&&!RAW.veh.some(v=>v.fin===S.sel)){S.view='veh_l';S.sel=null}
- const f={dash,tour,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p" onclick="probModal()">${IC.plus} Problem melden</button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage}[S.view]||dash;
+ const f={dash,tour,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p" onclick="probModal()">${IC.plus} Problem melden</button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage,stat:statPage}[S.view]||dash;
  const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');if(navScroll&&S.ready.veh&&S.ready.tasks){const y=navScroll;navScroll=0;setTimeout(()=>window.scrollTo(0,y),60)}
  $('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
  if(pv!==lastView){const m=$('main');m.classList.remove('pg-in');if(lastView&&!RM()){void m.offsetWidth;m.classList.add('pg-in');clearTimeout(m._pg);m._pg=setTimeout(()=>m.classList.remove('pg-in'),600)}lastView=pv}document.body.classList.toggle('has-sel',S.selMode);
@@ -3175,7 +3305,7 @@ function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=
    Die Einstellungen sind nötig, weil der 12V-Pflegeabstand (cfg.wk) die Termine bestimmt: ohne sie würde mit dem
    Standardwert (6 Wochen) gerechnet und der Plan bei jedem Neuladen umgeschrieben. */
 const srvOk={veh:0,tasks:0,cfg:0};
-async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
+async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;obCheck();S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
 function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;const nav=S.pickSite?null:navLoad(u.uid);navPending=nav;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
  if(S.dev){if(!same||!subscribed)devHome();return}
  const navOk=st=>st&&st.mode==='app'&&!st.dev&&(st.ten||null)===(t&&typeof t==='object'?t.id:null);
