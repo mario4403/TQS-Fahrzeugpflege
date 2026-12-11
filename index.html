@@ -189,6 +189,8 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .st-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mu)}.st-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .st-tbl{width:100%;border-collapse:collapse;font-size:14px}.st-tbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--bd)}.st-tbl td{padding:9px 10px;border-bottom:1px solid var(--bd)}.st-tbl td.n,.st-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
 .st-bar{display:inline-block;height:6px;border-radius:99px;background:var(--ok);vertical-align:middle;margin-left:8px}
+.imp-hist{padding:10px 12px;border-radius:10px;background:var(--grb);border:1px solid var(--bd);font-size:14px;line-height:1.5;margin-bottom:10px}
+.imp-past{border:1px solid var(--bd);border-radius:12px;padding:8px 12px 10px;margin:10px 0;display:flex;flex-direction:column;gap:2px}.imp-past legend{font-size:13px;font-weight:600;padding:0 6px}.imp-past .chk{align-items:flex-start;min-height:0;padding:6px 0}.imp-past .chk input{margin-top:3px}
 .ob-dots{display:flex;gap:6px;align-items:center}.ob-dots i{width:8px;height:8px;border-radius:99px;background:var(--bd);transition:all var(--t2,.2s) var(--ease,ease)}.ob-dots i.on{width:22px;background:var(--ac)}.ob-dots i.done{background:var(--ac);opacity:.45}
 .ob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.ob-grid label{display:flex;gap:8px;align-items:flex-start;padding:10px;border:1px solid var(--bd);border-radius:10px;cursor:pointer;font-size:14px;transition:border-color var(--t1,.15s) var(--ease-io,ease)}.ob-grid label:hover{border-color:var(--ac)}.ob-grid small{display:block;color:var(--mu);font-size:12px}
 .ob-opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font:inherit;cursor:pointer;transition:border-color var(--t1,.15s) var(--ease-io,ease),background var(--t1,.15s) var(--ease-io,ease)}.ob-opt:hover{border-color:var(--ac);background:var(--grb)}.ob-opt b{display:block}.ob-opt small{color:var(--mu)}
@@ -1250,7 +1252,7 @@ const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=unti
 /* ---------- Fehlerberichte an den Entwickler ----------
    Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
    Der Entwickler sieht sie in der Kundenübersicht. */
-const APPV='13';let ERRN=0;const ERRK=new Set();
+const APPV='14';let ERRN=0;const ERRK=new Set();
 const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
 function errReport(m,stk,src){try{
  const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
@@ -1856,7 +1858,8 @@ function vehModal(fin,pre){if(!fin&&demoFull())return;if(!fin&&vFree()<1)return 
   <label class="f">Standort<select id="vsite">${SITES().map(x=>`<option ${(v.fin&&RAW.veh.some(y=>y.fin===v.fin)?siteOf(v):(S.site!=='*'?S.site:SITES()[0]))===x?'selected':''}>${E(x)}</option>`).join('')}</select></label>
   <label class="f">Bereich<input id="vl" list="locs" value="${E(v.loc)}" placeholder="z. B. Halle 2, Hof"><datalist id="locs">${uniq(S.veh.map(x=>x.loc)).map(x=>`<option value="${E(x)}">`).join('')}</datalist></label>
   <label class="f">Stellplatz / Lagerort<input id="vsp" list="spots" value="${E(v.spot)}" placeholder="z. B. Halle 2 · Reihe B · 14"><datalist id="spots">${uniq(S.veh.map(x=>x.spot)).map(x=>`<option value="${E(x)}">`).join('')}</datalist></label>
-  <label class="f">Eingangsdatum<input type="date" id="vd" value="${v.deliv||TD()}"></label>
+  <label class="f">Eingangsdatum<input type="date" id="vd" value="${v.deliv||TD()}" oninput="pastShow()" onchange="pastShow()"></label>
+  ${!fin||!v.deliv?`<label class="f" id="vpw" style="grid-column:1/-1" ${(v.deliv||TD())<=addD(TD(),-14)?'':'hidden'}>Pflegetermine vor heute (das Fahrzeug steht schon länger)<select id="vpast">${PASTM.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><span class="hint">Abgelegte Termine stehen im Pflegeplan unter „Gelöscht“ und lassen sich wiederherstellen.</span></label>`:''}
   <label class="f">Kennzeichen<input id="vk" value="${E(v.plate)}"></label>
   <label class="f">Interne Nr.<input id="vn" value="${E(v.nr)}"></label>
   <label class="f">Kilometerstand<input id="vkm" inputmode="numeric" autocomplete="off" value="${hasKm(v)?kmFmt(v.km):''}" placeholder="z. B. 12.500"></label>
@@ -2033,6 +2036,7 @@ async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();
  if(!f.deliv)return err('Bitte das Eingangsdatum angeben: daraus entsteht der Pflegeplan.');
  if(f.bj&&!(+f.bj>=1950&&+f.bj<=new Date().getFullYear()+1))return err(`Baujahr bitte vierstellig eintragen, z. B. ${new Date().getFullYear()-1}.`);
  if(Number.isNaN(f.km))return err('Kilometerstand bitte nur als Zahl eintragen, z. B. 12500.');
+ const pm=$('vpast')&&$('vpw')&&!$('vpw').hidden?$('vpast').value:null;
  const o=RAW.veh.find(v=>v.fin===old)||{},v={...o,...f,fin,archived:!!o.archived};delete v.zp8s;delete v.zp8i;delete v._id;
  busy('vsave',true,'Speichern …');
  try{await db.doc('vehicles/'+fin).set(v)}catch(e){busy('vsave',false,'Speichern');return err('Speichern nicht möglich: keine Schreibrechte.')}
@@ -2043,8 +2047,9 @@ async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();
  /* Fahrzeug liegt an einem anderen Standort als der angezeigte: Ansicht mitnehmen */
  if(S.site!=='*'&&siteOf(v)!==S.site){S.site=siteOf(v);try{localStorage.setItem('tqsSite',S.site)}catch(e){}setTimeout(()=>toast(`Standort gewechselt: ${S.site}`),900)}
  log(fin,old?'Stammdaten geändert':'Fahrzeug angelegt');if(hasKm(f)&&(!old||+o.km!==f.km||!hasKm(o)))log(fin,`Kilometerstand: ${kmFmt(f.km)} km`);const r=await sync(v);
+ let hr=null;if(pm&&pm!=='over'&&(!old||!o.deliv))hr=await applyHistory(v,[],pm);
  $('mod').hidden=true;$('mb').innerHTML='';if(!old){S.sel=fin;S.view='veh';S.tab='plan'}render();
- toast(old?`Gespeichert · Pflegeplan aktualisiert (+${r.add} / −${r.del})`:`Fahrzeug angelegt · ${r.total} Pflegetermine bis ${fmt(planEnd(v))} eingetragen`)}
+ toast((old?`Gespeichert · Pflegeplan aktualisiert (+${r.add} / −${r.del})`:`Fahrzeug angelegt · ${r.total} Pflegetermine bis ${fmt(planEnd(v))} eingetragen`)+(hr&&hr.old?` · ${hr.old} vergangene ${hr.old===1?'Termin':'Termine'} abgelegt${hr.catch?`, ${hr.catch} ${hr.catch===1?'Nachholtermin':'Nachholtermine'} in den nächsten 7 Tagen`:''}`:''))}
 document.addEventListener('input',e=>{if(['vb','vm','vv','vbody','vcol','vcn','vcc','vd','c1','c3','c4','vused'].includes(e.target.id)){if(e.target.dataset.auto){delete e.target.dataset.auto;const b=e.target.closest('label')&&e.target.closest('label').querySelector('.autob');if(b)b.remove()}if(e.target.id==='vm'||e.target.id==='vv')modelHook();vPrev()}});
 document.addEventListener('change',e=>{if(['vbody','vcol','c1','c3','c4','vd','vused'].includes(e.target.id))vPrev()});
 const showTxt=v=>v.used?'– (Gebrauchtwagen)':v.show?(v.showOn>TD()?`Start geplant am ${fmt(v.showOn)}`:`an seit ${fmt(v.showOn)}`):v.showOn?`${fmt(v.showOn)} – ${fmt(v.showOff)}`:'nie eingeschaltet';
@@ -2178,7 +2183,7 @@ function csvRows(txt){txt=txt.replace(/^﻿/,'');const first=txt.split(/\r?\n/)[
   else if(ch==='"')q=true;else if(ch===d){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(c);rows.push(row);row=[];c=''}else c+=ch}
  if(c||row.length){row.push(c);rows.push(row)}return rows}
 /* --- Excel (.xlsx): ZIP mit Bordmitteln des Browsers entpacken, erstes Tabellenblatt lesen --- */
-async function xlsxRows(buf){const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+async function xlsxSheets(buf){const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
  if(e<0)throw new Error('Keine gültige Excel-Datei (.xlsx). Ältere .xls-Dateien bitte in Excel als .xlsx speichern.');
  const n=dv.getUint16(e+10,true),files={};let p=dv.getUint32(e+16,true);
  for(let i=0;i<n;i++){const fl=dv.getUint16(p+28,true),name=td.decode(u.subarray(p+46,p+46+fl));files[name]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),lo:dv.getUint32(p+42,true)};p+=46+fl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true)}
@@ -2187,12 +2192,17 @@ async function xlsxRows(buf){const u=new Uint8Array(buf),dv=new DataView(buf),td
   return td.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
  const X=s=>new DOMParser().parseFromString(s,'application/xml'),tx=el=>[...el.getElementsByTagName('t')].map(t=>t.textContent).join('');
  const ssx=await read('xl/sharedStrings.xml'),ss=ssx?[...X(ssx).getElementsByTagName('si')].map(tx):[];
- let sheet='xl/worksheets/sheet1.xml';try{const wb=X(await read('xl/workbook.xml')),rid=wb.getElementsByTagName('sheet')[0].getAttribute('r:id'),rel=X(await read('xl/_rels/workbook.xml.rels'));
-  const t=[...rel.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid).getAttribute('Target');sheet=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'')}catch(err){}
- const sx=await read(sheet)||await read(Object.keys(files).find(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)));if(!sx)throw new Error('Kein Tabellenblatt gefunden.');
+ /* alle sichtbaren Blätter in der Reihenfolge der Mappe */
+ let list=[];try{const wb=X(await read('xl/workbook.xml')),rel=X(await read('xl/_rels/workbook.xml.rels')),rs={};
+  [...rel.getElementsByTagName('Relationship')].forEach(r=>rs[r.getAttribute('Id')]=r.getAttribute('Target')||'');
+  list=[...wb.getElementsByTagName('sheet')].filter(x=>!/hidden/i.test(x.getAttribute('state')||'')).map(x=>{const t=rs[x.getAttribute('r:id')]||'';return{name:x.getAttribute('name')||'',path:t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'')}}).filter(x=>files[x.path])}catch(err){}
+ if(!list.length)list=Object.keys(files).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/))).map(p=>({name:p,path:p}));
+ if(!list.length)throw new Error('Kein Tabellenblatt gefunden.');
  const col=r=>{let c=0;for(const ch of r.replace(/\d+$/,''))c=c*26+ch.charCodeAt(0)-64;return c-1};
- return[...X(sx).getElementsByTagName('row')].map(r=>{const a=[];for(const c of r.getElementsByTagName('c')){const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
-  a[col(c.getAttribute('r')||'A1')]=t==='s'?(ss[+(v&&v.textContent)]||''):t==='inlineStr'?tx(c):(v?v.textContent:'')}return Array.from(a,x=>x==null?'':String(x))})}
+ const out=[];for(const sh of list){const sx=await read(sh.path);if(!sx)continue;
+  out.push({name:sh.name,rows:[...X(sx).getElementsByTagName('row')].map(r=>{const a=[];for(const c of r.getElementsByTagName('c')){const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
+   a[col(c.getAttribute('r')||'A1')]=t==='s'?(ss[+(v&&v.textContent)]||''):t==='inlineStr'?tx(c):(v?v.textContent:'')}return Array.from(a,x=>x==null?'':String(x))})})}
+ return out}
 /* --- PDF: Text mit Position lesen und Tabelle anhand der Spaltenüberschriften rekonstruieren --- */
 async function pdfItems(buf){const lib=await import(PDFJS);lib.GlobalWorkerOptions.workerSrc=PDFJS_W;
  const doc=await lib.getDocument({data:new Uint8Array(buf)}).promise,pages=[];
@@ -2216,62 +2226,194 @@ function pdfTable(pages){const KEY=/fahrgest|^fin|^vin|modell|marke|kilomet|erst
    else recs.push(cells.map(c=>c.join('\n')))})});
  if(!cols)return null;return{head:cols.map(c=>c.name),rows:recs}}
 function colOf(cols,x){let c=-1;for(let i=0;i<cols.length;i++)if(x>=cols[i].x-2)c=i;return c}
-/* Datei → {head,rows}; ohne erkennbare Tabelle: nur FINs aus dem Text */
-async function impParse(file){const name=file.name.toLowerCase(),buf=await file.arrayBuffer();let t=null,rows=null;
- if(/\.pdf$/.test(name)||file.type==='application/pdf'){const pages=await pdfItems(buf);t=pdfTable(pages);
-  if(!t||!t.rows.length){const all=pages.flatMap(p=>p.items.map(i=>i.s)).join(' ');const fins=[...new Set((all.toUpperCase().replace(/\s+/g,'').match(/[A-HJ-NPR-Z0-9]{17}/g)||[]))];return{head:['FIN'],rows:fins.map(f=>[f])}}
-  return t}
- if(/\.(xlsx|xlsm)$/.test(name))rows=await xlsxRows(buf);
- else if(/\.(csv|txt)$/.test(name)){let s=new TextDecoder('utf-8').decode(buf);if(s.includes('�'))s=new TextDecoder('windows-1252').decode(buf);rows=csvRows(s)}
+/* ---------- Bisherige Maßnahmen aus der Liste ----------
+   Erkannt werden drei Formen, auch gemischt über mehrere Tabellenblätter:
+   · eine Zeile je Fahrzeug, Spalten je Maßnahme („Batterie geladen“, „Reifendruck“ …) mit Datum in der Zelle
+   · eine Zeile je Maßnahme (FIN · Maßnahme · Datum · erledigt von · Messwert · Bemerkung), z. B. der Export der App
+   · Fahrzeuge als Spalten (FIN oben, Maßnahmen darunter) oder ein Blatt je Fahrzeug */
+const FINH=/fahrgestell|^fin|^vin|identifizierungsnummer/;
+const vinN=t=>jc(t).toUpperCase().replace(/[OQ]/g,'0').replace(/I/g,'1');
+const isVin=t=>{const x=vinN(t);return/^[A-HJ-NPR-Z0-9]{17}$/.test(x)&&/\d{3}/.test(x)&&/[A-Z]/.test(x)};
+const HCAT=[['hv',/hv|hochvolt|traktionsbatt|antriebsbatt|ladezustand/],['b12',/12v|12volt|starterbatt|bordnetz|batter|akku|spannung|geladen|ladung|ctek|erhaltungsl/],
+ ['reifen',/reifen|luftdruck|fülldruck|fuelldruck|druck/],['bremse',/brems/],['folie',/folie/],['reinigung',/wäsche|waesche|gewaschen|wasch|reinig|säuber|saeuber|schmutz|staub|saug|innenraum|aufbereit|polier|politur/]];
+const catTxt=t=>{const k=hkey(t);if(!k)return'';const f=HCAT.find(([c,re])=>re.test(k));return f?f[0]:''};
+const TTL={b12:'12V-Batterie prüfen / laden',hv:'HV-Batterie prüfen / laden',reifen:'Reifendruck kontrollieren',bremse:'Bremsen freibremsen',folie:'Folie applizieren',reinigung:'Fahrzeugschmutz entfernen (Säuberung)'};
+const CHK=/^(x|✓|✔|☑|ja|j|ok|erledigt|gemacht|done|yes|wahr|true)$/i;
+const ACTH=/^(maßnahme|massnahme|tätigkeit|taetigkeit|arbeit|leistung|kategorie|durchgeführtearbeit|durchgefuehrtearbeit)/;
+const FREEH=/^(maßnahmen|massnahmen|pflege|wartung|historie|verlauf|protokoll|letzte|erledigtemaßnahmen)/;
+const DATEH=[/^(erledigtam|durchgeführtam|durchgefuehrtam|erledigungsdatum|datumdererledigung|ausgeführtam)$/,/^(prüfdatum|pruefdatum|kontrolldatum|datum|am|wann)$/,/^(erledigt|durchgeführt|durchgefuehrt)$/];
+/* Datumsangaben in einer Zelle: 03.05.2026 · 3.5.26 · 2026-05-03 · Excel-Datum; nur bis heute */
+function datesIn(t){t=String(t==null?'':t).trim();if(!t)return[];const T=TD(),ok=d=>{const x=new Date(d+'T12:00:00');return!isNaN(x)&&x.toISOString().slice(0,10)===d&&d>='2000-01-01'&&d<=T};
+ if(/^\d{5}(\.\d+)?$/.test(t)){const d=impDate(t);return d&&ok(d)?[d]:[]}
+ const out=[];for(const m of t.matchAll(/(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})(?!\d)|(?<!\d)(\d{4})-(\d{2})-(\d{2})/g)){
+  const d=m[4]?`${m[4]}-${m[5]}-${m[6]}`:`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;if(ok(d)&&!out.includes(d))out.push(d)}
+ return out}
+/* Messwert im Text: 12,6 V bzw. 68 % */
+function valIn(t,c){if(!isMeas(c))return'';const x=String(t==null?'':t).replace(/\d{1,2}\.\s?\d{1,2}\.\s?(\d{4}|\d{2})|\d{4}-\d{2}-\d{2}/g,' ');let m;
+ if(c==='b12')m=x.match(/(\d{1,2}[.,]\d{1,3})\s*v(?![a-zäöü])/i)||x.match(/(?<![\d.,])((?:1[0-5]|9)[.,]\d{1,2})(?![\d.,])/);else m=x.match(/(\d{1,3}(?:[.,]\d)?)\s*%/);
+ if(!m)return'';const n=pnum(m[1]);return valOk(c,n)?String(n):''}
+const valCell=(t,c)=>{if(!isMeas(c))return'';const n=pnum(String(t==null?'':t).replace(/[^\d.,-]/g,''));return n!=null&&valOk(c,n)?String(n):''};
+/* Einträge aus einer Zelle (auch mehrere, getrennt durch Zeilenumbruch oder Strichpunkt) */
+function entsFrom(t,fc,fd,o,acc){const out=[];
+ for(const p of String(t==null?'':t).split(/\n|;|\|/).map(x=>x.trim()).filter(Boolean)){const ds=datesIn(p);let c=catTxt(p)||fc;
+  if(!ds.length){if(fd&&c&&!/^(nein|n|-|–|0|false|falsch)$/i.test(p))ds.push(fd);else{if(fc&&(CHK.test(p)||valIn(p,fc)))acc.undated++;continue}}
+  if(!c){if(o.sonst)c='sonst';else{acc.nocat+=ds.length;continue}}
+  const tt=c==='sonst'?p.replace(/(\d{1,2}\.\s?\d{1,2}\.\s?(\d{4}|\d{2}))|(\d{4}-\d{2}-\d{2})/g,'').replace(/\s+/g,' ').trim().slice(0,80):'';
+  ds.forEach(d=>out.push({fin:o.fin,cat:c,date:d,val:ds.length===1?valIn(p,c):'',who:o.who||'',note:o.note||'',title:o.title||tt||TTL[c]||'Maßnahme'}))}
+ return out}
+function accVeh(acc,x){if(!x||!x.fin)return;const o=acc.vehs.get(x.fin);if(!o){acc.vehs.set(x.fin,x);return}
+ for(const k in x)if((o[k]===''||o[k]==null||o[k]===false)&&x[k]!==''&&x[k]!=null)o[k]=x[k]}
+/* Tabelle mit Überschriftenzeile: Zeile je Fahrzeug oder Zeile je Maßnahme */
+function tblParse(head,rows,acc,fixed){const H=head.map(hkey),T=TD(),fi=re=>H.findIndex(h=>h&&re.test(h));
+ const finC=fixed?-1:H.findIndex(h=>FINH.test(h)),actC=H.map((h,i)=>ACTH.test(h)?i:-1).filter(i=>i>=0);
+ let dateC=-1;for(const re of DATEH){dateC=fi(re);if(dateC>=0)break}
+ const long=actC.length&&dateC>=0;
+ const whoC=long?fi(/^(erledigtvon|durchgeführtvon|durchgefuehrtvon|mitarbeiter|von|wer|name|kürzel|kuerzel|techniker|bearbeiter|prüfer|pruefer)/):-1,valC=long?fi(/^(messwert|wert|spannung|ladezustand|volt|soc|messung)/):-1,
+  noteC=long?fi(/^(bemerkung|notiz|kommentar|anmerkung|hinweis)/):-1,statC=long?fi(/^status/):-1,rmC=long?fi(/^entfernt/):-1,dueC=long?fi(/fällig|faellig|geplant/):-1;
+ const skip=new Set(long?[...actC,dateC,whoC,valC,noteC,statC,rmC,dueC].filter(i=>i>=0):[]);
+ /* Zeile je Fahrzeug: Spalten mit Maßnahme im Titel (oder Datum als Titel) */
+ const meas=[],vals={},free=[];
+ if(!long){const m0=impCols(head),vc=new Set(Object.values(m0));
+  H.forEach((h,i)=>{if(!h||i===finC||vc.has(i))return;const c=catTxt(head[i]),hd=datesIn(head[i])[0]||'';
+   if(c&&/wert|spannung|volt|ladezustand|soc|prozent|messung/.test(h)&&!rows.some(r=>datesIn(r[i]).length)){vals[c]=i;skip.add(i);return}
+   if(c||hd){meas.push({i,c,hd});skip.add(i);return}
+   if(ACTH.test(h)||FREEH.test(h)){free.push(i);skip.add(i)}})}
+ const m=impCols(head.map((h,i)=>skip.has(i)?'':h));
+ for(const r of rows){let fin=fixed;
+  if(!fixed){const x=impRow(r,m,T);fin=x.fin;if(!fin)continue;accVeh(acc,x)}
+  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(fin))continue;
+  if(long){if(rmC>=0&&/^(wahr|true|1|ja|x)$/i.test(String(r[rmC]||'').trim()))continue;
+   const st=String(statC>=0?r[statC]||'':'').trim(),txt=actC.map(i=>r[i]||'').join(' ').trim(),ds=datesIn(r[dateC]);
+   if(!txt)continue;if(!ds.length){if(/erledigt|done|ok|abgeschlossen/i.test(st)||CHK.test(String(r[dateC]||'').trim()))acc.undated++;continue}
+   if(st&&!/erledigt|done|ok|ja|abgeschlossen|durchgeführt/i.test(st))continue;
+   const c=catTxt(txt)||'sonst',ti=actC.map(i=>[H[i],String(r[i]||'').trim()]).filter(x=>x[1]),main=(ti.find(x=>!/^kategorie/.test(x[0]))||ti[0])[1];
+   const val=valC>=0?valCell(r[valC],c):valIn(txt,c);
+   ds.forEach(d=>acc.ents.push({fin,cat:c,date:d,val:ds.length===1?val:'',who:String(whoC>=0?r[whoC]||'':'').trim().slice(0,60),note:String(noteC>=0?r[noteC]||'':'').trim().slice(0,300),title:(c==='sonst'?main:(main.length>3&&catTxt(main)===c?main:TTL[c])).slice(0,80)}))}
+  else{const got=[];meas.forEach(({i,c,hd})=>got.push(...entsFrom(r[i],c,hd,{fin},acc)));free.forEach(i=>got.push(...entsFrom(r[i],'','',{fin},acc)));
+   for(const c in vals){const es=got.filter(e=>e.cat===c);if(es.length===1&&!es[0].val)es[0].val=valCell(r[vals[c]],c)}
+   acc.ents.push(...got)}}}
+/* Fahrzeuge als Spalten: Zeile vr enthält die FINs, Spalte lc die Beschriftungen */
+function colParse(rows,vr,lc,acc){const W=Math.max(0,...rows.map(r=>r.length)),T=TD();
+ for(let j=0;j<W;j++){if(j===lc||!isVin(rows[vr][j]))continue;const fin=vinN(rows[vr][j]),lab=i=>lc>=0?String(rows[i][lc]||''):'';
+  const head=rows.map((r,i)=>i===vr?'FIN':lab(i)),col=rows.map(r=>r[j]||''),m=impCols(head.map(h=>catTxt(h)?'':h)),fr=new Set(Object.values(m));
+  accVeh(acc,{...impRow(col,m,T),fin});
+  rows.forEach((r,i)=>{if(i===vr||fr.has(i))return;const L=lab(i);acc.ents.push(...entsFrom(col[i],catTxt(L),datesIn(L)[0]||'',{fin},acc))})}}
+const tblHead=r=>r.some(c=>ACTH.test(hkey(c)))&&r.some(c=>DATEH.some(re=>re.test(hkey(c))));
+function sheetParse(rows0,acc){const rows=rows0.map(r=>Array.from(r||[],c=>c==null?'':String(c)));if(!rows.length)return;
+ let hi=-1,ci=-1;for(let i=0;i<rows.length&&hi<0;i++){const k=rows[i].findIndex(c=>FINH.test(hkey(c)));if(k>=0){hi=i;ci=k}}
+ const colMode=(vr,lc)=>{const n=rows[vr].filter(isVin).length,t=rows.findIndex((r,i)=>i>vr&&tblHead(r));
+  if(n===1&&t>0){colParse(rows.slice(0,t),vr,lc,acc);tblParse(rows[t],rows.slice(t+1),acc,vinN(rows[vr].find(isVin)))}else colParse(rows,vr,lc,acc)};
+ if(hi>=0){const right=rows[hi].slice(ci+1).filter(isVin).length,below=rows.slice(hi+1).filter(r=>isVin(r[ci])).length;
+  if(right>below)return colMode(hi,ci);return tblParse(rows[hi],rows.slice(hi+1),acc)}
+ /* ohne Überschrift „FIN“: Spalte voller FINs oder Zeile mit FINs */
+ const byCol={};rows.forEach((r,i)=>r.forEach((c,j)=>{if(isVin(c))(byCol[j]=byCol[j]||[]).push(i)}));
+ const best=Object.entries(byCol).sort((a,b)=>b[1].length-a[1].length)[0];
+ if(best&&best[1].length>=2){const j=+best[0],h=Math.max(0,best[1][0]-1),head=best[1][0]>0?rows[h].slice():[];head[j]='FIN';return tblParse(head,rows.slice(best[1][0]),acc)}
+ let vr=-1,vn=0;rows.forEach((r,i)=>{const n=r.filter(isVin).length;if(n>vn){vn=n;vr=i}});
+ if(vr>=0){const f=rows[vr].findIndex(isVin);colMode(vr,f>0?0:-1)}}
+/* Datei → {vehs:[…], ents:[…], undated, nocat} */
+async function impParse(file){const name=file.name.toLowerCase(),buf=await file.arrayBuffer(),acc={vehs:new Map(),ents:[],undated:0,nocat:0};
+ if(/\.pdf$/.test(name)||file.type==='application/pdf'){const pages=await pdfItems(buf),t=pdfTable(pages);
+  if(!t||!t.rows.length){const all=pages.flatMap(p=>p.items.map(i=>i.s)).join(' ');[...new Set((all.toUpperCase().replace(/\s+/g,'').match(/[A-HJ-NPR-Z0-9]{17}/g)||[]))].forEach(f=>accVeh(acc,impRow([f],{fin:0},TD())))}
+  else tblParse(t.head,t.rows,acc)}
+ else if(/\.(xlsx|xlsm)$/.test(name)){for(const sh of await xlsxSheets(buf))sheetParse(sh.rows,acc)}
+ else if(/\.(csv|txt)$/.test(name)){let x=new TextDecoder('utf-8').decode(buf);if(x.includes('�'))x=new TextDecoder('windows-1252').decode(buf);sheetParse(csvRows(x),acc)}
  else if(/\.xls$/.test(name))throw new Error('Alte Excel-Dateien (.xls) bitte in Excel als .xlsx oder CSV speichern.');
  else throw new Error('Bitte eine Excel- (.xlsx), CSV- oder PDF-Datei wählen.');
- const hi=rows.findIndex(r=>r.some(c=>/fahrgestell|^fin|^vin/.test(hkey(c))));if(hi<0)throw new Error('In der Tabelle wurde keine Spalte „FIN“ bzw. „Fahrgestellnummer“ gefunden.');
- return{head:rows[hi],rows:rows.slice(hi+1).filter(r=>r.some(c=>String(c).trim()))}}
+ if(!acc.vehs.size)throw new Error('In der Datei wurde keine Spalte „FIN“ bzw. „Fahrgestellnummer“ und keine gültige FIN gefunden.');
+ /* doppelte Einträge (gleiches Fahrzeug, Bereich und Tag) nur einmal */
+ const sn=new Set();acc.ents=acc.ents.filter(e=>{const k=e.fin+'|'+e.cat+'|'+e.date+'|'+(e.cat==='sonst'?e.title:'');if(sn.has(k))return false;sn.add(k);return true});
+ return acc}
 /* Ergebnis prüfen: neu / schon vorhanden / ungültig */
-function impCheck(t){const m=impCols(t.head),T=TD(),seen=new Set(),have=new Set(RAW.veh.map(v=>v.fin));
- return t.rows.map(r=>{const x=impRow(r,m,T);x.st=!/^[A-HJ-NPR-Z0-9]{17}$/.test(x.fin)?'bad':have.has(x.fin)?'have':seen.has(x.fin)?'dup':'new';seen.add(x.fin);
+function impCheck(acc){const have=new Set(RAW.veh.map(v=>v.fin)),T=TD();
+ return[...acc.vehs.values()].map(x=>{x.st=!/^[A-HJ-NPR-Z0-9]{17}$/.test(x.fin)?'bad':have.has(x.fin)?'have':'new';x.ents=acc.ents.filter(e=>e.fin===x.fin);
+  if(x.st==='have'){const dn=new Set(RAW.tasks.filter(t=>t.fin===x.fin&&t.status==='Erledigt').map(t=>catOf(t)+'|'+t.done));x.ents=x.ents.filter(e=>!dn.has(e.cat+'|'+e.date))}
   x.miss=missingOf({...x,imp:1});return x})}
+
+/* ---------- Vorgeschichte in den Pflegeplan übernehmen ----------
+   ents: bisherige Maßnahmen; jede hakt den nächstgelegenen offenen Termin desselben Bereichs ab (bis 30 Tage vorgezogen),
+   sonst wird sie als eigene, erledigte Maßnahme eingetragen.
+   Vergangene Termine ohne Eintrag: catch = ablegen und je Bereich EIN Nachholtermin in 7 Tagen · skip = nur ablegen · over = überfällig lassen.
+   Nachgeholt wird nur die Batterie (12V bzw. HV): Bremsen, Reifendruck und Säuberung sind ohnehin bald wieder regulär dran.
+   Termine vor dem letzten belegten Eintrag eines Bereichs gelten immer als erledigt vor der Übernahme. */
+const PASTM=[['catch','Ablegen und zum Start eine Batterieprüfung in den nächsten 7 Tagen einplanen (empfohlen)'],['skip','Nur ablegen – der Pflegeplan läuft ab heute regulär weiter'],['over','Als überfällig anzeigen']];
+function pastShow(){const w=$('vpw'),d=$('vd');if(w&&d)w.hidden=!(d.value&&d.value<=addD(TD(),-14))}
+async function applyHistory(v,ents,mode,src){const T=TD(),now=new Date().toISOString(),fin=v.fin,ops=[],res={done:0,extra:0,old:0,catch:0},mine=RAW.tasks.filter(t=>t.fin===fin);
+ const cand=new Map();planFor(v).forEach(x=>cand.set(fin+'_'+x.k,{id:fin+'_'+x.k,cat:x.cat,due:x.due,title:x.t}));
+ mine.forEach(t=>{if(t.status==='Erledigt'||(t.removed&&t.removedBy!=='Übernahme')){cand.delete(t._id);return}cand.set(t._id,{id:t._id,cat:catOf(t),due:t.due,title:t.title,manual:!!t.manual,rm:!!t.removed})});
+ const dn=mine.filter(t=>t.status==='Erledigt'&&!t.removed&&t.done),seen=new Set(dn.map(t=>catOf(t)+'|'+t.done)),last={};
+ dn.forEach(t=>{const c=catOf(t);if(!last[c]||t.done>last[c])last[c]=t.done});
+ const es=ents.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).filter(e=>{const k=e.cat+'|'+e.date+(e.cat==='sonst'?'|'+e.title:'');if(seen.has(k))return false;seen.add(k);return true});
+ es.forEach(e=>{if(!last[e.cat]||e.date>last[e.cat])last[e.cat]=e.date});
+ const used=new Set();
+ for(const e of es){let best=null;
+  if(e.cat!=='sonst')for(const c of cand.values()){if(used.has(c.id)||c.cat!==e.cat||c.due>addD(e.date,30))continue;const d=Math.abs(new Date(c.due)-new Date(e.date));if(!best||d<best.d)best={c,d}}
+  const data={status:'Erledigt',done:e.date,who:e.who||'',val:e.val||'',note:e.note||'',imp:src||'Liste'};
+  if(best){used.add(best.c.id);res.done++;const id=best.c.id,up=best.c.rm?{...data,removed:false,removedAt:'',removedBy:''}:data;ops.push(()=>db.doc('tasks/'+id).update(up))}
+  else{res.extra++;const k='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+   ops.push(()=>db.doc('tasks/'+fin+'_'+k).set({fin,k,cat:e.cat,title:e.title||TTL[e.cat]||'Maßnahme',when:'Vor der Übernahme durchgeführt',manual:true,due:e.date,...data,by:me(),created:now}))}}
+ const miss={};
+ for(const c of cand.values()){if(used.has(c.id)||c.due>=T||c.manual||c.rm)continue;const cov=last[c.cat]&&c.due<=addD(last[c.cat],30);
+  if(!cov&&mode==='over')continue;res.old++;ops.push(()=>db.doc('tasks/'+c.id).update({removed:true,removedAt:now,removedBy:'Übernahme'}));
+  if(!cov&&mode==='catch'&&(c.cat==='b12'||c.cat==='hv')&&(!miss[c.cat]||c.due>miss[c.cat].due))miss[c.cat]=c}
+ for(const c of Object.values(miss)){if([...cand.values()].some(x=>!used.has(x.id)&&x.cat===c.cat&&x.due>=T&&x.due<=addD(T,14)))continue;
+  res.catch++;const k='n'+c.cat;ops.push(()=>db.doc('tasks/'+fin+'_'+k).set({fin,k,cat:c.cat,title:c.title,when:'Nachholtermin nach der Übernahme',manual:true,catchup:true,due:addD(T,7),status:'Offen',done:'',who:'',val:'',note:'',by:me(),created:now}))}
+ await pool(ops.map(f=>async()=>{try{await f()}catch(e){console.warn(e)}}),6);
+ const p=[];if(res.done+res.extra)p.push(`${res.done+res.extra} bisherige ${res.done+res.extra===1?'Maßnahme':'Maßnahmen'} übernommen`);if(res.old)p.push(`${res.old} ${res.old===1?'Termin':'Termine'} vor der Übernahme abgelegt`);if(res.catch)p.push(`${res.catch} ${res.catch===1?'Nachholtermin':'Nachholtermine'} eingeplant`);
+ if(p.length)log(fin,'Pflegeplan an die Vorgeschichte angepasst: '+p.join(', '));return res}
 let impData=null;
 function importModal(){if(demoFull())return;impData=null;
  modal(`<header><div style="flex:1"><h3>Fahrzeugliste importieren</h3><span class="muted">Excel (.xlsx), CSV oder PDF – z. B. die Fahrzeugliste aus dem Gebrauchtwagen-Portal</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb" id="impb"><label class="drop" id="impd"><input type="file" id="impf" accept=".xlsx,.xlsm,.csv,.txt,.pdf,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
   ${IC.up||IC.plus}<b>Datei auswählen</b><span class="muted">oder hierher ziehen</span></label>
-  <p class="hint">Fahrzeuge, deren FIN schon in der App ist, werden übersprungen. Was in der Liste fehlt, bleibt leer und das Fahrzeug bekommt den roten Hinweis <span class="tag tag-miss">fehlende Daten</span>, bis es ergänzt ist. Eingangsdatum: aus „Eingang“ oder aus den Standtagen berechnet.</p>
+  <p class="hint">Stehen in der Liste schon <b>bisherige Maßnahmen</b> (z. B. Spalten „Batterie geladen“, „Reifendruck“ mit Datum, eine Zeile je Maßnahme oder ein Blatt je Fahrzeug), werden sie als erledigt übernommen. Fahrzeuge, deren FIN schon in der App ist, werden nicht doppelt angelegt. Was in der Liste fehlt, bleibt leer und das Fahrzeug bekommt den roten Hinweis <span class="tag tag-miss">fehlende Daten</span>, bis es ergänzt ist. Eingangsdatum: aus „Eingang“ oder aus den Standtagen berechnet.</p>
   <p class="msg err" id="imperr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="impsv" disabled onclick="impSave()">Fahrzeuge anlegen</button></footer>`);$('mb').classList.add('wide');
  const f=$('impf'),d=$('impd');f.onchange=()=>f.files[0]&&impLoad(f.files[0]);
  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('on')});d.addEventListener('dragleave',()=>d.classList.remove('on'));
  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('on');const x=e.dataTransfer.files[0];if(x)impLoad(x)})}
 async function impLoad(file){const err=$('imperr');err.textContent='';$('impd').classList.add('busy');$('impd').querySelector('b').textContent='Wird gelesen …';
- try{const t=await impParse(file),rs=impCheck(t);impData={file:file.name,rs};impShow()}
+ try{const t=await impParse(file),rs=impCheck(t);impData={file:file.name,rs,acc:t};impShow()}
  catch(e){console.error(e);err.textContent=e&&e.message&&!/import|fetch|module/i.test(e.message)?e.message:'Die Datei konnte nicht gelesen werden'+(/pdf/i.test(file.name)?' (für PDF ist eine Internetverbindung nötig).':'.');
   $('impd').classList.remove('busy');$('impd').querySelector('b').textContent='Datei auswählen'}}
-function impShow(){const{rs,file}=impData,nw=rs.filter(r=>r.st==='new'),hv=rs.filter(r=>r.st==='have').length,bad=rs.filter(r=>r.st==='bad'||r.st==='dup').length;
- const lab={new:'',have:'schon vorhanden',bad:'keine gültige FIN',dup:'doppelt in der Liste'};
- $('impb').innerHTML=`<p style="margin:0 0 8px"><b>${E(file)}</b>: ${rs.length} ${rs.length===1?'Zeile':'Zeilen'} · <b>${nw.length} neu</b>${hv?` · ${hv} schon vorhanden (werden übersprungen)`:''}${bad?` · ${bad} ohne gültige FIN`:''}</p>
+function impShow(){const{rs,file,acc}=impData,nw=rs.filter(r=>r.st==='new'),hv=rs.filter(r=>r.st==='have'),hve=hv.filter(r=>r.ents.length),bad=rs.filter(r=>r.st==='bad').length;
+ const en=rs.filter(r=>r.st!=='bad').flatMap(r=>r.ents),bc={};en.forEach(e=>bc[e.cat]=(bc[e.cat]||0)+1);
+ const lab={have:'schon vorhanden',bad:'keine gültige FIN'};
+ $('impb').innerHTML=`<p style="margin:0 0 8px"><b>${E(file)}</b>: ${rs.length} ${rs.length===1?'Fahrzeug':'Fahrzeuge'} · <b>${nw.length} neu</b>${hv.length?` · ${hv.length} schon vorhanden`:''}${bad?` · ${bad} ohne gültige FIN`:''}</p>
+ ${en.length?`<div class="imp-hist"><b>${en.length} bisherige ${en.length===1?'Maßnahme':'Maßnahmen'} erkannt</b> – werden mit Datum als erledigt übernommen:<br><span class="muted">${Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`${E(CAT[c]||c)} ${n}`).join(' · ')}</span>${acc.undated?`<br><span class="muted">${acc.undated} ${acc.undated===1?'Eintrag':'Einträge'} ohne Datum (z. B. nur „x“) ${acc.undated===1?'wird':'werden'} nicht übernommen.</span>`:''}${hve.length?`<br><span class="muted">Bei ${hve.length} schon vorhandenen ${hve.length===1?'Fahrzeug':'Fahrzeugen'} werden nur die Maßnahmen ergänzt.</span>`:''}</div>`
+  :`<div class="imp-hist"><b>In der Liste sind keine bisherigen Maßnahmen eingetragen.</b><br><span class="muted">Damit Fahrzeuge, die schon länger stehen, nicht mit vielen überfälligen Terminen starten, wähle unten, was mit den Terminen vor heute passiert.</span></div>`}
  <label class="chk"><input type="checkbox" id="impu" ${S.cfg.usedDef||rs.some(r=>r.ez)?'checked':''}> Als <b>Gebrauchtwagen</b> anlegen (kein Transport- und Schauraummodus)</label>
  <label class="f" style="max-width:320px">Standort für die neuen Fahrzeuge<select id="imps">${SITES().map(x=>`<option ${(S.site!=='*'?S.site:SITES()[0])===x?'selected':''}>${E(x)}</option>`).join('')}</select></label>
- <label class="chk"><input type="checkbox" id="impp" checked> Termine vor dem heutigen Tag <b>nicht als überfällig</b> anlegen (Pflegeplan zählt ab heute)</label>
+ <fieldset class="imp-past"><legend>Pflegetermine vor heute${en.length?', die nicht in der Liste stehen':''}</legend>
+  ${PASTM.map(([k,l],i)=>`<label class="chk"><input type="radio" name="impm" value="${k}" ${i?'':'checked'}><span>${l.replace(/ \(empfohlen\)$/,' <span class="pill s-ok" style="font-size:11px">empfohlen</span>')}</span></label>`).join('')}
+  <span class="hint">Abgelegte Termine stehen im Pflegeplan des Fahrzeugs unter „Gelöscht“ mit dem Hinweis „vor Übernahme“ und lassen sich wiederherstellen.</span></fieldset>
  <div class="scroll imp-t"><table class="tbl"><tr><th><input type="checkbox" id="impall" checked aria-label="Alle"></th><th>Fahrzeug</th><th>FIN</th><th>Eingang · km</th></tr>
- ${rs.map((r,i)=>`<tr class="${r.st==='new'?'':'off'}"><td>${r.st==='new'?`<input type="checkbox" class="impc" data-i="${i}" checked>`:''}</td><td><b>${E([r.brand,r.model].filter(Boolean).join(' '))||'–'}</b> <span class="muted">${E(r.variant)}${r.stock?` · ${E(r.stock)}`:''}</span><br>
-  ${r.st!=='new'?`<span class="muted">${lab[r.st]}</span>`:r.miss.length?`<span class="tag tag-miss">fehlt: ${E(r.miss.join(', '))}</span>`:'<span class="pill s-ok">vollständig</span>'}</td>
-  <td class="mono">${E(r.fin)||'–'}</td><td style="white-space:nowrap">${r.deliv?fmt(r.deliv):'–'}<br><span class="muted">${r.km!=null?kmFmt(r.km)+' km':'–'}</span></td></tr>`).join('')}</table></div>
+ ${rs.map((r,i)=>{const sel=r.st==='new'||(r.st==='have'&&r.ents.length),ne=r.ents.length;return`<tr class="${sel?'':'off'}"><td>${sel?`<input type="checkbox" class="impc" data-i="${i}" checked>`:''}</td><td><b>${E([r.brand,r.model].filter(Boolean).join(' '))||(r.st==='have'?E(vname(veh(r.fin))):'–')}</b> <span class="muted">${E(r.variant||'')}${r.stock?` · ${E(r.stock)}`:''}</span><br>
+  ${r.st==='have'?`<span class="muted">${lab.have}${ne?` · nur Maßnahmen ergänzen`:''}</span>`:r.st!=='new'?`<span class="muted">${lab[r.st]}</span>`:r.miss.length?`<span class="tag tag-miss">fehlt: ${E(r.miss.join(', '))}</span>`:'<span class="pill s-ok">vollständig</span>'}
+  ${ne&&r.st!=='bad'?` <span class="pill s-gr" title="${E(r.ents.slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>fmt(e.date)+' '+(CAT[e.cat]||'')+(e.val?' '+valTxt(e.cat,e.val):'')).join('\n'))}">${ne} ${ne===1?'Maßnahme':'Maßnahmen'}</span>`:''}</td>
+  <td class="mono">${E(r.fin)||'–'}</td><td style="white-space:nowrap">${r.deliv?fmt(r.deliv):'–'}<br><span class="muted">${r.km!=null&&r.km!==''?kmFmt(r.km)+' km':'–'}</span></td></tr>`}).join('')}</table></div>
  <p class="msg err" id="imperr"></p>`;
- const upd=()=>{const n=document.querySelectorAll('.impc:checked').length;$('impsv').disabled=!n;$('impsv').textContent=n?`${n} ${n===1?'Fahrzeug':'Fahrzeuge'} anlegen`:'Keine neuen Fahrzeuge'};
+ const upd=()=>{const c=[...document.querySelectorAll('.impc:checked')].map(x=>rs[+x.dataset.i]),n=c.filter(r=>r.st==='new').length,h=c.length-n;$('impsv').disabled=!c.length;
+  $('impsv').textContent=!c.length?'Nichts ausgewählt':[n?`${n} ${n===1?'Fahrzeug':'Fahrzeuge'} anlegen`:'',h?`Maßnahmen bei ${h} ${h===1?'Fahrzeug':'Fahrzeugen'} ergänzen`:''].filter(Boolean).join(' · ')};
  document.querySelectorAll('.impc').forEach(c=>c.onchange=upd);$('impall').onchange=e=>{document.querySelectorAll('.impc').forEach(c=>c.checked=e.target.checked);upd()};upd()}
-async function impSave(){if(!impData)return;if(DEMO&&RAW.veh.length+[...document.querySelectorAll('.impc:checked')].length>1)return $('imperr').textContent='In der Demo-Version kann nur 1 Fahrzeug angelegt werden – bitte nur ein Fahrzeug auswählen oder anmelden/registrieren.';const used=$('impu').checked,past=$('impp').checked,site=$('imps').value,T=TD(),sel=[...document.querySelectorAll('.impc:checked')].map(c=>impData.rs[+c.dataset.i]).filter(r=>!RAW.veh.some(v=>v.fin===r.fin));
- if(!sel.length)return;if(sel.length>vFree()){const f=vFree();$('imperr').innerHTML=(f?`Dein Abo erlaubt noch <b>${f}</b> ${f===1?'Fahrzeug':'Fahrzeuge'} – du hast ${sel.length} ausgewählt. Bitte höchstens ${f} auswählen`:`Dein Limit von ${vLimit()} Fahrzeugen ist erreicht`)+` oder <a href="#" onclick="event.preventDefault();limitModal()">ein Upgrade anfragen</a>.`;return}
- const b=$('impsv');b.disabled=true;let done=0,fail=0;
- const docs=sel.map(r=>({fin:r.fin,brand:r.brand,model:modelCanon(brandCanon(r.brand),r.model),variant:r.variant,body:'',color:r.color,colorHex:'',loc:r.loc,spot:r.spot,plate:r.plate,nr:'',km:r.km==null?'':r.km,kmAt:r.km==null?'':T,
-  deliv:r.deliv,ez:r.ez,bj:r.bj||'',fuel:r.fuel,solar:false,hyb:r.hyb&&!r.ev,ev:r.ev,used,transp:!used,transpOff:'',show:false,showOn:'',showOff:'',archived:false,site,photo:'',photoL:0,imp:{at:T,file:impData.file,stock:r.stock||''}}));
- await pool(docs.map(v=>async()=>{try{await db.doc('vehicles/'+v.fin).set(v);log(v.fin,`Fahrzeug importiert aus „${impData.file}“`);if(v.deliv){await sync(v);
-   /* Bereits vergangene Termine still entfernen, damit nicht jedes importierte Auto mit überfälligen Maßnahmen startet */
-   if(past)await pool(planFor(v).filter(x=>x.due<T).map(x=>()=>db.doc('tasks/'+v.fin+'_'+x.k).update({removed:true,removedAt:new Date().toISOString(),removedBy:'Import'}).catch(()=>{})),4)}done++}catch(e){console.error(e);fail++}
-  b.textContent=`Anlegen … ${done+fail} / ${docs.length}`}),4);
- if(!done)return $('imperr').textContent='Speichern nicht möglich: keine Schreibrechte.';
- log('',`Fahrzeugliste importiert: ${done} Fahrzeuge aus „${impData.file}“`);$('mod').hidden=true;$('mb').innerHTML='';
- const miss=docs.filter(v=>missingOf(v).length).length;S.view='veh_l';S.fl=miss?'miss':'';render();
- toast(`${done} ${done===1?'Fahrzeug':'Fahrzeuge'} angelegt${miss?` · ${miss} mit fehlenden Daten`:''}${fail?` · ${fail} fehlgeschlagen`:''}.`)}
+async function impSave(){if(!impData)return;const all=[...document.querySelectorAll('.impc:checked')].map(c=>impData.rs[+c.dataset.i]);
+ const sel=all.filter(r=>r.st==='new'&&!RAW.veh.some(v=>v.fin===r.fin)),add=all.filter(r=>r.st==='have'&&r.ents.length);
+ if(DEMO&&RAW.veh.length+sel.length>1)return $('imperr').textContent='In der Demo-Version kann nur 1 Fahrzeug angelegt werden – bitte nur ein Fahrzeug auswählen oder anmelden/registrieren.';
+ const used=$('impu').checked,mode=(document.querySelector('input[name="impm"]:checked')||{}).value||'catch',site=$('imps').value,T=TD();
+ if(!sel.length&&!add.length)return;if(sel.length>vFree()){const f=vFree();$('imperr').innerHTML=(f?`Dein Abo erlaubt noch <b>${f}</b> ${f===1?'Fahrzeug':'Fahrzeuge'} – du hast ${sel.length} neue ausgewählt. Bitte höchstens ${f} auswählen`:`Dein Limit von ${vLimit()} Fahrzeugen ist erreicht`)+` oder <a href="#" onclick="event.preventDefault();limitModal()">ein Upgrade anfragen</a>.`;return}
+ const b=$('impsv');b.disabled=true;let done=0,fail=0,step=0;const sum={done:0,extra:0,old:0,catch:0},tot=sel.length+add.length,src=impData.file.slice(0,80);
+ const ac=r=>{for(const k in sum)sum[k]+=r[k]||0};
+ const docs=sel.map(r=>({v:{fin:r.fin,brand:r.brand,model:modelCanon(brandCanon(r.brand),r.model),variant:r.variant,body:'',color:r.color,colorHex:'',loc:r.loc,spot:r.spot,plate:r.plate,nr:'',km:r.km==null?'':r.km,kmAt:r.km==null?'':T,
+  deliv:r.deliv,ez:r.ez,bj:r.bj||'',fuel:r.fuel,solar:false,hyb:r.hyb&&!r.ev,ev:r.ev,used,transp:!used,transpOff:'',show:false,showOn:'',showOff:'',archived:false,site,photo:'',photoL:0,imp:{at:T,file:impData.file,stock:r.stock||''}},ents:r.ents}));
+ await pool(docs.map(({v,ents})=>async()=>{try{await db.doc('vehicles/'+v.fin).set(v);log(v.fin,`Fahrzeug importiert aus „${impData.file}“`);if(v.deliv)await sync(v);
+   if(ents.length||(v.deliv&&mode!=='over'))ac(await applyHistory(v,ents,mode,src));done++}catch(e){console.error(e);fail++}
+  b.textContent=`Übernehmen … ${++step} / ${tot}`}),4);
+ await pool(add.map(r=>async()=>{const v=RAW.veh.find(x=>x.fin===r.fin);try{if(v)ac(await applyHistory(v,r.ents,'over',src))}catch(e){console.error(e);fail++}b.textContent=`Übernehmen … ${++step} / ${tot}`}),4);
+ if(!done&&!add.length)return $('imperr').textContent='Speichern nicht möglich: keine Schreibrechte.';
+ const nm=sum.done+sum.extra;
+ log('',`Fahrzeugliste importiert aus „${impData.file}“: ${done} ${done===1?'Fahrzeug':'Fahrzeuge'}${nm?`, ${nm} bisherige Maßnahmen`:''}${sum.old?`, ${sum.old} Termine vor der Übernahme abgelegt`:''}${sum.catch?`, ${sum.catch} Nachholtermine`:''}`);$('mod').hidden=true;$('mb').innerHTML='';
+ const miss=docs.filter(d=>missingOf(d.v).length).length;S.view='veh_l';S.fl=miss?'miss':'';render();
+ toast([done?`${done} ${done===1?'Fahrzeug':'Fahrzeuge'} angelegt`:'',nm?`${nm} ${nm===1?'Maßnahme':'Maßnahmen'} übernommen`:'',sum.catch?`${sum.catch} ${sum.catch===1?'Nachholtermin':'Nachholtermine'} in den nächsten 7 Tagen`:'',miss?`${miss} mit fehlenden Daten`:'',fail?`${fail} fehlgeschlagen`:''].filter(Boolean).join(' · ')+'.')}
 /* ---------- PDF-Protokoll (eigener PDF-Erzeuger, ohne externe Bibliothek) ---------- */
 const PDFW={r:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
 const WIN={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
@@ -2426,7 +2568,7 @@ function taskLi(t,o){o=o||{};const v=veh(t.fin),c=catOf(t),[sc,sl]=st(t),open=t.
   S.selMode?'':(open?`<button class="qchk" title="Erledigt (heute, ${E(me())})" aria-label="Als erledigt markieren" onclick="event.stopPropagation();quickDone('${t._id}')">${IC.check}</button>`:'')+(od?`<button class="del-x" title="Überfällige Maßnahme löschen" aria-label="Löschen" onclick="event.stopPropagation();removeTasks(['${t._id}'])">${IC.trash}</button>`:'');
  return`<li data-c="${c}" class="${selm?'selm':''}${on?' picked':''}${o.restore?' rm':''}${o.cmp?' cmp':''}" ${click?`onclick="${click}"`:''} style="--carbg:var(--sf)">${selm?`<span class="pk" aria-hidden="true">${on?IC.check:''}</span>`:o.cmp?'':carSVG(v,'thumb')}
  <div style="min-width:0"><div class="t1">${icon(c)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(t.title)}</span></div><div class="t2">${o.cmp?'':`<span><b style="color:var(--tx);font-weight:500">${vname(v)}</b></span>${finCopy(t.fin)}`}${o.spot&&v.spot?`<span>${IC.pin} ${E(v.spot)}</span>`:''}${t.when?`<span>${E(t.when)}</span>`:''}</div></div>
- <div class="due"><b ${t.status==='Erledigt'&&t.done?`title="geplant ${fmt(t.due)}"`:''}>${fmt(t.status==='Erledigt'&&t.done?t.done:t.due)}</b>${o.restore?`<span class="pill s-gr">gelöscht</span>`:`<span class="pill ${sc}">${t.due<TD()&&t.status!=='Erledigt'?rel(t.due):sl==='Geplant'?rel(t.due):sl}</span>`}</div><div class="ra">${ra}</div></li>`}
+ <div class="due"><b ${t.status==='Erledigt'&&t.done?`title="geplant ${fmt(t.due)}"`:''}>${fmt(t.status==='Erledigt'&&t.done?t.done:t.due)}</b>${o.restore?`<span class="pill s-gr">${t.removedBy==='Übernahme'?'vor Übernahme':'gelöscht'}</span>`:`<span class="pill ${sc}">${t.due<TD()&&t.status!=='Erledigt'?rel(t.due):sl==='Geplant'?rel(t.due):sl}</span>`}</div><div class="ra">${ra}</div></li>`}
 /* ---------- Schnell erledigen, Rückgängig, Mehrfachauswahl ---------- */
 const isBat=c=>c==='b12'||c==='hv';
 const valTxt=(c,v)=>MEAS[c]?nf(v,MEAS[c].d)+' '+MEAS[c].u:String(v);
