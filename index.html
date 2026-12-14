@@ -823,6 +823,10 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 :root[data-skin="petrol"] #tabbar button.on{color:#0b2422;background:#24b2a7;border-radius:16px}
 :root[data-skin="petrol"] svg.mk>rect{fill:#11827a}
 :root[data-skin="petrol"] .toggle.on .sw-t{background:var(--acf);border-color:var(--acf)}
+/* Auto-Skizzen: nur die Konturen in Petrol, Füllfarben bleiben */
+:root[data-skin="petrol"] svg.car [stroke="#262626"]{stroke:#0e4440}
+@media (prefers-color-scheme:dark){:root[data-skin="petrol"]:not([data-theme=light]) svg.car [stroke="#262626"]{stroke:#8fcfc9}}
+:root[data-skin="petrol"][data-theme=dark] svg.car [stroke="#262626"]{stroke:#8fcfc9}
 </style>
 
 </head>
@@ -1304,7 +1308,7 @@ const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=unti
 /* ---------- Fehlerberichte an den Entwickler ----------
    Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
    Der Entwickler sieht sie in der Kundenübersicht. */
-const APPV='15';let ERRN=0;const ERRK=new Set();
+const APPV='16';let ERRN=0;const ERRK=new Set();
 const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
 function errReport(m,stk,src){try{
  const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
