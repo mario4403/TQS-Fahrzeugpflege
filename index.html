@@ -14,7 +14,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* Erscheinungsbild vor dem ersten Zeichnen setzen (kein Aufflackern) */
-(function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}})();</script>
+(function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}})();
+/* Design-Variante: klassisch (Standard) oder „petrol“ (Test). Umschalten in Einstellungen → Allgemein oder per ?design=petrol / ?design=klassisch */
+(function(){var k='klassisch';try{var q=new URLSearchParams(location.search).get('design');if(q==='petrol'||q==='klassisch')localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
+ if(k==='petrol'){document.documentElement.setAttribute('data-skin','petrol');var l=document.createElement('link');l.rel='stylesheet';l.id='skinFont';l.href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&display=swap';document.head.appendChild(l)}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -771,6 +774,55 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  :root[data-theme="light"] #tabbar button.on{color:var(--ac);background:var(--acs)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+/* ===== Design „Petrol“ (Test) – Farben nach dem goldenen Schnitt: Main #24B2A7 · Accent #F2AA30 · Light #8FCFC9 · Dark #0E4440.
+   Nur aktiv mit <html data-skin="petrol">; ohne dieses Attribut gilt unverändert das klassische Design oben. ===== */
+:root[data-skin="petrol"]{
+ --bg:#f3f8f7;--sf:#ffffff;--sf2:#f5faf9;--tx:#0b2422;--mu:#4a6663;--bd:#d9e8e5;
+ --ac:#11827a;--acs:#dcf1ee;--on-ac:#ffffff;--acf:#24b2a7;--on-acf:#0b2422;
+ --nav:#0e4440;--navtx:#b9d6d2;--navhi:#ffffff;--navac:#f2aa30;
+ --ok:#11827a;--okb:#d8f0ed;--wa:#8f5600;--wab:#fdeccb;--ba:#c2413b;--bab:#fbe4e2;--gr:#4f6a67;--grb:#e9f3f1;
+ --glass:#1d3a37;--shadow:rgba(11,36,34,.12);
+ --sh1:0 1px 2px rgba(11,36,34,.05);--sh2:0 2px 6px rgba(11,36,34,.05),0 12px 30px rgba(11,36,34,.07);
+ --f-disp:"Inter Tight",Inter,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root[data-skin="petrol"]:not([data-theme="light"]){
+ --bg:#0a1716;--sf:#112523;--sf2:#16302d;--tx:#e6f1ef;--mu:#9dbab6;--bd:#1f3b38;
+ --ac:#24b2a7;--acs:#123734;--on-ac:#0b2422;--acf:#24b2a7;--on-acf:#0b2422;
+ --nav:#0a201e;--navtx:#b9d6d2;--navac:#f2aa30;
+ --ok:#5fd3c6;--okb:#123734;--wa:#f2aa30;--wab:#3a2a0c;--ba:#ff8a80;--bab:#3d1a19;--gr:#9dbab6;--grb:#16302d;--glass:#0a1716}}
+:root[data-skin="petrol"][data-theme="dark"]{
+ --bg:#0a1716;--sf:#112523;--sf2:#16302d;--tx:#e6f1ef;--mu:#9dbab6;--bd:#1f3b38;
+ --ac:#24b2a7;--acs:#123734;--on-ac:#0b2422;--acf:#24b2a7;--on-acf:#0b2422;
+ --nav:#0a201e;--navtx:#b9d6d2;--navac:#f2aa30;
+ --ok:#5fd3c6;--okb:#123734;--wa:#f2aa30;--wab:#3a2a0c;--ba:#ff8a80;--bab:#3d1a19;--gr:#9dbab6;--grb:#16302d;--glass:#0a1716}
+:root[data-skin="petrol"] h1,:root[data-skin="petrol"] h2{font-weight:800;letter-spacing:-.03em}
+:root[data-skin="petrol"] h3{font-weight:700;letter-spacing:-.015em}
+:root[data-skin="petrol"] .kpi b{font:800 32px/1.05 var(--f-disp);letter-spacing:-.035em}
+:root[data-skin="petrol"] .vc b{font-weight:700;letter-spacing:-.01em}
+:root[data-skin="petrol"] .btn{border-radius:999px;padding:9px 16px}
+:root[data-skin="petrol"] .btn.sm{padding:6px 12px}
+:root[data-skin="petrol"] .btn.p{background:var(--acf);border-color:var(--acf);color:var(--on-acf);font-weight:600}
+:root[data-skin="petrol"] .scanb{background:#f2aa30;color:#0b2422}
+:root[data-skin="petrol"] .scanb:hover{background:#f5b84e;color:#0b2422}
+:root[data-skin="petrol"] .panel{border-radius:22px;border-color:transparent;box-shadow:0 1px 0 var(--bd),0 10px 30px rgba(11,36,34,.05)}
+:root[data-skin="petrol"] .kpi{border-radius:22px;border-color:transparent;box-shadow:0 1px 0 var(--bd)}
+:root[data-skin="petrol"] input,:root[data-skin="petrol"] textarea{border-radius:12px}
+:root[data-skin="petrol"] select{border-radius:999px;padding-left:12px;padding-right:10px}
+:root[data-skin="petrol"] .seg,:root[data-skin="petrol"] .th-seg{border-radius:999px}
+:root[data-skin="petrol"] .seg button,:root[data-skin="petrol"] .th-seg button{border-radius:999px}
+:root[data-skin="petrol"] .th-seg button.on{background:var(--acf);color:var(--on-acf)}
+:root[data-skin="petrol"] .segs{border-radius:999px}
+:root[data-skin="petrol"] .segs button.on,:root[data-skin="petrol"] .chips button.on{background:var(--acf);border-color:var(--acf);color:var(--on-acf)}
+:root[data-skin="petrol"] .tag{border-radius:999px;padding:2px 9px}
+:root[data-skin="petrol"] .tabs button.on::after{height:3px;background:var(--acf)}
+:root[data-skin="petrol"] .nl a{border-radius:999px}
+:root[data-skin="petrol"] .nl a.on{background:#24b2a7;color:#0b2422;font-weight:600}
+:root[data-skin="petrol"] .nl a.on::before{display:none}
+:root[data-skin="petrol"] nav a.on{box-shadow:none}
+:root[data-skin="petrol"] .nl a.on svg{color:#0b2422}
+:root[data-skin="petrol"] .me{border-radius:18px}
+:root[data-skin="petrol"] #tabbar button.on{color:#0b2422;background:#24b2a7;border-radius:16px}
+:root[data-skin="petrol"] svg.mk>rect{fill:#11827a}
+:root[data-skin="petrol"] .toggle.on .sw-t{background:var(--acf);border-color:var(--acf)}
 </style>
 
 </head>
@@ -1252,7 +1304,7 @@ const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=unti
 /* ---------- Fehlerberichte an den Entwickler ----------
    Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
    Der Entwickler sieht sie in der Kundenübersicht. */
-const APPV='14';let ERRN=0;const ERRK=new Set();
+const APPV='15';let ERRN=0;const ERRK=new Set();
 const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
 function errReport(m,stk,src){try{
  const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
@@ -2904,7 +2956,10 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  <div class="tabs set-tabs" role="tablist">${SETT.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" class="${tab===t[0]?'on':''}" onclick="S.setTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${G('allg',`<section class="panel" style="max-width:640px"><div class="ph"><h3>Erscheinungsbild</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
  <div class="th-seg" role="radiogroup" aria-label="Erscheinungsbild">${[['light','☀︎ Hell'],['dark','☾ Dunkel'],['auto','Automatisch']].map(o=>`<button role="radio" aria-checked="${th===o[0]}" class="${th===o[0]?'on':''}" onclick="sdTheme('${o[0]}')">${o[1]}</button>`).join('')}</div>
- <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser. Die Vorschau ist sofort sichtbar, übernommen wird sie mit „Speichern“.</span></div></section>
+ <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser. Die Vorschau ist sofort sichtbar, übernommen wird sie mit „Speichern“.</span>
+ <b style="margin-top:6px">Design</b>
+ <div class="th-seg" role="radiogroup" aria-label="Design" style="grid-template-columns:repeat(2,1fr)">${[['klassisch','Klassisch'],['petrol','Petrol (neu, Test)']].map(o=>`<button role="radio" aria-checked="${getSkin()===o[0]}" class="${getSkin()===o[0]?'on':''}" onclick="setSkin('${o[0]}')">${o[1]}</button>`).join('')}</div>
+ <span class="hint">Das neue Design wird sofort umgestellt und gilt nur für dieses Gerät. Mit „Klassisch“ ist alles wieder wie vorher.</span></div></section>
  ${appPanel()}
  ${TEN&&canTeam()?`<section class="panel" style="max-width:640px"><div class="ph"><h3>Einrichtung</h3>${S.cfg.onboarded?'<span class="pill s-ok">abgeschlossen</span>':''}</div><div class="pb" style="display:flex;flex-direction:column;gap:10px"><p class="hint" style="margin:0">Der Assistent führt durch Standorte, Marken, Kollegen einladen und die ersten Fahrzeuge.</p><div><button class="btn" onclick="obStart()">Einrichtung starten</button></div></div></section>
  <section class="panel" style="max-width:640px"><div class="ph"><h3>Datenexport</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
@@ -2992,6 +3047,10 @@ function appPanel(){let body;
  else body=`<ol class="steps"><li>Diese Seite in <b>Chrome</b> (Android) oder Edge öffnen.</li><li>Oben rechts auf das <b>Drei-Punkte-Menü</b> tippen.</li><li><b>„App installieren“</b> bzw. „Zum Startbildschirm hinzufügen“ wählen.</li></ol><span class="hint">Am Computer: in Chrome/Edge rechts in der Adressleiste auf das Installieren-Symbol klicken.</span>`;
  return`<section class="panel" style="max-width:640px"><div class="ph"><h3>App auf dem Handy</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">${body}</div></section>`}
 async function installApp(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()}
+function getSkin(){try{return localStorage.getItem('tqs_skin')||'klassisch'}catch(e){return'klassisch'}}
+function setSkin(k){try{localStorage.setItem('tqs_skin',k)}catch(e){}const r=document.documentElement;
+ if(k==='petrol'){r.setAttribute('data-skin','petrol');if(!$('skinFont')){const l=document.createElement('link');l.rel='stylesheet';l.id='skinFont';l.href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&display=swap';document.head.appendChild(l)}}
+ else r.removeAttribute('data-skin');render();toast(k==='petrol'?'Neues Design aktiv. Zurück mit „Klassisch“.':'Klassisches Design aktiv.')}
 function getTheme(){try{return localStorage.getItem('tqs_theme')||'auto'}catch(e){return'auto'}}
 function setTheme(t){try{localStorage.setItem('tqs_theme',t)}catch(e){}
  if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#ffffff':'#132029'}render()}
