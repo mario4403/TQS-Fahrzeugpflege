@@ -841,6 +841,39 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 :root[data-skin="petrol"] svg.car [stroke="#262626"]{stroke:#0e4440}
 @media (prefers-color-scheme:dark){:root[data-skin="petrol"]:not([data-theme=light]) svg.car [stroke="#262626"]{stroke:#8fcfc9}}
 :root[data-skin="petrol"][data-theme=dark] svg.car [stroke="#262626"]{stroke:#8fcfc9}
+
+/* ===== Handy: nichts ragt hinaus, kein unnötiges seitliches Wischen ===== */
+@media(max-width:760px){
+ .vbar{grid-template-columns:minmax(0,1fr) repeat(4,44px)!important;gap:6px}
+ .vbar>.btn:first-child{padding-left:8px;padding-right:8px}
+ .vbar>*{grid-column:auto!important}
+ .vbar .bl{display:none}
+ .vbar>.btn:not(:first-child),.vbar .dd>.btn{padding-left:0;padding-right:0;justify-content:center}
+ .tabs{flex-wrap:wrap;overflow-x:visible;gap:6px;padding:10px 12px;border-bottom:1px solid var(--bd)}
+ .tabs button{padding:7px 12px;border-radius:999px;background:var(--grb);border-bottom:0;font-size:14px}
+ .tabs button.on{background:var(--acs);color:var(--ac)}
+ .tabs button.on::after{display:none}
+ :root[data-skin="petrol"] .tabs button.on{background:var(--acf);color:var(--on-acf)}
+ .set-tabs{margin:-4px 0 14px;padding:0 0 10px}
+ .probw{overflow:visible!important}
+ .probt,.probt tbody{display:block;width:100%}
+ .probt tr:first-child{display:none}
+ .probt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 14px;border-bottom:1px solid var(--bd);align-items:center}
+ .probt td{display:block;padding:0!important;border:0!important;white-space:normal!important;min-width:0!important;grid-column:1/-1}
+ .probt td.p-type{grid-column:1}.probt td.p-date{grid-column:2;text-align:right;color:var(--mu);font-size:13px}
+ .probt td[data-l]:not(.p-date)::before{content:attr(data-l) ": ";color:var(--mu);font-size:12.5px}
+ .probt td.p-st{grid-column:1}.probt td.p-act{grid-column:2}
+}
+@media(max-width:560px){
+ .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st-k{padding:12px}.st-k b{font-size:24px}
+ .st-tbl th,.st-tbl td{padding:7px 4px;font-size:12.5px}.st-tbl th{font-size:10.5px;letter-spacing:0}.st-bar{display:none}
+ .bt-tab th,.bt-tab td{padding:8px 5px!important;font-size:13px}.bt-tab th{font-size:11px;letter-spacing:0}
+ .histt th,.histt td{padding:8px 6px!important;font-size:13px}.histt td.num{white-space:normal}
+}
+@media(max-width:380px){
+ .vbar{grid-template-columns:minmax(0,1fr) repeat(4,40px)!important;gap:5px}
+ .bt-tab th,.bt-tab td{padding:8px 3px!important;font-size:12.5px}.bt-tab td svg{display:none}
+}
 </style>
 
 </head>
@@ -1063,6 +1096,12 @@ const vrole=v=>v&&ROLES[v.role]?`<span class="vrole" title="${ROLES[v.role][1]}"
 const vroleT=v=>v&&ROLES[v.role]?` (${ROLES[v.role][0]})`:'';
 const roleL=v=>v&&ROLES[v.role]?`${ROLES[v.role][1]} (${ROLES[v.role][0]})`:'–';
 const artL=v=>v&&v.used?'Gebrauchtwagen':'Neuwagen';
+/* Erhaltungsladung im Protokoll: Zeiträume am Ladegerät mit konstant 12,76 V (laufender Zeitraum bis heute) */
+const CHG_V=12.76;
+function chgPeriods(v){const T=TD();return okDeliv(v.deliv)?chgIvs(v).filter(([a])=>a<=T).map(([a,b])=>({a,b:b>T?T:b,open:b>T})):[]}
+/* Messpunkte + Ladezeiträume für die Grafik, nach Datum sortiert (Abstecken vor einer Messung am selben Tag, Anstecken danach) */
+function chgMerge(rs,per){const P=[...rs.map(r=>({...r,rk:1}))];per.forEach(p=>{P.push({v:CHG_V,d:p.a,syn:'a',rk:2,per:p});P.push({v:CHG_V,d:p.b,syn:'b',rk:0,per:p})});
+ return P.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.rk-y.rk)}
 const chgTxt=v=>{if(v.chg)return`aktiv seit ${fmt(v.chgOn||v.deliv)}`;const l=(Array.isArray(v.chgIv)?v.chgIv:[]).slice(-1)[0];return l?`aus seit ${fmt(l.b)}`:'aus'};
 function planFor(v){const out=[];if(!okDeliv(v.deliv)||v.archived)return out;const d=v.deliv,hv=v.hyb||v.ev;
  if(hv)out.push({k:'hv0',cat:'hv',t:'HV-Batterie prüfen',w:'≤ 14 Tage nach Eingang',due:addD(d,14)});
@@ -1142,7 +1181,8 @@ async function tireNoteClean(){if(DEMO||S.cfg.tireNoteMig)return;const ts=RAW.ta
  if(n)toast(`Bemerkung bei ${n} Reifendruck-Maßnahmen entfernt – der Wert steht jetzt in der Spalte „Reifendruck“.`)}
 function readings(fin){return S.tasks.filter(t=>(!fin||t.fin===fin)&&t.status==='Erledigt'&&isMeas(catOf(t))&&pnum(t.val)!=null).map(t=>({t,cat:catOf(t),v:pnum(t.val),d:t.done||t.due})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 const low=r=>lowV(r.cat,r.v);
-function battLow(){const last={};readings().filter(r=>r.cat==='b12'||r.cat==='hv').forEach(r=>{if(!veh(r.t.fin).archived)last[r.t.fin+r.cat]=r});return[...new Set(Object.values(last).filter(low).map(r=>r.t.fin))]}
+/* Hängt die 12V-Batterie gerade am Ladegerät, zählt der letzte (ältere) 12V-Messwert nicht als „Batterie laden“ */
+function battLow(){const last={};readings().filter(r=>r.cat==='b12'||r.cat==='hv').forEach(r=>{const v=veh(r.t.fin);if(!v.archived&&!(r.cat==='b12'&&v.chg))last[r.t.fin+r.cat]=r});return[...new Set(Object.values(last).filter(low).map(r=>r.t.fin))]}
 
 /* ---------- Modal / Alert / Toast ---------- */
 let modalLock=false;
@@ -1333,7 +1373,7 @@ const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=unti
 /* ---------- Fehlerberichte an den Entwickler ----------
    Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
    Der Entwickler sieht sie in der Kundenübersicht. */
-const APPV='18';let ERRN=0;const ERRK=new Set();
+const APPV='19';let ERRN=0;const ERRK=new Set();
 const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
 function errReport(m,stk,src){try{
  const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
@@ -2514,16 +2554,22 @@ function PDFDoc(W,H){const pages=[],imgs=[];let cur=null;
  return api}
 function pdfChart(doc,x,y,w,h,[title,rs,o],C){
  doc.rect(x,y,w,h,'#ffffff',C.bd,.6);doc.text(x+10,y+16,title,{size:9.5,bold:true});{const tx=x+18+pw(title,9.5,true);doc.line([[tx,y+13],[tx+16,y+13]],C.ba,.8,[3,2]);doc.text(tx+20,y+15.5,`${o.gl||'Ladegrenze'} ${nf(o.thr,o.td??(o.d===2?1:0))} ${o.u}`,{size:7,color:C.ba})}
- if(rs.length){const l=rs[rs.length-1];doc.text(x+w-10,y+16,`zuletzt ${nf(l.v,o.d)} ${o.u} (${fmt(l.d)})`,{size:8,bold:true,color:low(l)?C.ba:C.ok,align:'right'})}
+ const per=o.chg||[],cur=per.find(p=>p.open);
+ if(cur)doc.text(x+w-10,y+16,`am Ladegerät seit ${fmt(cur.a)} (${nf(CHG_V,2)} V)`,{size:8,bold:true,color:C.ok,align:'right'});
+ else if(rs.length){const l=rs[rs.length-1];doc.text(x+w-10,y+16,`zuletzt ${nf(l.v,o.d)} ${o.u} (${fmt(l.d)})`,{size:8,bold:true,color:low(l)?C.ba:C.ok,align:'right'})}
  const px=x+40,py=y+28,pW=w-54,pH=h-56;
- if(!rs.length){doc.text(x+w/2,y+h/2+4,'Noch keine Messwerte erfasst.',{size:9,color:C.mu,align:'center'});return}
- const vs=rs.map(r=>r.v),lo=Math.floor(Math.min(o.min,...vs)/o.step)*o.step,hi=Math.ceil(Math.max(o.max,...vs)/o.step)*o.step;
+ if(!rs.length&&!per.length){doc.text(x+w/2,y+h/2+4,'Noch keine Messwerte erfasst.',{size:9,color:C.mu,align:'center'});return}
+ const A=chgMerge(rs,per),vs=A.map(r=>r.v),lo=Math.floor(Math.min(o.min,...vs)/o.step)*o.step,hi=Math.ceil(Math.max(o.max,...vs)/o.step)*o.step;
  const Y=v=>py+pH-(v-lo)/(hi-lo||1)*pH;
  for(let v=lo;v<=hi+1e-9;v+=o.step){doc.line([[px,Y(v)],[px+pW,Y(v)]],'#e6ebf0',.4);doc.text(px-5,Y(v)+2.5,nf(v,o.step<1?1:0),{size:6.5,color:C.mu,align:'right'})}
- const ms=rs.map(r=>new Date(r.d+'T12:00:00').getTime()),t0=Math.min(...ms),t1=Math.max(...ms);
+ const tm=d=>new Date(d+'T12:00:00').getTime(),am=A.map(r=>tm(r.d)),t0=Math.min(...am),t1=Math.max(...am),ms=rs.map(r=>tm(r.d));
  const X=t=>t1===t0?px+pW/2:px+8+(t-t0)/(t1-t0)*(pW-16);
  doc.line([[px,Y(o.thr)],[px+pW,Y(o.thr)]],C.ba,.8,[3,2]);
- if(rs.length>1)doc.line(rs.map((r,i)=>[X(ms[i]),Y(r.v)]),C.ac,1.4);
+ if(A.length>1)doc.line(A.map(r=>[X(tm(r.d)),Y(r.v)]),C.ac,1.4);
+ /* Zeiträume am Ladegerät: kräftige grüne Linie bei 12,76 V mit Beschriftung */
+ per.forEach(p=>{const a=X(tm(p.a)),b=X(tm(p.b)),yy=Y(CHG_V);doc.line([[a,yy],[b,yy]],C.ok,3);doc.dot(a,yy,2.2,C.ok);if(!p.open)doc.dot(b,yy,2.2,C.ok);
+  const lb=`am Ladegerät ${nf(CHG_V,2)} V${p.open?' (bis heute)':''}`;doc.text(Math.max(px+4,Math.min((a+b)/2,px+pW-60)),yy-6,lb,{size:6.5,bold:true,color:C.ok,align:'center'});
+  doc.text(a,py+pH+12,fmt(p.a).slice(0,6)+fmt(p.a).slice(8),{size:6.5,color:C.ok,align:'center'});if(b-a>40)doc.text(b,py+pH+12,p.open?'heute':fmt(p.b).slice(0,6)+fmt(p.b).slice(8),{size:6.5,color:C.ok,align:'center'})});
  const lbl=rs.length<=14;let lastX=-99;
  rs.forEach((r,i)=>{const cx=X(ms[i]),cy=Y(r.v);doc.dot(cx,cy,2.6,low(r)?C.ba:C.ok);
   if(lbl)doc.text(cx,cy-5,nf(r.v,o.d),{size:6.5,color:C.tx,align:'center'});
@@ -2548,6 +2594,12 @@ function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
  const C={tx:'#14202b',mu:'#5b6877',bd:'#d6dde4',ac:'#0b6a96',hd:'#132029',ok:'#1b8a4c',ba:'#c42b2b',wa:'#9a6a00',z:'#f4f7fb',okb:'#e0f3e8',bab:'#fbe3e1',wab:'#fdf0cc',grb:'#e8ecf0'};
  const ts=S.tasks.filter(t=>t.fin===fin&&(t.due<=T||t.status==='Erledigt')).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(a.done||'')<(b.done||'')?-1:1);
  const nDone=ts.filter(t=>t.status==='Erledigt').length,nLate=ts.filter(t=>t.status!=='Erledigt'&&t.due<T).length;
+ /* Erhaltungsladung als eigene Zeilen in der Auflistung (zählen nicht als Maßnahme) */
+ const wkP=Math.round((+S.cfg.wk||42)/7),dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+ const rows=[...ts];chgPeriods(v).forEach(p=>{rows.push({_chg:'a',due:p.a,done:p.a,title:'Erhaltungsladung: Ladegerät angesteckt',when:'12V-Batterie am Ladegerät',val:String(CHG_V),
+   note:p.open?`läuft noch (Stand ${fmt(T)}, ${dd(p.a,T)} Tage) · Spannung konstant ${nf(CHG_V,2)} V · keine 12V-Ladetermine`:`bis ${fmt(p.b)} (${dd(p.a,p.b)} Tage) · Spannung konstant ${nf(CHG_V,2)} V · keine 12V-Ladetermine`});
+  if(!p.open)rows.push({_chg:'b',due:p.b,done:p.b,title:'Erhaltungsladung beendet: Ladegerät abgesteckt',when:'12V-Batterie am Ladegerät',val:String(CHG_V),note:`Zeitraum ${fmt(p.a)} – ${fmt(p.b)} · danach 12V-Pflege alle ${wkP} Wochen`})});
+ rows.sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(a._chg==='b'?-1:b._chg==='b'?1:a._chg==='a'?1:b._chg==='a'?-1:0));
  let y=0;
  const head=()=>{doc.page();doc.rect(0,0,W,6,C.ac);y=M;
   doc.text(M,y+12,'Pflegeprotokoll · Fahrzeughistorie',{size:16,bold:true});
@@ -2571,9 +2623,9 @@ function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
  const thead=()=>{doc.rect(M,y,W-2*M,18,C.hd);let x=M;cols.forEach(c=>{doc.text(x+5,y+12,c[0],{size:7.5,bold:true,color:'#ffffff'});x+=c[1]});y+=18};
  thead();
  if(!ts.length){doc.text(M+5,y+16,'Bis heute war noch keine Maßnahme fällig.',{size:9,color:C.mu});y+=26}
- ts.forEach((t,i)=>{const c=catOf(t),dn=t.status==='Erledigt',lt=!dn&&t.due<T;
-  const sx=dn?['Erledigt',C.ok,C.okb]:lt?['Überfällig',C.ba,C.bab]:t.status==='In Bearbeitung'?['In Bearbeitung',C.wa,C.wab]:['Offen',C.mu,C.grb];
-  const mn=pnum(t.val),bv=mn!=null&&(c==='b12'||c==='hv')?valTxt(c,mn):'–',tv=mn!=null&&c==='reifen'?valTxt(c,mn):'–',bl=lowV(c,mn);
+ rows.forEach((t,i)=>{const c=t._chg?'b12':catOf(t),dn=!!t._chg||t.status==='Erledigt',lt=!dn&&t.due<T;
+  const sx=t._chg==='a'?['Am Ladegerät',C.ok,C.okb]:t._chg==='b'?['Abgesteckt',C.mu,C.grb]:dn?['Erledigt',C.ok,C.okb]:lt?['Überfällig',C.ba,C.bab]:t.status==='In Bearbeitung'?['In Bearbeitung',C.wa,C.wab]:['Offen',C.mu,C.grb];
+  const mn=pnum(t.val),bv=t._chg?`${nf(CHG_V,2)} V konst.`:mn!=null&&(c==='b12'||c==='hv')?valTxt(c,mn):'–',tv=mn!=null&&c==='reifen'?valTxt(c,mn):'–',bl=lowV(c,mn);
   const tl=doc.wrap(t.title,cols[1][1]-10,8.5,true,2),wl=doc.wrap(t.when||'',cols[2][1]-10,7.5,false,2),nl=doc.wrap(t.note||'',cols[8][1]-10,7.5,false,4);
   const h=Math.max(20,10+Math.max(tl.length*10,wl.length*9,nl.length*9));
   if(y+h>H-M-44){head();thead()}
@@ -2590,7 +2642,7 @@ function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
   nl.forEach((l,j)=>doc.text(x+5,ty+j*9,l,{size:7.5,color:C.mu}));
   doc.line([[M,y+h],[W-M,y+h]],C.bd,.4);y+=h});
  const rs=readings(fin).filter(r=>r.d<=T),r12=rs.filter(r=>r.cat==='b12'),rhv=rs.filter(r=>r.cat==='hv'),rti=rs.filter(r=>r.cat==='reifen'),hasHv=v.hyb||v.ev||rhv.length>0;
- const c12=['12V-Batterie · Spannung (Volt)',r12,{min:11.8,max:13.2,thr:S.cfg.v12,u:'V',d:2,step:.2}],
+ const c12=['12V-Batterie · Spannung (Volt)',r12,{min:11.8,max:13.2,thr:S.cfg.v12,u:'V',d:2,step:.2,chg:chgPeriods(v)}],
   cHv=['HV-Batterie · Ladezustand (%)',rhv,{min:0,max:100,thr:S.cfg.hv,u:'%',d:0,step:20}],
   cTi=['Reifendruck (bar)',rti,{min:2.5,max:4,thr:MEAS.reifen.thr(),u:'bar',d:1,td:1,step:.5,gl:'Untergrenze'}];
  /* Messwerte-Block bleibt immer zusammen auf einer Seite: oben 12V über die volle Breite, darunter Reifendruck (mit HV-Batterie: beide nebeneinander) */
@@ -2618,7 +2670,7 @@ function probModal(fin){modal(`<header><h3>Problem melden</h3><button class="x" 
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" onclick="saveProb()">Melden</button></footer>`)}
 async function saveProb(){const f=$('pf').value;if(!f)return;try{await db.collection('problems').add({fin:f,type:$('pt').value,date:$('pd').value,place:$('pl').value,desc:$('pb').value,status:'Offen',fixed:'',by:me()})}catch(e){return toast('Speichern nicht möglich.')}log(f,'Problem gemeldet: '+$('pt').value);closeM();toast('Problem gemeldet.')}
 async function fixProb(id){const p=S.prob.find(x=>x._id===id),o=p.status==='Offen';await db.doc('problems/'+id).update({status:o?'Behoben':'Offen',fixed:o?TD():''});log(p.fin,'Problem '+(o?'behoben':'wieder geöffnet'))}
-function probTbl(ps,showV){return ps.length?`<div class="scroll"><table><tr>${showV?'<th>Fahrzeug</th>':''}<th>Art</th><th>Festgestellt</th><th>Ort</th><th>Beschreibung</th><th>Status</th><th></th></tr>${ps.sort((a,b)=>a.date<b.date?1:-1).map(p=>`<tr>${showV?`<td><b>${vname(veh(p.fin))}${vrole(veh(p.fin))}</b><br><span class="mono muted">${p.fin}</span></td>`:''}<td>${E(p.type)}</td><td class="num">${fmt(p.date)}</td><td>${E(p.place)||'–'}</td><td style="white-space:normal;min-width:200px">${E(p.desc)||'–'}</td><td><span class="pill ${p.status==='Offen'?'s-ba':'s-ok'}">${p.status}${p.fixed?' '+fmt(p.fixed):''}</span></td><td><button class="btn sm" onclick="fixProb('${p._id}')">${p.status==='Offen'?'Als behoben markieren':'Wieder öffnen'}</button></td></tr>`).join('')}</table></div>`:'<p class="empty">Keine Probleme gemeldet.</p>'}
+function probTbl(ps,showV){return ps.length?`<div class="scroll probw"><table class="probt"><tr>${showV?'<th>Fahrzeug</th>':''}<th>Art</th><th>Festgestellt</th><th>Ort</th><th>Beschreibung</th><th>Status</th><th></th></tr>${ps.sort((a,b)=>a.date<b.date?1:-1).map(p=>`<tr>${showV?`<td class="p-veh"><b>${vname(veh(p.fin))}${vrole(veh(p.fin))}</b><br><span class="mono muted">${p.fin}</span></td>`:''}<td class="p-type"><b>${E(p.type)}</b></td><td class="num p-date" data-l="Festgestellt">${fmt(p.date)}</td><td class="p-place" data-l="Ort">${E(p.place)||'–'}</td><td class="p-desc" style="white-space:normal;min-width:200px">${E(p.desc)||'–'}</td><td class="p-st"><span class="pill ${p.status==='Offen'?'s-ba':'s-ok'}">${p.status}${p.fixed?' '+fmt(p.fixed):''}</span></td><td class="p-act"><button class="btn sm" onclick="fixProb('${p._id}')">${p.status==='Offen'?'Als behoben markieren':'Wieder öffnen'}</button></td></tr>`).join('')}</table></div>`:'<p class="empty">Keine Probleme gemeldet.</p>'}
 
 /* ---------- Ansichten ---------- */
 function taskLi(t,o){o=o||{};const v=veh(t.fin),c=catOf(t),[sc,sl]=st(t),open=t.status!=='Erledigt'&&!t.removed,od=o.del&&open&&t.due<TD(),selm=S.selMode&&open&&!o.restore,on=selm&&S.pick.has(t._id);
@@ -2852,7 +2904,8 @@ function exportCsv(){const r=[['FIN','Marke','Modell','Variante','Karosserie','F
  const csv='﻿'+r.map(x=>x.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\n');
  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='fahrzeuge_'+TD()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 
-function lineChart(pts,o){const W=o.w||600,H=o.h||210,L=o.w?38:46,R=o.w?10:16,T=16,B=30;if(!pts.length)return`<p class="empty">Noch keine Messwerte erfasst.</p>`;
+function lineChart(pts0,o){const W=o.w||600,H=o.h||210,L=o.w?38:46,R=o.w?10:16,T=16,B=30,per=o.chg||[];if(!pts0.length&&!per.length)return`<p class="empty">Noch keine Messwerte erfasst.</p>`;
+ const pts=per.length?chgMerge(pts0,per):pts0;
  const vs=pts.map(p=>p.v),mn=Math.min(o.min,...vs.map(x=>x-o.pad)),mx=Math.max(o.max,...vs.map(x=>x+o.pad));
  const ts=pts.map(p=>new Date(p.d+'T12:00:00').getTime()),t0=Math.min(...ts),t1=Math.max(...ts);
  const X=t=>t1===t0?(L+W-R)/2:L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
@@ -2866,22 +2919,24 @@ function lineChart(pts,o){const W=o.w||600,H=o.h||210,L=o.w?38:46,R=o.w?10:16,T=
  <line x1="${L}" x2="${W-R}" y1="${thrY}" y2="${thrY}" stroke="var(--ba)" stroke-width="1.5" stroke-dasharray="5 4"/>
  <text x="${W-R}" y="${thrY-6}" text-anchor="end" style="fill:var(--ba);font-weight:600">${o.gl||'Ladegrenze'} ${nf(o.thr,o.dec)} ${o.unit}</text>
  ${area?`<path d="${area}" fill="var(--ac)" opacity=".10"/>`:''}<path d="${line}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linejoin="round"/>
- ${pts.map((p,i)=>{const tip=p.tip?E(JSON.stringify(p.tip)):'';return`<g class="pt" ${tip?`data-tip="${tip}"`:''} ${p.id?`data-id="${p.id}" tabindex="0" role="button" aria-label="${fmt(p.d)}: ${nf(p.v,o.dec+(o.unit==='V'?1:0))} ${o.unit}"`:''}><circle class="hit" cx="${X(ts[i])}" cy="${Y(p.v)}" r="16" fill="transparent"/><circle class="dot" cx="${X(ts[i])}" cy="${Y(p.v)}" r="5.5" fill="${p.v<o.thr?'var(--ba)':'var(--ac)'}" stroke="var(--sf)" stroke-width="2"/>${p.tip?'':`<title>${fmt(p.d)}: ${nf(p.v,o.dec)} ${o.unit}</title>`}</g>`}).join('')}
- <text x="${X(t0)}" y="${H-8}" text-anchor="${t1===t0?'middle':'start'}">${fmt(pts[0].d)}</text>${t1!==t0?`<text x="${X(t1)}" y="${H-8}" text-anchor="end">${fmt(pts[pts.length-1].d)}</text>`:''}
+ ${per.map(p=>{const tt=d=>new Date(d+'T12:00:00').getTime(),a=X(tt(p.a)),b=X(tt(p.b)),yy=Y(CHG_V);return`<line x1="${a}" x2="${b}" y1="${yy}" y2="${yy}" stroke="var(--ok)" stroke-width="5" stroke-linecap="round"><title>Am Ladegerät ${fmt(p.a)} – ${p.open?'heute':fmt(p.b)}: konstant ${nf(CHG_V,2)} V</title></line><text x="${Math.min(Math.max((a+b)/2,L+60),W-R-60)}" y="${yy-10}" text-anchor="middle" style="fill:var(--ok);font-weight:700">am Ladegerät ${nf(CHG_V,2)} V</text>`}).join('')}
+ ${pts.map((p,i)=>{if(p.syn)return'';const tip=p.tip?E(JSON.stringify(p.tip)):'';return`<g class="pt" ${tip?`data-tip="${tip}"`:''} ${p.id?`data-id="${p.id}" tabindex="0" role="button" aria-label="${fmt(p.d)}: ${nf(p.v,o.dec+(o.unit==='V'?1:0))} ${o.unit}"`:''}><circle class="hit" cx="${X(ts[i])}" cy="${Y(p.v)}" r="16" fill="transparent"/><circle class="dot" cx="${X(ts[i])}" cy="${Y(p.v)}" r="5.5" fill="${p.v<o.thr?'var(--ba)':'var(--ac)'}" stroke="var(--sf)" stroke-width="2"/>${p.tip?'':`<title>${fmt(p.d)}: ${nf(p.v,o.dec)} ${o.unit}</title>`}</g>`}).join('')}
+ <text x="${X(t0)}" y="${H-8}" text-anchor="${t1===t0?'middle':'start'}">${fmt(pts[0].d)}</text>${t1!==t0?`<text x="${X(t1)}" y="${H-8}" text-anchor="end">${pts[pts.length-1].syn&&pts[pts.length-1].per.open?'heute':fmt(pts[pts.length-1].d)}</text>`:''}
  </svg>`}
 function battTab(v){const rs=readings(v.fin),r12=rs.filter(r=>r.cat==='b12'),rhv=rs.filter(r=>r.cat==='hv'),rti=rs.filter(r=>r.cat==='reifen'),hv=v.hyb||v.ev||rhv.length>0;
  const pts=a=>a.map((r,i)=>{const pv=a[i-1],m=MEAS[r.cat],u=m.u,dd=m.d;
   return{d:r.d,v:r.v,id:r.t._id,tip:{d:fmt(r.d),v:nf(r.v,dd)+' '+u,bad:low(r),bt:m.bad,gl:m.gl,thr:nf(m.thr(),m.td)+' '+u,
    diff:pv?((r.v-pv.v>=0?'+':'−')+nf(Math.abs(r.v-pv.v),dd)+' '+u+' seit '+fmt(pv.d)):'',t:r.t.title,w:r.t.who||'',n:r.t.note||'',b:CAT[r.cat]}}});
  const last=(a,c)=>a.length?`<span class="pill ${low(a[a.length-1])?'s-ba':'s-ok'}">zuletzt ${valTxt(c,a[a.length-1].v)}</span>`:'';
- const box=(c,a,o,cls)=>`<div class="chart ${cls}"><h4>${icon(c)} ${CAT[c]} <span style="margin-left:auto">${last(a,c)}</span></h4>${lineChart(pts(a),o)}</div>`;
+ const per=chgPeriods(v),cur=per.find(p=>p.open);
+ const box=(c,a,o,cls)=>`<div class="chart ${cls}"><h4>${icon(c)} ${CAT[c]} <span style="margin-left:auto">${c==='b12'&&cur?`<span class="pill s-ok">am Ladegerät seit ${fmt(cur.a)}</span>`:last(a,c)}</span></h4>${lineChart(pts(a),c==='b12'?{...o,chg:per}:o)}</div>`;
  const pct=r=>r.cat==='hv'?r.v:r.cat==='b12'?(r.v-11.8)/(12.9-11.8)*100:(r.v-2)/(4.5-2)*100;
  return`<div class="pb bt-wrap">
  <div class="charts">${box('b12',r12,{min:11.8,max:13.2,pad:.1,thr:S.cfg.v12,unit:'V',dec:1,w:1100,h:250,label:'Verlauf Spannung 12V-Batterie'},'wide')}
  ${hv?box('hv',rhv,{min:0,max:100,pad:0,thr:S.cfg.hv,unit:'%',dec:0,w:600,h:280,label:'Verlauf Ladezustand HV-Batterie'},''):''}
  ${box('reifen',rti,{min:2.5,max:4,pad:.1,thr:MEAS.reifen.thr(),unit:'bar',dec:1,gl:'Untergrenze',w:hv?600:1100,h:hv?280:250,label:'Verlauf Reifendruck'},hv?'':'wide')}</div>
- ${rs.length?`<div class="scroll bt-tab" style="border:1px solid var(--bd);border-radius:10px"><table><tr><th>Datum</th><th>Messung</th><th><span class="c-bn">Messwert</span><span class="c-bs">Wert</span></th><th class="c-bar">Stand</th><th><span class="c-bn">Bewertung</span><span class="c-bs">Status</span></th></tr>
- ${rs.slice().reverse().map(r=>{const p=Math.max(0,Math.min(100,pct(r))),bad=low(r),m=MEAS[r.cat];return`<tr class="cl" data-id="${r.t._id}" onclick="taskModal('${r.t._id}')"><td class="num"><span class="c-bn">${fmt(r.d)}</span><span class="c-bs">${fmt(r.d).slice(0,6)+fmt(r.d).slice(8)}</span></td><td>${icon(r.cat)} <span class="c-bn">${CAT[r.cat]}</span><span class="c-bs">${r.cat==='b12'?'12V':r.cat==='hv'?'HV':'Reifen'}</span></td><td class="num"><b>${valTxt(r.cat,r.v)}</b></td><td class="c-bar"><span class="bar"><i style="width:${p}%;background:${bad?'var(--ba)':'var(--ok)'}"></i></span></td><td><span class="pill ${bad?'s-ba':'s-ok'}"><span class="c-bn">${bad?m.bad:'In Ordnung'}</span><span class="c-bs">${bad?m.badS:'OK'}</span></span></td></tr>`}).join('')}</table></div>`:`<p class="hint">Messwerte erscheinen hier, sobald eine Batterie- oder Reifendruck-Maßnahme mit Messwert erledigt wurde.</p>`}</div>`}
+ ${rs.length||per.length?`<div class="scroll bt-tab" style="border:1px solid var(--bd);border-radius:10px"><table><tr><th>Datum</th><th>Messung</th><th><span class="c-bn">Messwert</span><span class="c-bs">Wert</span></th><th class="c-bar">Stand</th><th><span class="c-bn">Bewertung</span><span class="c-bs">Status</span></th></tr>
+ ${[...per.map(p=>({__p:p,d:p.open?'9999-12-31':p.b})),...rs].sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0).map(r=>{if(r.__p){const p=r.__p;return `<tr><td class="num"><span class="c-bn">${fmt(p.a)} – ${p.open?'heute':fmt(p.b)}</span><span class="c-bs">${fmt(p.a).slice(0,6)}–${p.open?'heute':fmt(p.b).slice(0,6)}</span></td><td>${icon('b12')} <span class="c-bn">Erhaltungsladung</span><span class="c-bs">Ladegerät</span></td><td class="num"><b>${nf(CHG_V,2)} V</b></td><td class="c-bar"><span class="bar"><i style="width:100%;background:var(--ok)"></i></span></td><td><span class="pill s-ok"><span class="c-bn">${p.open?'Am Ladegerät':'Ladegerät abgesteckt'}</span><span class="c-bs">${p.open?'Lädt':'Ende'}</span></span></td></tr>`}const p=Math.max(0,Math.min(100,pct(r))),bad=low(r),m=MEAS[r.cat];return`<tr class="cl" data-id="${r.t._id}" onclick="taskModal('${r.t._id}')"><td class="num"><span class="c-bn">${fmt(r.d)}</span><span class="c-bs">${fmt(r.d).slice(0,6)+fmt(r.d).slice(8)}</span></td><td>${icon(r.cat)} <span class="c-bn">${CAT[r.cat]}</span><span class="c-bs">${r.cat==='b12'?'12V':r.cat==='hv'?'HV':'Reifen'}</span></td><td class="num"><b>${valTxt(r.cat,r.v)}</b></td><td class="c-bar"><span class="bar"><i style="width:${p}%;background:${bad?'var(--ba)':'var(--ok)'}"></i></span></td><td><span class="pill ${bad?'s-ba':'s-ok'}"><span class="c-bn">${bad?m.bad:'In Ordnung'}</span><span class="c-bs">${bad?m.badS:'OK'}</span></span></td></tr>`}).join('')}</table></div>`:`<p class="hint">Messwerte erscheinen hier, sobald eine Batterie- oder Reifendruck-Maßnahme mit Messwert erledigt wurde.</p>`}</div>`}
 function vdet(){const v=veh(S.sel);if(!v.fin)return'<p class="empty">Fahrzeug nicht gefunden.</p>';
  const ts=S.tasks.filter(t=>t.fin===v.fin).sort((a,b)=>a.due<b.due?-1:1),ps=S.prob.filter(p=>p.fin===v.fin),lg=S.log.filter(l=>l.fin===v.fin).sort((a,b)=>a.at<b.at?1:-1),op=ts.filter(t=>t.status!=='Erledigt'),rs=readings(v.fin);
  const tabs=[['plan','Pflegeplan',op.length],['batt','Batterie & Reifen',rs.length],['data','Stammdaten'],['pk','Pickerl'],['prob','Probleme',ps.filter(p=>p.status==='Offen').length],['notes','Notizen',S.notes.filter(n=>n.fin===v.fin).length],['log','Historie']];
@@ -2892,12 +2947,12 @@ function vdet(){const v=veh(S.sel);if(!v.fin)return'<p class="empty">Fahrzeug ni
  else if(S.tab==='pk')body=pkTab(v);
  else if(S.tab==='notes')body=`<div class="pb">${noteForm(v.fin)}${noteList(S.notes.filter(n=>n.fin===v.fin),0)}</div>`;
  else if(S.tab==='prob')body=`<div class="ph"><span style="flex:1"></span><button class="btn sm" onclick="probModal('${v.fin}')">${IC.plus} Problem melden</button></div>${probTbl(ps)}`;
- else body=lg.length?`<div class="scroll"><table><tr><th>Zeitpunkt</th><th>Mitarbeiter:in</th><th>Änderung</th></tr>${lg.map(l=>`<tr><td class="num">${new Date(l.at).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})}</td><td>${E(l.by)}</td><td style="white-space:normal">${E(l.text)}</td></tr>`).join('')}</table></div>`:'<p class="empty">Noch keine Einträge.</p>';
+ else body=lg.length?`<div class="scroll"><table class="histt"><tr><th>Zeitpunkt</th><th>Mitarbeiter:in</th><th>Änderung</th></tr>${lg.map(l=>`<tr><td class="num">${new Date(l.at).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})}</td><td>${E(l.by)}</td><td style="white-space:normal">${E(l.text)}</td></tr>`).join('')}</table></div>`:'<p class="empty">Noch keine Einträge.</p>';
  return`<div><button class="link" onclick="S.view='veh_l';render()">← Alle Fahrzeuge</button></div>
  <section class="panel"><div class="vhero" style="--carbg:var(--sf)">${carSVG(v)}<div style="min-width:0"><span class="mono muted">${v.fin}</span><h2>${vname(v)}${vrole(v)}</h2><span class="muted">${[v.variant,v.color,v.loc,v.spot].filter(Boolean).map(E).join(' · ')}${v.variant||v.color||v.loc||v.spot?' · ':''}Eingang ${v.deliv?fmt(v.deliv):'–'}</span>${missingOf(v).length?`<div class="missbox">Fehlende Daten: ${E(missingOf(v).join(', '))}<button class="btn sm" onclick="vehModal('${v.fin}')">Jetzt ergänzen</button></div>`:''}
   <div class="chips">${v.archived?'<span class="pill s-gr">Archiviert</span>':''}<span class="tag">${artL(v)}</span>${v.chg?'<span class="tag ac">Am Ladegerät</span>':''}${v.ev?'<span class="tag ac">Elektro</span>':v.hyb?'<span class="tag ac">Hybrid</span>':''}${v.solar?'<span class="tag">Solarpanel</span>':''}${battLow().includes(v.fin)?'<span class="pill s-ba">Batterie laden</span>':''}${op.some(t=>t.due<TD())?`<span class="pill s-ba">${op.filter(t=>t.due<TD()).length} überfällig</span>`:''}</div></div>
   <div class="acts">${chgToggle(v)}
-  </div></div><div class="vbar"><button class="btn sm p" onclick="vehModal('${v.fin}')">${IC.edit} Bearbeiten</button><button class="btn sm" onclick="spotModal('${v.fin}')" title="Bereich / Stellplatz ändern">${IC.pin} Umparken</button><button class="btn sm" onclick="kmModal('${v.fin}')" title="Kilometerstand eintragen">${IC.km} ${hasKm(v)?kmFmt(v.km)+' km':'Kilometerstand'}</button><button class="btn sm" onclick="pdfProtokoll('${v.fin}')" title="Komplette Historie bis heute als PDF">${IC.pdf} PDF-Protokoll</button>${dd(IC.more+' Mehr',[[IC.warn,'Problem melden',`probModal('${v.fin}')`],'-',[IC.arch,v.archived?'Reaktivieren':'Archivieren',`archive('${v.fin}')`,'d'],v.archived?[IC.trash||'','Endgültig löschen',`delVehModal('${v.fin}')`,'d']:null],{b:'sm',title:'Weitere Aktionen'})}</div>
+  </div></div><div class="vbar"><button class="btn sm p" onclick="vehModal('${v.fin}')">${IC.edit} Bearbeiten</button><button class="btn sm" onclick="spotModal('${v.fin}')" title="Bereich / Stellplatz ändern" aria-label="Umparken">${IC.pin}<span class="bl"> Umparken</span></button><button class="btn sm" onclick="kmModal('${v.fin}')" title="Kilometerstand eintragen${hasKm(v)?' (bisher '+kmFmt(v.km)+' km)':''}" aria-label="Kilometerstand">${IC.km}<span class="bl"> ${hasKm(v)?kmFmt(v.km)+' km':'Kilometerstand'}</span></button><button class="btn sm" onclick="pdfProtokoll('${v.fin}')" title="Komplette Historie bis heute als PDF" aria-label="PDF-Protokoll">${IC.pdf}<span class="bl"> PDF-Protokoll</span></button>${dd(IC.more+'<span class="bl"> Mehr</span>',[[IC.warn,'Problem melden',`probModal('${v.fin}')`],'-',[IC.arch,v.archived?'Reaktivieren':'Archivieren',`archive('${v.fin}')`,'d'],v.archived?[IC.trash||'','Endgültig löschen',`delVehModal('${v.fin}')`,'d']:null],{b:'sm',title:'Weitere Aktionen'})}</div>
   <div class="tabs" role="tablist">${tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';render()">${t[1]}${t[2]?` <span class="c">${t[2]}</span>`:''}</button>`).join('')}</div>${body}</section>`}
 
 function chip(t){const[c]=st(t),v=veh(t.fin);return`<button class="chip ${c}" title="${E(vname(v)+vroleT(v)+' · '+t.title)}" onclick="taskModal('${t._id}')">${icon(catOf(t))}<span>${E(v.model||t.fin.slice(-6))}: ${E(t.title)}</span></button>`}
