@@ -226,6 +226,8 @@ h2 .vrole{font-size:13px;vertical-align:5px}
 .ntag{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:1px 7px 1px 5px;min-height:22px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--ac);font:600 12px/1 inherit;cursor:pointer;vertical-align:1px}
 .ntag svg{width:13px;height:13px}.ntag:hover{border-color:var(--ac);background:var(--acs)}
 fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:contents}fieldset.ro .panel{opacity:.72}
+.legal-l{text-align:center;font-size:13px;color:var(--mu);margin:14px 0 0}.legal-l .link{font-size:13px;color:var(--mu);text-decoration:underline}
+.dse{font-size:14px;line-height:1.55}.dse p{margin:6px 0}.dse ul{margin:6px 0;padding-left:20px}.dse li{margin:4px 0}.dse a{color:var(--ac);word-break:break-word}.dse-h{font-size:14.5px;margin:16px 0 4px}.dse-d>summary{cursor:pointer;color:var(--ac);font-weight:600}.dse-d[open]>summary{margin-bottom:8px}
 .imp{display:flex;flex-direction:column;gap:8px;font-size:14px}.imp-r{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline}.imp-r a{color:var(--ac);word-break:break-all}@media(max-width:560px){.imp-r{grid-template-columns:1fr;gap:0}}
 .ro-note{max-width:640px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--grb);font-size:14px;margin-bottom:12px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g2>.f{min-width:0}@media(max-width:560px){.g2{grid-template-columns:1fr}}
@@ -961,6 +963,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
     <p class="hint"><button type="button" class="link" onclick="authTab('login')">← Zurück zur Anmeldung</button></p>
    </form>
   </div>
+  <p class="legal-l"><button type="button" class="link" onclick="legalModal('imp')">Impressum</button> · <button type="button" class="link" onclick="legalModal('dse')">Datenschutzerklärung</button></p>
  </section>
 </div>
 
@@ -1405,7 +1408,7 @@ const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=unti
 /* ---------- Fehlerberichte an den Entwickler ----------
    Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
    Der Entwickler sieht sie in der Kundenübersicht. */
-const APPV='23';let ERRN=0;const ERRK=new Set();
+const APPV='24';let ERRN=0;const ERRK=new Set();
 const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
 function errReport(m,stk,src){try{
  const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
@@ -3035,13 +3038,60 @@ function cal(){const ts=activeTasks(),D=new Date(S.cd+'T12:00:00'),V=S.cv,on=d=>
    Gewerbe-Angaben erst eintragen, wenn das Gewerbe angemeldet ist – leere Felder werden nicht angezeigt. */
 const IMP={name:'Mario Huber',addr:'Sommeregg 46, 5301 Eugendorf, Österreich',mail:'support.fahrzeugpflege@gmail.com',tel:'+43 660 8183895',telRaw:'+436608183895',
  obj:'Entwicklung und Betrieb der Software Fahrzeugpflege',gew:'',beh:'',wko:'',uid:''};
-function impPanel(){const r=(k,v)=>v?`<div class="imp-r"><span class="muted">${k}</span><span>${v}</span></div>`:'';
- return`<section class="panel" style="max-width:640px" id="impressum"><div class="ph"><h3>Impressum</h3></div><div class="pb imp">
+function impPanel(){return`<section class="panel" style="max-width:640px" id="impressum"><div class="ph"><h3>Impressum</h3></div><div class="pb">${impBody()}</div></section>
+ <section class="panel" style="max-width:640px" id="datenschutz"><div class="ph"><h3>Datenschutzerklärung</h3><span class="muted">Stand ${DSE_STAND}</span></div><div class="pb"><details class="dse-d"><summary>Datenschutzerklärung anzeigen</summary>${dseHtml()}</details></div></section>`}
+function impBody(){const r=(k,v)=>v?`<div class="imp-r"><span class="muted">${k}</span><span>${v}</span></div>`:'';
+ return`<div class="imp">
  <p class="hint" style="margin:0 0 4px">Angaben gemäß § 5 E-Commerce-Gesetz und Offenlegung gemäß § 25 Mediengesetz</p>
  ${r('Medieninhaber',E(IMP.name))}${r('Anschrift',E(IMP.addr))}
  ${r('E-Mail',`<a href="mailto:${E(IMP.mail)}">${E(IMP.mail)}</a>`)}${r('Telefon',`<a href="tel:${E(IMP.telRaw)}">${E(IMP.tel)}</a>`)}
  ${r('Unternehmensgegenstand',E(IMP.obj))}${r('Gewerbe',E(IMP.gew))}${r('Gewerbebehörde',E(IMP.beh))}${r('Mitgliedschaft',E(IMP.wko))}${r('UID-Nummer',E(IMP.uid))}
- </div></section>`}
+ </div>`}
+/* ---------- Datenschutzerklärung ---------- */
+const DSE_STAND='17.12.2026';
+function dseHtml(){const h=t=>`<h4 class="dse-h">${t}</h4>`;
+ return`<div class="dse">
+<p class="hint" style="margin:0">Stand: ${DSE_STAND}</p>
+${h('1. Verantwortlicher')}
+<p>${E(IMP.name)}, ${E(IMP.addr)}<br>E-Mail: <a href="mailto:${E(IMP.mail)}">${E(IMP.mail)}</a> · Telefon: <a href="tel:${E(IMP.telRaw)}">${E(IMP.tel)}</a></p>
+<p>Für die Daten, die Mitarbeiterinnen und Mitarbeiter eines Autohauses in der App erfassen (Fahrzeuge, Maßnahmen, Notizen, Mitarbeiterkonten), ist das jeweilige Autohaus Verantwortlicher. Wir verarbeiten diese Daten als Auftragsverarbeiter im Auftrag und nach Weisung des Autohauses (Art. 28 DSGVO). Anfragen zu diesen Daten können Sie an Ihr Autohaus oder an uns richten; wir leiten sie bei Bedarf weiter.</p>
+${h('2. Welche Daten wir verarbeiten')}
+<ul>
+<li><b>Benutzerkonto:</b> Vor- und Nachname, E-Mail-Adresse, Passwort (nur als nicht umkehrbarer Hashwert beim Anmeldedienst gespeichert), Rolle (Admin oder Mitarbeiter), Zugehörigkeit zum Autohaus, Zeitpunkt der Registrierung.</li>
+<li><b>Arbeitsdaten:</b> Fahrzeugdaten (z. B. FIN, Marke, Modell, Farbe, Kennzeichen, Standort, Eingangsdatum), Pflegemaßnahmen mit Messwerten, Notizen und Problemmeldungen – jeweils mit dem Namen der bearbeitenden Person und dem Zeitpunkt (Verlauf).</li>
+<li><b>Erinnerungs-E-Mails:</b> E-Mail-Adresse und gewünschte Uhrzeit, wenn Erinnerungen eingerichtet werden.</li>
+<li><b>Fehlerberichte:</b> Wenn in der App ein Fehler auftritt, werden die Fehlermeldung, technische Angaben (Browser, App-Version, geöffnete Ansicht), die Benutzerkennung und das Autohaus übermittelt.</li>
+<li><b>Technische Zugriffsdaten:</b> Beim Laden der App und bei der Anmeldung verarbeiten unsere Dienstleister IP-Adresse, Browserkennung und Zeitpunkt.</li>
+<li><b>Speicher auf Ihrem Gerät:</b> Die App speichert eine Offline-Kopie der Daten Ihres Autohauses sowie Einstellungen (z. B. Darstellung, gewählter Standort, Anmeldestatus) im Browser. Es gibt keine Cookies oder Werkzeuge für Werbung, Analyse oder Tracking.</li>
+</ul>
+${h('3. Zwecke und Rechtsgrundlagen')}
+<ul>
+<li>Bereitstellung der App, Benutzerkonto, Dokumentation der Fahrzeugpflege und Erinnerungen: Erfüllung des Vertrags mit dem Autohaus (Art. 6 Abs. 1 lit. b DSGVO) bzw. Verarbeitung im Auftrag des Autohauses.</li>
+<li>Sicherheit, Schutz vor Missbrauch und Fehlerbehebung: berechtigtes Interesse an einem sicheren und funktionierenden Dienst (Art. 6 Abs. 1 lit. f DSGVO).</li>
+<li>Speicher auf dem Gerät: unbedingt erforderlich, um die von Ihnen genutzte App bereitzustellen (§ 165 Abs. 3 TKG 2021).</li>
+</ul>
+${h('4. Empfänger und Dienstleister')}
+<ul>
+<li><b>Google (Firebase Authentication, Cloud Firestore):</b> Anmeldung und Datenbank. Die Datenbank liegt in der Region europe-west3 (Frankfurt am Main, Deutschland). Für die Anmeldung können Daten auch in den USA verarbeitet werden.</li>
+<li><b>Google (Gmail):</b> Versand der Erinnerungs-E-Mails und Aktivierungscodes.</li>
+<li><b>GitHub (GitHub Pages, GitHub Actions):</b> Auslieferung der App-Dateien und zeitgesteuerter Versand der Erinnerungen. Beim Laden der App wird Ihre IP-Adresse verarbeitet.</li>
+<li><b>jsDelivr (Content Delivery Network):</b> Nur wenn Sie den FIN-Scan oder den Import von PDF-Dateien verwenden, werden dafür benötigte Programmteile geladen; dabei wird Ihre IP-Adresse verarbeitet.</li>
+</ul>
+<p>Mit diesen Dienstleistern bestehen Verträge zur Auftragsverarbeitung. Soweit Daten in die USA übermittelt werden, stützt sich dies auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework bzw. auf Standardvertragsklauseln. Eine Weitergabe an sonstige Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet.</p>
+${h('5. Speicherdauer')}
+<ul>
+<li>Konto- und Arbeitsdaten speichern wir, solange das Konto bzw. der Vertrag mit dem Autohaus besteht. Nach Vertragsende erhält das Autohaus auf Wunsch einen Export; danach werden die Daten gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</li>
+<li>Wird ein Mitarbeiter vom Autohaus entfernt, wird sein Zugang gelöscht. Einträge im Verlauf bleiben zur Nachvollziehbarkeit der Dokumentation erhalten.</li>
+<li>Fehlerberichte werden gelöscht, sobald sie für die Fehlerbehebung nicht mehr benötigt werden.</li>
+<li>Zugriffsdaten bei unseren Dienstleistern werden nach deren Vorgaben gelöscht (beim Anmeldedienst nach einigen Wochen).</li>
+</ul>
+${h('6. Ihre Rechte')}
+<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Wenden Sie sich dazu an <a href="mailto:${E(IMP.mail)}">${E(IMP.mail)}</a>. Wenn Sie meinen, dass die Verarbeitung Ihrer Daten gegen das Datenschutzrecht verstößt, können Sie sich bei der Aufsichtsbehörde beschweren; in Österreich ist das die Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at" target="_blank" rel="noopener">www.dsb.gv.at</a>.</p>
+${h('7. Weitere Hinweise')}
+<p>Name und E-Mail-Adresse sind für ein Benutzerkonto erforderlich; ohne sie kann die App nicht genutzt werden. Eine automatisierte Entscheidungsfindung oder Profilbildung findet nicht statt. Wir passen diese Datenschutzerklärung an, wenn sich die App oder die Rechtslage ändert; es gilt die jeweils hier veröffentlichte Fassung.</p>
+</div>`}
+function legalModal(k){modal(`<header><div style="flex:1"><h3>${k==='imp'?'Impressum':'Datenschutzerklärung'}</h3></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header><div class="sb">${k==='imp'?impBody():dseHtml()}</div><footer><button class="btn" onclick="closeM()">Schließen</button></footer>`)}
+
 const SETT=[['allg','Allgemein'],['plan','Pflegeplan'],['veh','Fahrzeuge & Import'],['mail','Erinnerungen']];
 /* ---------- Einstellungen: Änderungen erst mit „Speichern“ übernehmen ---------- */
 const CV=()=>({...S.cfg,...((S.sd&&S.sd.cfg)||{})});
