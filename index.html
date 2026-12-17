@@ -226,6 +226,7 @@ h2 .vrole{font-size:13px;vertical-align:5px}
 .ntag{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:1px 7px 1px 5px;min-height:22px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--ac);font:600 12px/1 inherit;cursor:pointer;vertical-align:1px}
 .ntag svg{width:13px;height:13px}.ntag:hover{border-color:var(--ac);background:var(--acs)}
 fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:contents}fieldset.ro .panel{opacity:.72}
+.imp{display:flex;flex-direction:column;gap:8px;font-size:14px}.imp-r{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:baseline}.imp-r a{color:var(--ac);word-break:break-all}@media(max-width:560px){.imp-r{grid-template-columns:1fr;gap:0}}
 .ro-note{max-width:640px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--grb);font-size:14px;margin-bottom:12px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g2>.f{min-width:0}@media(max-width:560px){.g2{grid-template-columns:1fr}}
 .lg-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;padding:10px 2px;border-bottom:1px solid var(--bd);font-size:14.5px}.lg-row small{color:var(--mu)}
@@ -1404,7 +1405,7 @@ const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=unti
 /* ---------- Fehlerberichte an den Entwickler ----------
    Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
    Der Entwickler sieht sie in der Kundenübersicht. */
-const APPV='22';let ERRN=0;const ERRK=new Set();
+const APPV='23';let ERRN=0;const ERRK=new Set();
 const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
 function errReport(m,stk,src){try{
  const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
@@ -3030,6 +3031,17 @@ function cal(){const ts=activeTasks(),D=new Date(S.cd+'T12:00:00'),V=S.cv,on=d=>
  <div class="calbar"><button class="btn" onclick="S.cd='${step(-1)}';render()" aria-label="Zurück">‹</button><button class="btn" onclick="S.cd='${step(1)}';render()" aria-label="Weiter">›</button><button class="btn" onclick="S.cd=TD();render()">Heute</button><h3>${ti}</h3>
  <span class="muted" style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;font-size:12px">${['b12','hv','reifen','bremse','folie','reinigung'].map(c=>`<span style="display:inline-flex;gap:4px;align-items:center">${icon(c)}${CAT[c]}</span>`).join('')}</span></div>${b}`}
 
+/* ---------- Impressum (Einstellungen → Allgemein, ganz unten) ----------
+   Gewerbe-Angaben erst eintragen, wenn das Gewerbe angemeldet ist – leere Felder werden nicht angezeigt. */
+const IMP={name:'Mario Huber',addr:'Sommeregg 46, 5301 Eugendorf, Österreich',mail:'support.fahrzeugpflege@gmail.com',tel:'+43 660 8183895',telRaw:'+436608183895',
+ obj:'Entwicklung und Betrieb der Software Fahrzeugpflege',gew:'',beh:'',wko:'',uid:''};
+function impPanel(){const r=(k,v)=>v?`<div class="imp-r"><span class="muted">${k}</span><span>${v}</span></div>`:'';
+ return`<section class="panel" style="max-width:640px" id="impressum"><div class="ph"><h3>Impressum</h3></div><div class="pb imp">
+ <p class="hint" style="margin:0 0 4px">Angaben gemäß § 5 E-Commerce-Gesetz und Offenlegung gemäß § 25 Mediengesetz</p>
+ ${r('Medieninhaber',E(IMP.name))}${r('Anschrift',E(IMP.addr))}
+ ${r('E-Mail',`<a href="mailto:${E(IMP.mail)}">${E(IMP.mail)}</a>`)}${r('Telefon',`<a href="tel:${E(IMP.telRaw)}">${E(IMP.tel)}</a>`)}
+ ${r('Unternehmensgegenstand',E(IMP.obj))}${r('Gewerbe',E(IMP.gew))}${r('Gewerbebehörde',E(IMP.beh))}${r('Mitgliedschaft',E(IMP.wko))}${r('UID-Nummer',E(IMP.uid))}
+ </div></section>`}
 const SETT=[['allg','Allgemein'],['plan','Pflegeplan'],['veh','Fahrzeuge & Import'],['mail','Erinnerungen']];
 /* ---------- Einstellungen: Änderungen erst mit „Speichern“ übernehmen ---------- */
 const CV=()=>({...S.cfg,...((S.sd&&S.sd.cfg)||{})});
@@ -3079,7 +3091,8 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  ${TEN&&canTeam()?`<section class="panel" style="max-width:640px"><div class="ph"><h3>Einrichtung</h3>${S.cfg.onboarded?'<span class="pill s-ok">abgeschlossen</span>':''}</div><div class="pb" style="display:flex;flex-direction:column;gap:10px"><p class="hint" style="margin:0">Der Assistent führt durch Standorte, Marken, Kollegen einladen und die ersten Fahrzeuge.</p><div><button class="btn" onclick="obStart()">Einrichtung starten</button></div></div></section>
  <section class="panel" style="max-width:640px"><div class="ph"><h3>Datenexport</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
  <p class="hint" style="margin:0">Alle Daten von ${E(TEN.name||'eurem Autohaus')} als ZIP-Datei: eine Excel-Liste (Fahrzeuge, Maßnahmen, Probleme, Notizen, Historie, Mitarbeiter) und die Pflegeprotokolle aller Fahrzeuge in einem PDF. Alle Standorte.</p>
- <div><button class="btn" id="exExp" onclick="adminExport()">${IC.dl} Alle Daten exportieren</button></div></div></section>`:''}`)}
+ <div><button class="btn" id="exExp" onclick="adminExport()">${IC.dl} Alle Daten exportieren</button></div></div></section>`:''}
+ ${impPanel()}`)}
  ${G('mail',mailPanel())}
  ${G('plan',`<section class="panel"><div class="ph"><h3>Pflegeprogramm Neufahrzeuge</h3><span class="muted">TQS Anlage 1, Abschnitt 3.2 · Fristen ab Eingangsdatum</span></div>
  <div class="scroll"><table class="mx"><tr><th>Termin</th><th>Reifendruck</th><th>12V-Batterie</th><th>HV-Batterie</th><th>Bremsen</th><th>Folie</th><th>Säuberung</th></tr>
