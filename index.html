@@ -17,7 +17,7 @@
 (function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}})();
 /* Design-Variante: klassisch (Standard) oder „petrol“ (Test). Umschalten in Einstellungen → Allgemein oder per ?design=petrol / ?design=klassisch */
 (function(){var k='klassisch';try{var q=new URLSearchParams(location.search).get('design');if(q==='petrol'||q==='klassisch')localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
- if(k==='petrol'){document.documentElement.setAttribute('data-skin','petrol');var l=document.createElement('link');l.rel='stylesheet';l.id='skinFont';l.href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&display=swap';document.head.appendChild(l)}})();</script>
+ if(k==='petrol'){document.documentElement.setAttribute('data-skin','petrol')}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -33,8 +33,19 @@ const firebaseConfig = {
 };
 </script>
 <title>TQS Fahrzeugpflege</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<!-- Schriften lokal (keine Verbindung zu Google) -->
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/inter-v21-latin_latin-ext-regular.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/inter-v21-latin_latin-ext-500.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/inter-v21-latin_latin-ext-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/barlow-semi-condensed-v16-latin_latin-ext-500.woff2') format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/barlow-semi-condensed-v16-latin_latin-ext-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/barlow-semi-condensed-v16-latin_latin-ext-700.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/jetbrains-mono-v24-latin_latin-ext-500.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/inter-tight-v9-latin_latin-ext-600.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/inter-tight-v9-latin_latin-ext-700.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/inter-tight-v9-latin_latin-ext-800.woff2') format('woff2')}
+</style>
 <style>
 /* Layout: dunkle Werkstatt-Seitenleiste + helle Arbeitsfläche; Status als Streifen/Pillen, Fahrzeuge als Seitenriss-Skizzen */
 :root{
@@ -1393,7 +1404,7 @@ const aboBar=()=>{if(!TEN||!S.ten||S.dev||S.role!=='admin')return'';const u=unti
 /* ---------- Fehlerberichte an den Entwickler ----------
    Unbehandelte Fehler im Browser landen in errors/{id} (nur angemeldet, höchstens 8 pro Sitzung, gleiche Meldung nur einmal).
    Der Entwickler sieht sie in der Kundenübersicht. */
-const APPV='21';let ERRN=0;const ERRK=new Set();
+const APPV='22';let ERRN=0;const ERRK=new Set();
 const ERR_IGN=/ResizeObserver loop|^Script error\.?$|Failed to fetch|NetworkError|Load failed|client is offline|unavailable|AbortError|The operation was aborted|QuotaExceeded|Extension context|chrome-extension:|moz-extension:/i;
 function errReport(m,stk,src){try{
  const u=auth&&auth.currentUser;m=String(m||'Unbekannter Fehler').slice(0,400);stk=String(stk||'').slice(0,2000);src=String(src||'').slice(0,200);
@@ -3147,7 +3158,7 @@ function appPanel(){let body;
 async function installApp(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()}
 function getSkin(){try{return localStorage.getItem('tqs_skin')||'klassisch'}catch(e){return'klassisch'}}
 function setSkin(k){try{localStorage.setItem('tqs_skin',k)}catch(e){}const r=document.documentElement;
- if(k==='petrol'){r.setAttribute('data-skin','petrol');if(!$('skinFont')){const l=document.createElement('link');l.rel='stylesheet';l.id='skinFont';l.href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&display=swap';document.head.appendChild(l)}}
+ if(k==='petrol'){r.setAttribute('data-skin','petrol')}
  else r.removeAttribute('data-skin');render();toast(k==='petrol'?'Neues Design aktiv. Zurück mit „Klassisch“.':'Klassisches Design aktiv.')}
 function getTheme(){try{return localStorage.getItem('tqs_theme')||'auto'}catch(e){return'auto'}}
 function setTheme(t){try{localStorage.setItem('tqs_theme',t)}catch(e){}
