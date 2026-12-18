@@ -1,0 +1,38 @@
+# Fahrzeugpflege
+
+Web-App zur Dokumentation der Fahrzeugpflege im Autohaus (12V-Batterie, Reifendruck, HV-Batterie, Bremsen, Folie, Säuberung) nach festem Pflegeplan. Mehrere Autohäuser (Mandanten) mit getrennten Daten.
+
+## Aufbau
+
+Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier liegt, lädt der Browser genau so.
+
+| Datei | Inhalt |
+| --- | --- |
+| `index.html` | Seitengerüst, Anmeldebildschirm, Firebase-Konfiguration, Versionsnummer, lädt CSS und JS |
+| `css/schriften.css` | Schriften, lokal ausgeliefert aus `fonts/` |
+| `css/app.css` | Gestaltung: Farben (hell/dunkel, Designs Klassisch/Petrol), Layout, Handy-Ansicht |
+| `js/basis.js` | Helfer, Symbole, Fahrzeugskizzen, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
+| `js/konto.js` | Anmeldung, Autohäuser, Demo, Sitzung, Abos, Fehlerberichte, Auswertung, Ersteinrichtung |
+| `js/verwaltung.js` | Mitarbeiterverwaltung, Entwickler-Bereich, Excel-Export, Kundenübersicht |
+| `js/fahrzeuge.js` | Maßnahmen- und Fahrzeug-Dialoge, Fotos, FIN-Auswertung, Erhaltungsladung |
+| `js/import.js` | Import von Fahrzeuglisten (Excel, CSV, PDF) inklusive früherer Maßnahmen |
+| `js/pdf.js` | Pflegeprotokoll als PDF |
+| `js/ansichten.js` | Dashboard, Fahrzeugliste, Fahrzeugansicht, Kalender, Probleme, Pickerl |
+| `js/einstellungen.js` | Impressum, Datenschutzerklärung, Einstellungen, Erinnerungs-E-Mails |
+| `js/scan.js` | FIN scannen und suchen |
+| `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
+| `sw.js` | Service Worker: Offline-Betrieb und Updates |
+| `tools/reminder` | Versand der Erinnerungs-E-Mails (läuft über GitHub Actions) |
+| `functions` | Vorbereitete Firebase Cloud Functions |
+
+Die JS-Dateien sind klassische Skripte, die sich einen gemeinsamen globalen Bereich teilen. Die Reihenfolge in `index.html` ist wichtig: `start.js` muss als letzte Datei geladen werden.
+
+Daten: Firebase Authentication und Cloud Firestore (Region europe-west3, Frankfurt). Die Zugriffsregeln liegen in der Firebase-Konsole.
+
+## Neue Version veröffentlichen
+
+Bei jeder Änderung die Versionsnummer an drei Stellen gleich erhöhen, damit Browser und Offline-Speicher die neuen Dateien laden:
+
+1. `index.html`: `const APPV='…'`
+2. `index.html`: alle `?v=…` hinter den CSS- und JS-Dateien
+3. `sw.js`: `const N='…'`
