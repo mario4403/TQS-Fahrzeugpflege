@@ -167,7 +167,7 @@ function mailPreview(){const m=myRem(),l=mailToday({site:$('rem-site')?$('rem-si
  let last=null,rows='';l.forEach(({t,v})=>{const loc=siteOf(v)+(v.loc?' · '+v.loc:'');if(loc!==last){rows+=`<tr><td colspan="4" class="mp-loc">${IC.pin} ${E(loc)}</td></tr>`;last=loc}
   rows+=`<tr><td class="mono">${E(v.spot)||'–'}</td><td><b>${vname(v)}${vrole(v)}</b><br><span class="mono muted">${E(v.fin)}</span></td><td>${E(t.title)}</td><td>${t.due<T?`<span class="pill s-ba">${rel(t.due)}</span>`:'heute'}</td></tr>`});
  modal(`<header><div style="flex:1"><h3>Vorschau: E-Mail von heute</h3><span class="muted">an ${E($('rem-mail')?$('rem-mail').value:m.email)}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
- <div class="sb"><p style="margin:0 0 10px"><b>Betreff:</b> TQS Fahrzeugpflege: ${l.length} ${l.length===1?'Maßnahme':'Maßnahmen'} am ${fmt(T)}${late?` (davon ${late} überfällig)`:''}</p>
+ <div class="sb"><p style="margin:0 0 10px"><b>Betreff:</b> Fahrzeugpflege: ${l.length} ${l.length===1?'Maßnahme':'Maßnahmen'} am ${fmt(T)}${late?` (davon ${late} überfällig)`:''}</p>
  ${l.length?`<div class="scroll" style="border:1px solid var(--bd);border-radius:10px"><table class="mp"><tr><th>Stellplatz</th><th>Fahrzeug</th><th>Maßnahme</th><th>Fällig</th></tr>${rows}</table></div>`:`<p class="empty">Heute steht nichts an – ${m.empty?'es kommt eine kurze E-Mail.':'es wird keine E-Mail verschickt.'}</p>`}</div>
  <footer><button class="btn p" onclick="closeM()">Schließen</button></footer>`)}
 

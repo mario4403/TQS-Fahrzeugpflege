@@ -1,6 +1,6 @@
 {
-  "name": "TQS Fahrzeugpflege",
-  "short_name": "TQS Pflege",
+  "name": "Fahrzeugpflege",
+  "short_name": "Fahrzeugpflege",
   "description": "Pflegeprogramm für Neufahrzeuge nach VW-TQS: Fahrzeuge, Termine, Rundgang und Dokumentation.",
   "lang": "de-AT",
   "start_url": "./?app=1",

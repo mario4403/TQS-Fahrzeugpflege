@@ -8,6 +8,7 @@
    Ohne eingerichtete Geheimnisse (Secrets) passiert nichts. Mit DRY_RUN=1 wird nur ins Protokoll geschrieben. */
 
 export const TZ = 'Europe/Vienna';
+const SENDER = 'Fahrzeugpflege · Mario Huber · Sommeregg 46, 5301 Eugendorf, Österreich · support.fahrzeugpflege@gmail.com';
 const APP_URL = process.env.APP_URL || 'https://mario4403.github.io/TQS-Fahrzeugpflege/'; // Firebase: functions/.env
 const MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -81,7 +82,7 @@ export function buildMail(person, list, today) {
       for (const t of c.ts) text += `  - ${t.title}${t.due < today ? ` (überfällig seit ${days(t.due, today)} ${days(t.due, today) === 1 ? 'Tag' : 'Tagen'})` : ' (heute)'}\n`;
     }
   }
-  text += `\nApp öffnen: ${APP_URL}\n\n${off}\n`;
+  text += `\nApp öffnen: ${APP_URL}\n\n${off}\n\n--\n${SENDER}\nImpressum und Datenschutz: in der App unten auf dem Anmeldebildschirm\n`;
 
   /* HTML-Version: E-Mail-tauglich (Tabellen, Inline-Styles), helles Layout */
   const tile = (num, label, col, bg) => `<td width="33%" style="padding:0 4px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${bg};border-radius:12px"><tr><td style="padding:14px 12px;${F};text-align:center"><div style="font-size:26px;font-weight:700;color:${col};line-height:1.1">${num}</div><div style="font-size:12px;color:#5b6878;margin-top:3px">${label}</div></td></tr></table></td>`;
@@ -126,6 +127,7 @@ ${body}` : ''}
 <tr><td align="center" style="padding:18px 0 4px"><a href="${esc(APP_URL)}" style="display:inline-block;background:#0c6fa4;color:#ffffff;text-decoration:none;${F};font-size:15px;font-weight:700;padding:13px 26px;border-radius:10px">Rundgang in der App öffnen</a></td></tr>
 </table></td></tr>
 <tr><td style="padding:16px 10px 0;${F};font-size:12px;line-height:1.5;color:#8592a0;text-align:center">${esc(off)}</td></tr>
+<tr><td style="padding:10px 10px 0;${F};font-size:11px;line-height:1.5;color:#8592a0;text-align:center">${esc(SENDER)}</td></tr>
 </table></td></tr></table></body></html>`;
   return { to: person.email, subject, text, html, count: n };
 }
@@ -134,7 +136,7 @@ ${body}` : ''}
 export function codeMail(d) {
   const code = String(d.code || ''), fmt = code.slice(0, 3) + '-' + code.slice(3), F = "font-family:Inter,Segoe UI,Arial,sans-serif";
   const subject = `Aktivierungscode für ${d.name}: ${fmt}`;
-  const text = `Aktivierungscode für ${d.name}\n\n${fmt}\n\nMitarbeiter mit einer E-Mail-Adresse @${d.domain} geben diesen Code einmalig bei der Registrierung ein.\n\n${APP_URL}`;
+  const text = `Aktivierungscode für ${d.name}\n\n${fmt}\n\nMitarbeiter mit einer E-Mail-Adresse @${d.domain} geben diesen Code einmalig bei der Registrierung ein.\n\n${APP_URL}\n\n--\n${SENDER}`;
   const html = `<!doctype html><html lang="de"><body style="margin:0;background:#f2f5f8"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5f8"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;border:1px solid #e3e8ee"><tr><td style="padding:28px;${F};color:#0e1a24">
 <div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0c6fa4">Fahrzeugpflege · Neues Autohaus</div>
@@ -142,6 +144,7 @@ export function codeMail(d) {
 <div style="font-family:'JetBrains Mono',Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:.14em;text-align:center;padding:18px;border-radius:12px;background:#e8f2f8;color:#0c6fa4;border:1px dashed #0c6fa4">${esc(fmt)}</div>
 <p style="font-size:15px;line-height:1.55;margin:18px 0 0">Mitarbeiter mit einer E-Mail-Adresse <b>@${esc(d.domain)}</b> geben diesen Code einmalig bei der Registrierung ein.</p>
 <p style="font-size:13px;line-height:1.5;color:#8592a0;margin:14px 0 0">Den Code findest du auch jederzeit in der Kundenübersicht der App.</p>
+<p style="font-size:11px;line-height:1.5;color:#8592a0;margin:18px 0 0;border-top:1px solid #e3e8ee;padding-top:12px">${esc(SENDER)}</p>
 </td></tr></table></td></tr></table></body></html>`;
   return { to: d.to, subject, text, html };
 }

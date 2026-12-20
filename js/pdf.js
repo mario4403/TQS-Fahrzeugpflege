@@ -29,7 +29,7 @@ function PDFDoc(W,H){const pages=[],imgs=[];let cur=null;
    const xo=imgs.map(im=>{let b='';for(let i=0;i<im.jpg.length;i+=8192)b+=String.fromCharCode.apply(null,im.jpg.subarray(i,i+8192));
     return add(`<< /Type /XObject /Subtype /Image /Width ${im.iw} /Height ${im.ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpg.length} >>\nstream\n${b}\nendstream`)}),
     xres=xo.length?` /XObject << ${xo.map((o,i)=>`/Im${i+1} ${o} 0 R`).join(' ')} >>`:'';
-   const info=add(`<< /Title (${esc(winBytes(title||''))}) /Producer (TQS Fahrzeugpflege) >>`),kids=[];
+   const info=add(`<< /Title (${esc(winBytes(title||''))}) /Producer (Fahrzeugpflege) >>`),kids=[];
    for(const p of pages){const s=p.join('\n'),c=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
     kids.push(add(`<< /Type /Page /Parent ${pg} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >>${xres} >> /Contents ${c} 0 R >>`))}
    objs[cat-1]=`<< /Type /Catalog /Pages ${pg} 0 R >>`;objs[pg-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
