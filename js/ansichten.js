@@ -212,8 +212,8 @@ function dash(){const T=TD(),a=S.veh.filter(v=>!v.archived),op=activeTasks().fil
  const gl=S.selMode?glA:glA.slice(0,5);
  const K=(n,l,c,go,sh,ic)=>`<div class="kpi ${n?c:'zero'}" ${go?`role="button" tabindex="0" onclick="${go}"`:''}><b>${n}</b><i class="ki">${ic}</i><span class="kl">${l}</span><span class="ks">${sh}</span></div>`;
  const hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<18?'Servus':'Guten Abend';
- return`<div class="head"><h2><span class="eye">${new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>${greet}, ${E(me().split(' ')[0])}</h2><button class="btn" onclick="scanModal()">${IC.scan} FIN scannen</button>${addBtn()}</div>
- <div class="kpis">${K(op.filter(t=>t.due<T).length,'Maßnahmen überfällig','ba',"go('tour')",'Überfällig',IC.clock)}${K(op.filter(t=>t.due>=T&&t.due<=addD(T,7)).length,'fällig in den nächsten 7 Tagen','wa',"S.tourR='week';go('tour')",'7 Tage',IC.cal)}${K(bl.length,'Fahrzeuge: Batterie laden','ba',"goVeh('low')",'Batterie',IC.b12)}${K(pr.length,'offene Probleme','pu',"go('prob')",'Probleme',IC.warn)}${K(a.length,'Fahrzeuge im Bestand','ac',"goVeh('')",'Fahrzeuge',IC.car)}</div>
+ const dstr=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ return`${dashTop({T,a,op,bl,pr,late,K,greet,dstr})}
  <div class="dash">
   <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
   ${gl.length?`<section class="panel"><div class="ph"><h3>Überfällig</h3><span class="muted">${late.length} ${late.length===1?'Maßnahme':'Maßnahmen'} bei ${glA.length} ${glA.length===1?'Fahrzeug':'Fahrzeugen'}</span>${S.selMode?'':`<button class="btn sm" onclick="selStart()">${IC.sel} Auswählen</button>`}<button class="btn sm" onclick="go('tour')">Alle anzeigen${glA.length>gl.length?` (${glA.length})`:''}</button></div>
@@ -226,6 +226,37 @@ function dash(){const T=TD(),a=S.veh.filter(v=>!v.archived),op=activeTasks().fil
   <section class="panel"><div class="ph"><h3>Fahrzeuge</h3><button class="btn sm" onclick="S.view='veh_l';render()">Alle anzeigen</button></div>
    <div class="pb">${a.length?`<div class="vg">${a.slice().sort((x,y)=>{const nx_=f=>(S.tasks.filter(t=>t.fin===f&&t.status!=='Erledigt').map(t=>t.due).sort()[0]||'9');return nx_(x.fin)<nx_(y.fin)?-1:1}).slice(0,6).map(vCard).join('')}</div>`:`<p class="empty">Noch keine Fahrzeuge.<br><button class="btn p" style="margin-top:10px" onclick="vehModal()">${IC.plus} Erstes Fahrzeug anlegen</button></p>`}</div></section>
  </div>`}
+
+/* ---------- Startseite: Kopfbereich je nach Design (Test-Designs nach Moodboards) ---------- */
+function dashTop({T,a,op,bl,pr,late,K,greet,dstr}){
+ const sk=document.documentElement.dataset.skin||'',first=E(me().split(' ')[0]),site=S.site==='*'?'Alle Standorte':E(S.site||'');
+ const n7=op.filter(t=>t.due>=T&&t.due<=addD(T,7)).length,nT=op.filter(t=>t.due===T).length,nP=op.filter(t=>t.due>T).length,
+  nD=activeTasks().filter(t=>t.status==='Erledigt').length,nS=a.filter(v=>v.role==='sef').length,nL=late.length;
+ const hv=a.find(v=>okPhoto(v.photo))||a[0];
+ if(sk==='control'){
+  const segs=[[nL,'Überfällig','var(--ba)'],[nT,'Heute','var(--acf)'],[nP,'Geplant','#7f93a8'],[nD,'Erledigt','#c9d1d9']],tot=segs.reduce((x,y)=>x+y[0],0)||1,C=2*Math.PI*40;let off=0;
+  const ring=segs.map(([n,,c])=>{const len=n/tot*C,el=`<circle r="40" cx="50" cy="50" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"/>`;off+=len;return el}).join('');
+  const tdA=op.filter(t=>t.due<=T).sort((x,y)=>x.due<y.due?-1:1),td=tdA.slice(0,5);
+  return`<div class="head cc-head"><h2><span class="eye">${site} · Tagesübersicht</span>${dstr}</h2><button class="btn" onclick="scanModal()">${IC.scan} FIN scannen</button>${addBtn()}</div>
+  <div class="cc-top"><section class="panel cc-alarm"><div class="cc-big"><i class="cc-ic">${IC.warn}</i><b>${nL}</b><span>${nL===1?'offene überfällige Maßnahme':'offene überfällige Maßnahmen'}</span></div><button class="btn p cc-go" onclick="go('tour')">${IC.route} Rundgang öffnen</button></section>
+  <div class="kpis cc-k">${K(a.length,'Fahrzeuge','ac',"goVeh('')",'Fahrzeuge',IC.car)}${K(nS,'Serviceersatz (SEF)','ac',"goVeh('sef')",'SEF',IC.set)}${K(bl.length,'Batterie laden','ba',"goVeh('low')",'Batterie',IC.b12)}${K(nL,'Überfällig','ba',"go('tour')",'Überfällig',IC.clock)}</div></div>
+  <div class="cc-grid"><section class="panel"><div class="ph"><h3>Maßnahmen – heute</h3><span class="muted">${tdA.length?`${tdA.length} fällig oder überfällig`:''}</span><button class="btn sm" onclick="go('tour')">Alle anzeigen</button></div>${td.length?`<ul class="tl">${td.map(t=>taskLi(t,{})).join('')}</ul>`:'<p class="empty">Heute ist nichts fällig.</p>'}</section>
+  <section class="panel cc-donut"><div class="ph"><h3>Maßnahmen nach Status</h3></div><div class="pb cc-dw"><svg viewBox="0 0 100 100" class="cc-ring" role="img" aria-label="Maßnahmen nach Status"><g transform="rotate(-90 50 50)">${ring}</g><text x="50" y="50" text-anchor="middle" class="cc-rn">${nL+nT+nP}</text><text x="50" y="63" text-anchor="middle" class="cc-rl">offen</text></svg><ul class="cc-leg">${segs.map(([n,l,c])=>`<li><i style="background:${c}"></i>${l}<b>${n}</b></li>`).join('')}</ul></div></section></div>
+ `}
+ if(sk==='industrial'){
+  return`<section class="in-hero"><div class="in-tx"><span class="eye">Fahrzeugpflege · ${site}</span><h2>Bereit für den Rundgang.</h2><p>${nT+nL?`Heute ${nT+nL===1?'ist 1 Maßnahme':`sind ${nT+nL} Maßnahmen`} offen${nL?`, davon ${nL} überfällig`:''}.`:'Heute ist nichts offen.'}</p><div class="in-btns"><button class="btn p" onclick="go('tour')">${IC.route} Rundgang starten</button><button class="btn in-sec" onclick="vehModal()">${IC.plus} Fahrzeug</button><button class="btn" onclick="scanModal()">${IC.scan} FIN scannen</button></div></div>${hv?`<div class="in-car">${carSVG(hv,'car')}</div>`:''}</section>
+  <div class="kpis in-k">${K(nL,'Überfällige Maßnahmen','ba',"go('tour')",'Überfällig',IC.warn)}${K(n7,'In den nächsten 7 Tagen','wa',"S.tourR='week';go('tour')",'7 Tage',IC.cal)}${K(a.length,'Fahrzeuge','ac',"goVeh('')",'Fahrzeuge',IC.car)}${K(nS,'Serviceersatz (SEF)','ac',"goVeh('sef')",'SEF',IC.set)}</div>
+ `}
+ if(sk==='kobalt'){
+  const qa=[[IC.car,'Fahrzeug erfassen','vehModal()'],[IC.scan,'FIN scannen','scanModal()'],[IC.up,'Liste importieren','importModal()'],[IC.print,'Rundgang drucken',"go('tour');setTimeout(()=>window.print(),400)"]];
+  return`<div class="head ko-head"><h2><span class="eye">${site} · ${dstr}</span>${greet}, ${first}.</h2></div>
+  <div class="kpis ko-k">${K(nL,'Überfällig','ba',"go('tour')",'Überfällig',IC.warn)}${K(n7,'In 7 Tagen','wa',"S.tourR='week';go('tour')",'7 Tage',IC.cal)}${K(bl.length,'Batterie','ba',"goVeh('low')",'Batterie',IC.b12)}${K(a.length,'Fahrzeuge','ac',"goVeh('')",'Fahrzeuge',IC.car)}</div>
+  <div class="ko-row"><button class="ko-tour" onclick="go('tour')">${hv?`<span class="ko-car">${carSVG(hv,'car')}</span>`:''}<span class="ko-t">Rundgang starten<small>${nT+nL} ${nT+nL===1?'Maßnahme':'Maßnahmen'} heute offen</small></span><span class="ko-arr">${IC.chev}</span></button>
+  <section class="panel ko-qa"><div class="ph"><h3>Schnellaktionen</h3></div><div class="ko-ql">${qa.map(([i,l,f])=>`<button onclick="${f}">${i}<span>${l}</span>${IC.chev}</button>`).join('')}</div></section></div>
+ `}
+ return`<div class="head"><h2><span class="eye">${dstr}</span>${greet}, ${first}</h2><button class="btn" onclick="scanModal()">${IC.scan} FIN scannen</button>${addBtn()}</div>
+ <div class="kpis">${K(nL,'Maßnahmen überfällig','ba',"go('tour')",'Überfällig',IC.clock)}${K(n7,'fällig in den nächsten 7 Tagen','wa',"S.tourR='week';go('tour')",'7 Tage',IC.cal)}${K(bl.length,'Fahrzeuge: Batterie laden','ba',"goVeh('low')",'Batterie',IC.b12)}${K(pr.length,'offene Probleme','pu',"go('prob')",'Probleme',IC.warn)}${K(a.length,'Fahrzeuge im Bestand','ac',"goVeh('')",'Fahrzeuge',IC.car)}</div>
+`}
 
 function vlist(){const q=S.q.toLowerCase(),T=TD(),NT={};S.notes.forEach(n=>{if(n.fin)(NT[n.fin]=NT[n.fin]||[]).push(n)});const l=S.veh.filter(v=>{const x=S.tasks.filter(t=>t.fin===v.fin),o=x.filter(t=>t.status!=='Erledigt');
  if(S.fl==='arch')return v.archived;if(v.archived)return false;
