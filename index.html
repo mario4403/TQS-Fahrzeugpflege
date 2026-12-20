@@ -16,8 +16,8 @@
 <script>/* Erscheinungsbild vor dem ersten Zeichnen setzen (kein Aufflackern) */
 (function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}})();
 /* Design-Variante: klassisch (Standard) oder „petrol“ (Test). Umschalten in Einstellungen → Allgemein oder per ?design=petrol / ?design=klassisch */
-(function(){var k='klassisch';try{var q=new URLSearchParams(location.search).get('design');if(q==='petrol'||q==='klassisch')localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
- if(k==='petrol'){document.documentElement.setAttribute('data-skin','petrol')}})();</script>
+(function(){var k='klassisch',ok=['klassisch','petrol','control','industrial','kobalt'];try{var q=new URLSearchParams(location.search).get('design');if(ok.indexOf(q)>=0)localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
+ if(k!=='klassisch'&&ok.indexOf(k)>=0){document.documentElement.setAttribute('data-skin',k)}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -43,8 +43,8 @@ const firebaseConfig = {
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="de_AT">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/schriften.css?v=27">
-<link rel="stylesheet" href="css/app.css?v=27">
+<link rel="stylesheet" href="css/schriften.css?v=28">
+<link rel="stylesheet" href="css/app.css?v=28">
 
 </head>
 <body>
@@ -112,16 +112,16 @@ const firebaseConfig = {
 <div id="toast" hidden></div>
 <div id="offl" hidden><span class="dot"></span><span>Offline: Änderungen werden gespeichert und übertragen, sobald wieder Netz da ist.</span></div>
 
-<script>const APPV='27'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
-<script src="js/basis.js?v=27"></script>
-<script src="js/konto.js?v=27"></script>
-<script src="js/verwaltung.js?v=27"></script>
-<script src="js/fahrzeuge.js?v=27"></script>
-<script src="js/import.js?v=27"></script>
-<script src="js/pdf.js?v=27"></script>
-<script src="js/ansichten.js?v=27"></script>
-<script src="js/einstellungen.js?v=27"></script>
-<script src="js/scan.js?v=27"></script>
-<script src="js/start.js?v=27"></script>
+<script>const APPV='28'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
+<script src="js/basis.js?v=28"></script>
+<script src="js/konto.js?v=28"></script>
+<script src="js/verwaltung.js?v=28"></script>
+<script src="js/fahrzeuge.js?v=28"></script>
+<script src="js/import.js?v=28"></script>
+<script src="js/pdf.js?v=28"></script>
+<script src="js/ansichten.js?v=28"></script>
+<script src="js/einstellungen.js?v=28"></script>
+<script src="js/scan.js?v=28"></script>
+<script src="js/start.js?v=28"></script>
 </body>
 </html>

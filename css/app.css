@@ -860,3 +860,100 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 
 /* Fahrzeugliste: Haupt-Tabs am Handy als gleich breite Leiste */
 @media(max-width:760px){.chips.vt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chips.vt button{justify-content:center;min-height:40px;padding:6px 8px;white-space:nowrap}.chips.vt button.miss{grid-column:1/-1}.chips.vt .lg{display:none}.tools #fl{width:100%}}
+
+/* ===== Test-Designs nach den Moodboards: „Control Centre“, „Industrial“, „Kobalt“ =====
+   Aktiv mit <html data-skin="control|industrial|kobalt">. Schriften: die Moodboard-Schrift wird genutzt,
+   wenn sie auf dem Gerät installiert ist (z. B. Bahnschrift unter Windows), sonst die App-Schriften. */
+:root[data-skin="control"]{
+ --bg:#eef0f2;--sf:#ffffff;--sf2:#f4f5f7;--tx:#202a35;--mu:#56616d;--bd:#d9dde2;
+ --ac:#354452;--acs:#e3e7ec;--on-ac:#ffffff;--acf:#e1b76e;--on-acf:#202a35;
+ --nav:#202a35;--navtx:#aab4be;--navhi:#ffffff;--navac:#e1b76e;
+ --ok:#2f7a4f;--okb:#e2f1e7;--wa:#8a6414;--wab:#f8edd6;--ba:#bc5148;--bab:#f7e3e1;--gr:#56616d;--grb:#eceff2;
+ --glass:#202a35;--shadow:rgba(32,42,53,.14);
+ --f-disp:Bahnschrift,"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+ --f-body:"Source Sans 3","Source Sans Pro",Inter,system-ui,sans-serif}
+:root[data-skin="control"][data-theme="dark"]{
+ --bg:#19212a;--sf:#202a35;--sf2:#283442;--tx:#f0f2f4;--mu:#a9b4bf;--bd:#354452;
+ --ac:#e1b76e;--acs:#3a3527;--on-ac:#1a222b;--acf:#e1b76e;--on-acf:#1a222b;
+ --nav:#151c24;--navtx:#a9b4bf;--navhi:#ffffff;--navac:#e1b76e;
+ --ok:#74c995;--okb:#1e3529;--wa:#e1b76e;--wab:#3a3122;--ba:#e3796e;--bab:#3d2427;--gr:#a9b4bf;--grb:#283442;--glass:#151c24;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root[data-skin="control"]:not([data-theme="light"]){
+ --bg:#19212a;--sf:#202a35;--sf2:#283442;--tx:#f0f2f4;--mu:#a9b4bf;--bd:#354452;
+ --ac:#e1b76e;--acs:#3a3527;--on-ac:#1a222b;--acf:#e1b76e;--on-acf:#1a222b;
+ --nav:#151c24;--navtx:#a9b4bf;--navac:#e1b76e;
+ --ok:#74c995;--okb:#1e3529;--wa:#e1b76e;--wab:#3a3122;--ba:#e3796e;--bab:#3d2427;--gr:#a9b4bf;--grb:#283442;--glass:#151c24}}
+
+:root[data-skin="industrial"]{
+ --bg:#e7e8e3;--sf:#fbfbf9;--sf2:#f1f1ed;--tx:#202723;--mu:#58615c;--bd:#d2d4cc;
+ --ac:#273d35;--acs:#dde6e1;--on-ac:#ffffff;--acf:#c5a35d;--on-acf:#202723;
+ --nav:#273d35;--navtx:#b7c6bf;--navhi:#ffffff;--navac:#c5a35d;
+ --ok:#2f7a4f;--okb:#e0eee4;--wa:#80621c;--wab:#f2e9d1;--ba:#ad3830;--bab:#f4e0dd;--gr:#58615c;--grb:#e9eae4;
+ --glass:#273d35;--shadow:rgba(32,39,35,.14);
+ --f-disp:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+ --f-body:"IBM Plex Sans",Inter,system-ui,sans-serif}
+:root[data-skin="industrial"][data-theme="dark"]{
+ --bg:#131916;--sf:#1a221e;--sf2:#212b26;--tx:#e7e8e3;--mu:#a2aca6;--bd:#2c3832;
+ --ac:#c5a35d;--acs:#33301f;--on-ac:#202723;--acf:#c5a35d;--on-acf:#202723;
+ --nav:#0f1512;--navtx:#a2aca6;--navhi:#ffffff;--navac:#c5a35d;
+ --ok:#7cc79a;--okb:#1c3226;--wa:#d9b86c;--wab:#352d18;--ba:#e2786d;--bab:#3b2220;--gr:#a2aca6;--grb:#212b26;--glass:#0f1512;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root[data-skin="industrial"]:not([data-theme="light"]){
+ --bg:#131916;--sf:#1a221e;--sf2:#212b26;--tx:#e7e8e3;--mu:#a2aca6;--bd:#2c3832;
+ --ac:#c5a35d;--acs:#33301f;--on-ac:#202723;--acf:#c5a35d;--on-acf:#202723;
+ --nav:#0f1512;--navtx:#a2aca6;--navac:#c5a35d;
+ --ok:#7cc79a;--okb:#1c3226;--wa:#d9b86c;--wab:#352d18;--ba:#e2786d;--bab:#3b2220;--gr:#a2aca6;--grb:#212b26;--glass:#0f1512}}
+
+:root[data-skin="kobalt"]{
+ --bg:#f5f5f2;--sf:#ffffff;--sf2:#f0f0ec;--tx:#1c2025;--mu:#5c626a;--bd:#e0e1dd;
+ --ac:#244b88;--acs:#e3eaf5;--on-ac:#ffffff;--acf:#244b88;--on-acf:#ffffff;
+ --nav:#1c2025;--navtx:#a3a8ad;--navhi:#ffffff;--navac:#6f9be0;
+ --ok:#2d7a4e;--okb:#e2f1e7;--wa:#946500;--wab:#f8eed6;--ba:#b53c32;--bab:#f7e3e0;--gr:#5c626a;--grb:#ececea;
+ --glass:#1c2025;--shadow:rgba(28,32,37,.14);
+ --f-disp:Archivo,"Barlow Semi Condensed",system-ui,sans-serif;
+ --f-body:"Public Sans",Inter,system-ui,sans-serif}
+:root[data-skin="kobalt"][data-theme="dark"]{
+ --bg:#111316;--sf:#1a1d21;--sf2:#22262b;--tx:#f2f2ef;--mu:#a3a8ad;--bd:#2c3036;
+ --ac:#7aa3e6;--acs:#1c2a42;--on-ac:#0d1422;--acf:#3d6bb8;--on-acf:#ffffff;
+ --nav:#0c0e11;--navtx:#a3a8ad;--navhi:#ffffff;--navac:#7aa3e6;
+ --ok:#77c897;--okb:#1b3326;--wa:#e0b45c;--wab:#352c19;--ba:#e7776c;--bab:#3c2220;--gr:#a3a8ad;--grb:#22262b;--glass:#0c0e11;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root[data-skin="kobalt"]:not([data-theme="light"]){
+ --bg:#111316;--sf:#1a1d21;--sf2:#22262b;--tx:#f2f2ef;--mu:#a3a8ad;--bd:#2c3036;
+ --ac:#7aa3e6;--acs:#1c2a42;--on-ac:#0d1422;--acf:#3d6bb8;--on-acf:#ffffff;
+ --nav:#0c0e11;--navtx:#a3a8ad;--navac:#7aa3e6;
+ --ok:#77c897;--okb:#1b3326;--wa:#e0b45c;--wab:#352c19;--ba:#e7776c;--bab:#3c2220;--gr:#a3a8ad;--grb:#22262b;--glass:#0c0e11}}
+
+/* Gemeinsam für die drei Test-Designs */
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) h1,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) h2{font-family:var(--f-disp)}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .chips button.on,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .segs button.on,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .th-seg button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .toggle.on .sw-t{background:var(--ac);border-color:var(--ac)}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .tabs button.on::after{background:var(--acf)}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .scanb{background:var(--acf);color:var(--on-acf)}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .scanb:hover{filter:brightness(1.06)}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) svg.mk>rect{fill:var(--ac)}
+/* Seitenleiste am PC bleibt in diesen Designs auch bei „Hell“ dunkel (wie in den Moodboards) */
+@media(min-width:761px){
+ :root[data-skin="control"] nav{--nav:#202a35;--navtx:#aab4be;--navhi:#ffffff;--navac:#e1b76e;border-right:0;box-shadow:none}
+ :root[data-skin="industrial"] nav{--nav:#273d35;--navtx:#b7c6bf;--navhi:#ffffff;--navac:#c5a35d;border-right:0;box-shadow:none}
+ :root[data-skin="kobalt"] nav{--nav:#1c2025;--navtx:#a3a8ad;--navhi:#ffffff;--navac:#6f9be0;border-right:0;box-shadow:none}
+ :root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a:hover{background:rgba(255,255,255,.07);color:var(--navhi)}
+ :root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.sub.on,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.sub.site.on{background:rgba(255,255,255,.07);color:var(--navhi)}
+}
+:root[data-skin="control"] .nl a.on,:root[data-skin="industrial"] .nl a.on{background:var(--navac);color:#1c2420;font-weight:600}
+:root[data-skin="control"] .nl a.on svg,:root[data-skin="industrial"] .nl a.on svg{color:#1c2420}
+:root[data-skin="kobalt"] .nl a.on{background:#244b88;color:#ffffff;font-weight:600}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.on::before{display:none}
+@media(max-width:760px){:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.on{color:var(--on-ac);background:var(--ac)}:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.on svg{color:var(--on-ac)}}
+:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) #tabbar button.on{color:var(--on-ac);background:var(--ac);border-radius:12px}
+/* Control Centre: kantige Leiste, bernsteinfarbene Hauptaktionen */
+:root[data-skin="control"] .panel,:root[data-skin="control"] .kpi{border-radius:10px}
+:root[data-skin="control"] .btn{border-radius:6px}
+:root[data-skin="control"] .btn.p{background:var(--acf);border-color:var(--acf);color:var(--on-acf);font-weight:600}
+:root[data-skin="control"] h2,:root[data-skin="control"] h3{letter-spacing:.01em}
+/* Industrial: wenig Rundung, Grün als Hauptfarbe, Messing für Akzente */
+:root[data-skin="industrial"] .panel,:root[data-skin="industrial"] .kpi{border-radius:6px;box-shadow:none}
+:root[data-skin="industrial"] .btn,:root[data-skin="industrial"] input,:root[data-skin="industrial"] select,:root[data-skin="industrial"] textarea{border-radius:4px}
+:root[data-skin="industrial"] .chips button,:root[data-skin="industrial"] .tag{border-radius:4px}
+:root[data-skin="industrial"] h2{text-transform:none;letter-spacing:.005em}
+/* Kobalt: klar und ruhig, feine Linien */
+:root[data-skin="kobalt"] .panel,:root[data-skin="kobalt"] .kpi{border-radius:8px;box-shadow:0 1px 2px rgba(28,32,37,.05)}
+:root[data-skin="kobalt"] .btn,:root[data-skin="kobalt"] input,:root[data-skin="kobalt"] select,:root[data-skin="kobalt"] textarea{border-radius:6px}
+:root[data-skin="kobalt"] .chips button{border-radius:6px}
