@@ -1012,3 +1012,116 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .ko-ql button svg{width:18px;height:18px;color:var(--mu)}
 @media(max-width:900px){.cc-top,.cc-grid,.ko-row,.in-hero{grid-template-columns:minmax(0,1fr)}.in-car{display:none}}
 @media(max-width:760px){.kpis.cc-k,.kpis.in-k,.kpis.ko-k{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-big b{font-size:44px}.cc-alarm{padding:16px}.cc-go{width:100%;justify-content:center}.in-hero{padding:20px}.in-btns .btn{flex:1 1 auto;justify-content:center}.ko-tour{min-height:150px}.ko-car{width:44%;top:8px;right:8px}}
+
+/* ===== Test-Designs: alle Seiten ===== */
+/* --- Control Centre: "//"-Markierungen, dunkle Tabellen, kantige Status --- */
+:root[data-skin="control"] .ph h3{text-transform:uppercase;letter-spacing:.06em;font-size:14px;font-family:var(--f-disp)}
+:root[data-skin="control"] .ph h3::before{content:"//";color:var(--acf);margin-right:8px;font-weight:800;letter-spacing:-.06em}
+:root[data-skin="control"] .head h2{text-transform:none}
+:root[data-skin="control"] .pill{border-radius:4px;font-weight:600}
+:root[data-skin="control"] .tag{border-radius:4px}
+:root[data-skin="control"] th{background:var(--sf2);letter-spacing:.08em}
+:root[data-skin="control"] .tabs button.on{color:var(--acf);border-bottom-color:var(--acf)}
+:root[data-skin="control"] .tabs{background:var(--sf2)}
+:root[data-skin="control"] .vhero{border-bottom:1px solid var(--bd)}
+:root[data-skin="control"] .chips.vt button,:root[data-skin="control"] .pf-seg button{border-radius:4px}
+:root[data-skin="control"] .tl li{border-left:3px solid transparent}
+:root[data-skin="control"] .tl li:hover{border-left-color:var(--acf)}
+:root[data-skin="control"] .tloc{font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+:root[data-skin="control"] .tloc svg{color:var(--acf)}
+/* --- Industrial: grüne Kopfleisten, kompakte Zeilen, eckig --- */
+:root[data-skin="industrial"] .panel>.ph{background:var(--ac);border-bottom:0;border-radius:6px 6px 0 0;padding:10px 14px}
+:root[data-skin="industrial"] .panel>.ph h3{color:var(--on-ac);text-transform:uppercase;letter-spacing:.06em;font-size:13.5px;font-family:var(--f-disp)}
+:root[data-skin="industrial"] .panel>.ph .muted{color:color-mix(in srgb,var(--on-ac) 72%,transparent)}
+:root[data-skin="industrial"] .panel>.ph .btn{background:transparent;color:var(--on-ac);border-color:color-mix(in srgb,var(--on-ac) 40%,transparent)}
+:root[data-skin="industrial"] .panel>.ph .btn:hover{background:color-mix(in srgb,var(--on-ac) 12%,transparent)}
+:root[data-skin="industrial"] .panel>.ph .pf-seg{background:color-mix(in srgb,var(--on-ac) 14%,transparent)}
+:root[data-skin="industrial"] .panel>.ph .pf-seg button{color:var(--on-ac)}
+:root[data-skin="industrial"] .panel>.ph .pf-seg button.on{background:var(--acf);color:var(--on-acf)}
+:root[data-skin="industrial"] .pill{border-radius:3px;font-weight:600}
+:root[data-skin="industrial"] .tag{border-radius:3px;text-transform:uppercase;letter-spacing:.04em}
+:root[data-skin="industrial"] th{background:var(--sf2);color:var(--tx);border-bottom:2px solid var(--bd)}
+:root[data-skin="industrial"] .fleet td{padding-top:7px;padding-bottom:7px}
+:root[data-skin="industrial"] .tabs{gap:6px;padding:10px 12px;border-bottom:1px solid var(--bd)}
+:root[data-skin="industrial"] .tabs button{border:1px solid var(--bd);border-radius:4px;padding:8px 12px;background:var(--sf)}
+:root[data-skin="industrial"] .tabs button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+:root[data-skin="industrial"] .tabs button.on::after{display:none}
+:root[data-skin="industrial"] .tabs button .c{color:inherit}
+:root[data-skin="industrial"] .head h2{text-transform:uppercase;letter-spacing:.02em}
+:root[data-skin="industrial"] .head h2 .eye{color:var(--acf)}
+:root[data-skin="industrial"] .tl li{border-radius:0}
+:root[data-skin="industrial"] .tloc{background:var(--ac);color:var(--on-ac);padding:8px 12px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+:root[data-skin="industrial"] .tloc .muted,:root[data-skin="industrial"] .tloc svg{color:var(--acf)}
+/* --- Kobalt: luftig, feine Linien, Karten in der Fahrzeugliste --- */
+:root[data-skin="kobalt"] .ph{border-bottom-color:transparent;padding-bottom:6px}
+:root[data-skin="kobalt"] .ph h3{font-weight:700;font-size:16px}
+:root[data-skin="kobalt"] .pill{border-radius:999px}
+:root[data-skin="kobalt"] th{background:transparent;border-bottom:1px solid var(--bd)}
+:root[data-skin="kobalt"] .tabs{padding:0 16px;gap:18px}
+:root[data-skin="kobalt"] .tabs button{padding:12px 0 10px}
+:root[data-skin="kobalt"] .tabs button.on{color:var(--ac);border-bottom-width:2px}
+:root[data-skin="kobalt"] .head h2{font-weight:700;letter-spacing:-.01em}
+.ko-cnt{display:block;margin-top:6px;font:500 15px var(--f-body);color:var(--mu)}
+.ko-cnt b{font:700 34px/1 var(--f-disp);color:var(--tx);margin-right:6px;vertical-align:-4px}
+:root[data-skin="kobalt"] .tloc{font-weight:700}
+:root[data-skin="kobalt"] .tv{border-radius:8px}
+/* --- Info-Leiste in der Fahrzeugansicht (alle drei Test-Designs) --- */
+.vstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 16px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);overflow:hidden}
+.vstrip>div{display:flex;align-items:center;gap:10px;padding:12px 14px;border-left:1px solid var(--bd);min-width:0}
+.vstrip>div:first-child{border-left:0}
+.vstrip svg{width:20px;height:20px;color:var(--mu);flex:none}
+.vstrip span{display:flex;flex-direction:column;font-size:12px;color:var(--mu);min-width:0}
+.vstrip b{font-size:14.5px;color:var(--tx);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vstrip b.od{color:var(--ba)}
+:root[data-skin="control"] .vstrip{border-radius:6px}:root[data-skin="control"] .vstrip svg{color:var(--acf)}
+:root[data-skin="industrial"] .vstrip{border-radius:4px;background:var(--sf)}:root[data-skin="industrial"] .vstrip svg{color:var(--ac)}
+:root[data-skin="kobalt"] .vstrip{background:transparent}:root[data-skin="kobalt"] .vstrip svg{color:var(--ac)}
+@media(max-width:760px){.vstrip{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 12px 12px}.vstrip>div:nth-child(3){border-left:0}.vstrip>div:nth-child(n+3){border-top:1px solid var(--bd)}}
+/* --- Rundgang: Fortschritt und Abschluss --- */
+.tprog{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+.tp-h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.tp-h span{color:var(--mu);font-variant-numeric:tabular-nums}
+.tp-bar{height:8px;border-radius:99px;background:var(--sf2);overflow:hidden}.tp-bar i{display:block;height:100%;background:var(--acf);border-radius:99px}
+:root[data-skin="industrial"] .tp-bar i{background:linear-gradient(90deg,var(--ac),var(--acf))}
+:root[data-skin="industrial"] .tprog,:root[data-skin="industrial"] .tp-bar,:root[data-skin="industrial"] .tp-bar i{border-radius:3px}
+:root[data-skin="kobalt"] .tp-bar{height:4px}:root[data-skin="kobalt"] .tp-bar i{background:var(--ac)}
+.tfin{display:flex;justify-content:center;margin:18px 0 6px}
+.tfin .btn{min-height:48px;padding:0 26px;font-size:15px}
+:root[data-skin="control"] .tfin .btn{background:var(--acf);border-color:var(--acf);color:var(--on-acf)}
+:root[data-skin="kobalt"] .tfin{display:none}
+@media(max-width:760px){.tfin .btn{width:100%;justify-content:center}}
+/* --- Kalender --- */
+:root[data-skin="control"] #main[data-view="cal"] .t,:root[data-skin="industrial"] #main[data-view="cal"] .t{outline:2px solid var(--acf);outline-offset:-2px}
+@media(min-width:761px){
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet,:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tbody{display:block}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr:first-child{display:none}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .panel:has(.fleet) .scroll{overflow:visible}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);column-gap:12px;row-gap:3px;align-items:start;padding:12px 14px;border-bottom:1px solid var(--bd)}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:last-child{border-bottom:0}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl td{display:block;min-width:0;padding:0;border:0;white-space:normal;text-align:left;background:none!important}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-img{grid-column:1;grid-row:1/span 3;width:auto;padding:0;align-self:center}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td .car,:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td svg.car{width:100%;height:auto;aspect-ratio:520/240}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-name{grid-column:2;grid-row:1}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-name b{font-size:15.5px;line-height:1.25}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-name .muted{font-size:12.5px}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-fin{grid-column:2;grid-row:2;font-size:11px;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-dash{display:none}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-loc:empty{display:none!important}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-loc{grid-column:2;grid-row:3;font-size:13px;line-height:1.35}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-col{display:none!important}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-in{grid-column:1;grid-row:4;font-size:12.5px;color:var(--mu);margin-top:6px}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-tr{display:block!important;grid-column:2;grid-row:4;font-size:12.5px;color:var(--mu);margin-top:4px}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-trd,:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-sw{display:none}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nx{grid-column:1/-1;grid-row:5;font-size:13.5px;line-height:1.5;margin-top:2px}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nt{grid-column:1/-1;grid-row:6;max-width:none;min-width:0;display:flex!important;align-items:center;gap:6px;margin-top:4px;font-size:13px}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nt .f-ns{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nt:not(:has(.ntag)){display:none!important}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-hd{grid-column:1/-1;grid-row:7;font-size:12.5px;color:var(--mu);margin-top:4px}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-hd:has(.f-dash){display:none!important}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-l{display:inline}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:active{background:var(--sf2)}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tbody{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;padding:14px}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl{border:1px solid var(--bd)!important;border-radius:8px;background:var(--sf);padding:14px 16px;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:last-child{border-bottom:1px solid var(--bd)}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:hover{border-color:var(--ac)!important}
+:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tbody tr:hover td{background:none}
+}
