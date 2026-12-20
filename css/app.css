@@ -857,3 +857,6 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  .vbar{grid-template-columns:minmax(0,1fr) repeat(4,40px)!important;gap:5px}
  .bt-tab th,.bt-tab td{padding:8px 3px!important;font-size:12.5px}.bt-tab td svg{display:none}
 }
+
+/* Fahrzeugliste: Haupt-Tabs am Handy als gleich breite Leiste */
+@media(max-width:760px){.chips.vt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chips.vt button{justify-content:center;min-height:40px;padding:6px 8px;white-space:nowrap}.chips.vt button.miss{grid-column:1/-1}.chips.vt .lg{display:none}.tools #fl{width:100%}}
