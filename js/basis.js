@@ -4,6 +4,17 @@ const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const iso=d=>String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TD=()=>iso(new Date());
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+/* Österreichische gesetzliche Feiertage (Feiertagsruhegesetz) – Karfreitag ist seit 2019 kein Feiertag mehr */
+const FT_C={};
+function feiertage(y){if(FT_C[y])return FT_C[y];
+ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;
+ const os=`${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`,p=n=>addD(os,n);
+ const L={[`${y}-01-01`]:'Neujahr',[`${y}-01-06`]:'Heilige Drei Könige',[p(1)]:'Ostermontag',[`${y}-05-01`]:'Staatsfeiertag',[p(39)]:'Christi Himmelfahrt',[p(50)]:'Pfingstmontag',[p(60)]:'Fronleichnam',[`${y}-08-15`]:'Mariä Himmelfahrt',[`${y}-10-26`]:'Nationalfeiertag',[`${y}-11-01`]:'Allerheiligen',[`${y}-12-08`]:'Mariä Empfängnis',[`${y}-12-25`]:'Christtag',[`${y}-12-26`]:'Stefanitag'};
+ return FT_C[y]=L}
+const feiertag=s=>s&&/^\d{4}-/.test(s)?feiertage(+s.slice(0,4))[s]||'':'';
+const isSun=s=>new Date(s+'T12:00:00').getDay()===0;
+/* Fälligkeit nie auf Sonntag oder Feiertag: auf den letzten Werktag davor vorziehen (so wird kein Intervall überschritten) */
+function werktag(s){if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return s;let n=0;while((isSun(s)||feiertag(s))&&n++<7)s=addD(s,-1);return s}
 const addM=(s,n)=>{const d=new Date(s+'T12:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
 const fmt=s=>s?s.split('-').reverse().join('.'):'–';
 const dDiff=s=>Math.round((new Date(s+'T12:00:00')-new Date(TD()+'T12:00:00'))/864e5);
@@ -182,6 +193,8 @@ function planFor(v){const out=[];if(!okDeliv(v.deliv)||v.archived)return out;con
   for(const [a,b] of chgIvs(v)){if(a>cur)gaps.push([cur,a]);if(b>cur)cur=b}if(cur<pend)gaps.push([cur,BIG]);
   let k=0;for(const [a,b] of gaps){const lab=a===d?'Eingang':'Ende Erhaltungsladung';
    for(let i=1;i<=1000;i++){const due=addD(a,i*step);if(!(due<=pend)||due>=b)break;k++;out.push({k:'c'+k,cat:'b12',t:'12V-Batterie pflegen',w:`alle ${wk} Wochen ab ${lab} (${fmt(a)}) · ${i}. Termin`,due})}}}
+ /* Sonntage und österreichische Feiertage vermeiden */
+ for(const x of out)x.due=werktag(x.due);
  return out}
 async function pool(fns,n){let i=0;const run=async()=>{while(i<fns.length){const f=fns[i++];await f()}};await Promise.all(Array.from({length:Math.min(n||6,fns.length)},run))}
 const syncing={};
