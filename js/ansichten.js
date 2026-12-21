@@ -227,9 +227,25 @@ function dash(){const T=TD(),a=S.veh.filter(v=>!v.archived),op=activeTasks().fil
    <div class="pb">${a.length?`<div class="vg">${a.slice().sort((x,y)=>{const nx_=f=>(S.tasks.filter(t=>t.fin===f&&t.status!=='Erledigt').map(t=>t.due).sort()[0]||'9');return nx_(x.fin)<nx_(y.fin)?-1:1}).slice(0,6).map(vCard).join('')}</div>`:`<p class="empty">Noch keine Fahrzeuge.<br><button class="btn p" style="margin-top:10px" onclick="vehModal()">${IC.plus} Erstes Fahrzeug anlegen</button></p>`}</div></section>
  </div>`}
 
+/* Test-Design „Prüfstand“: Kennzahlenleiste der Startseite (statt einzelner Karten); jede Kennzahl führt zur passenden Liste */
+function dashKbar({T,a,op,bl,pr,late}){const lv=new Set(late.map(t=>t.fin)).size,old=late[0],oldD=old?dayDiff(T,old.due):0;
+ const days=[...Array(7)].map((_,i)=>{const d=addD(T,i+1);return{d,n:op.filter(t=>t.due===d).length}}),n7=days.reduce((x,y)=>x+y.n,0)+op.filter(t=>t.due===T).length,nT=op.filter(t=>t.due===T).length,mx=Math.max(1,nT,...days.map(x=>x.n));
+ const wd=d=>new Date(d+'T12:00:00').toLocaleDateString('de-AT',{weekday:'short'}).replace('.','').slice(0,2);
+ const nu=a.filter(v=>!v.used).length,us=a.length-nu,chg=a.filter(v=>v.chg).length,pct=n=>a.length?(n/a.length*100).toFixed(1)+'%':'0';
+ const lp=pr.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||''))[0];
+ return`<div class="kbar kbar-d" role="group" aria-label="Kennzahlen">
+ <button class="k k-late${late.length?' on':''}" onclick="go('tour')"><span class="kl">Überfällig</span><span class="kv"><b class="num">${late.length}</b><span>${late.length===1?'Maßnahme':'Maßnahmen'}${late.length?` · ${lv} ${lv===1?'Fahrzeug':'Fahrzeuge'}`:''}</span></span><span class="kx">${old?`am längsten: <b>${E(vname(veh(old.fin)))}</b> · ${oldD} ${oldD===1?'Tag':'Tage'}`:'alles im Plan'}</span><span class="kgo">Rundgang ${IC.chev}</span></button>
+ <button class="k k-week" onclick="S.tourR='week';go('tour')"><span class="kl">Nächste 7 Tage</span><span class="kv"><b class="num">${n7}</b><span>fällig${nT?` · heute ${nT}`:''}</span></span>
+  <span class="kd" role="img" aria-label="Fällige Maßnahmen je Tag">${[{d:T,n:nT,t:1},...days].map(x=>`<span class="${x.t?'td':''}" title="${fmt(x.d)}: ${x.n}"><i style="height:${x.n?Math.round(3+x.n/mx*19):2}px"></i><em>${x.t?'heute':wd(x.d)}</em></span>`).join('')}</span></button>
+ <button class="k" onclick="goVeh('low')"><span class="kl">12V laden</span><span class="kv"><b class="num">${bl.length}</b><span>${bl.length===1?'Fahrzeug':'Fahrzeuge'} unter ${String(MEAS.b12.thr()).replace('.',',')} V</span></span><span class="kx">${chg?`${chg} am Ladegerät`:'keines am Ladegerät'}</span></button>
+ <button class="k" onclick="go('prob')"><span class="kl">Probleme</span><span class="kv"><b class="num">${pr.length}</b><span>offen</span></span><span class="kx">${lp?`zuletzt: <b>${E(vname(veh(lp.fin)))}</b>`:'keine offenen'}</span></button>
+ <button class="k k-best" onclick="goVeh('')"><span class="kl">Bestand</span><span class="kv"><b class="num">${a.length}</b><span>Fahrzeuge</span></span><span class="kbar-stk"><i class="c1" style="width:${pct(nu)}"></i><i class="c3" style="width:${pct(us)}"></i></span><span class="kx"><span><i class="c1"></i>Neu <b class="num">${nu}</b></span><span><i class="c3"></i>Gebraucht <b class="num">${us}</b></span></span></button>
+ </div>`}
+
 /* ---------- Startseite: Kopfbereich ---------- */
 function dashTop({T,a,op,bl,pr,late,K,greet,dstr}){
  const first=E(me().split(' ')[0]),n7=op.filter(t=>t.due>=T&&t.due<=addD(T,7)).length,nL=late.length;
+ if(NSK())return`<div class="head"><h2><span class="eye">${dstr}</span>${greet}, ${first}</h2><button class="btn" onclick="scanModal()">${IC.scan} FIN scannen</button>${addBtn()}</div>${dashKbar({T,a,op,bl,pr,late})}`;
  return`<div class="head"><h2><span class="eye">${dstr}</span>${greet}, ${first}</h2><button class="btn" onclick="scanModal()">${IC.scan} FIN scannen</button>${addBtn()}</div>
  <div class="kpis">${K(nL,'Maßnahmen überfällig','ba',"go('tour')",'Überfällig',IC.clock)}${K(n7,'fällig in den nächsten 7 Tagen','wa',"S.tourR='week';go('tour')",'7 Tage',IC.cal)}${K(bl.length,'Fahrzeuge: Batterie laden','ba',"goVeh('low')",'Batterie',IC.b12)}${K(pr.length,'offene Probleme','pu',"go('prob')",'Probleme',IC.warn)}${K(a.length,'Fahrzeuge im Bestand','ac',"goVeh('')",'Fahrzeuge',IC.car)}</div>
 `}

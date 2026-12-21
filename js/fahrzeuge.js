@@ -381,7 +381,7 @@ function chgToggle(v){const wk=Math.round((+S.cfg.wk||42)/7);if(S.chgEdit===v.fi
   :`<button class="toggle" onclick="chgEdit('${v.fin}',this)" aria-pressed="false"><span class="sw-t"></span><span><b>Erhaltungsladung aus</b><small>12V-Batterie alle ${wk} Wochen${(v.chgIv||[]).length?' · '+chgTxt(v):''} · zum Einschalten tippen</small></span></button>`}
 /* Tippen auf den Schalter: an derselben Stelle erscheint das Datumsfeld (statt eines eigenen Fensters) */
 function chgInline(v,wk){const T=TD(),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0],min=on?(v.chgOn||v.deliv||''):((last&&last.b)||v.deliv||'');
- return`<div class="toggle chg-edit ${on?'on':''}" role="group" aria-label="${on?'Erhaltungsladung beenden':'Erhaltungsladung einschalten'}">
+ return`<div class="toggle chg-edit inl-edit ${on?'on':''}" role="group" aria-label="${on?'Erhaltungsladung beenden':'Erhaltungsladung einschalten'}">
  <label class="f ce-l"><span class="ce-t">${on?'Ladegerät abgesteckt am':'Ladegerät angesteckt am'}</span><input type="date" id="chgd" value="${S.chgDate||T}" ${min&&okDeliv(min)?`min="${min}"`:''} max="${T}" oninput="S.chgDate=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();saveChg('${v.fin}')}else if(event.key==='Escape')chgCancel()"></label>
  <small class="ce-h">${on?`Danach wieder alle ${wk} Wochen 12V-Termine.`:'Offene 12V-Ladetermine ab diesem Tag entfallen.'}</small>
  <p class="msg err" id="chge"></p>
@@ -391,8 +391,11 @@ function chgInline(v,wk){const T=TD(),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0]
    3. die Linie wandert an die Unterkante des Datumsfelds, 4. das Feld baut sich von der Linie nach oben auf, Rest blendet ein.
    „Bewegung reduzieren“: sofort das Datumsfeld. */
 let chgAnim=false;
-async function chgEdit(fin,btn){
- const show=()=>{S.chgEdit=fin;S.chgDate=TD();render();const i=$('chgd');if(i)i.focus({preventScroll:true})};
+const inlFocus=()=>{const e=document.querySelector('.inl-edit'),i=e&&e.querySelector('input[type=date]:not([hidden])');if(i)i.focus({preventScroll:true})};
+function chgEdit(fin,btn){return inlineMorph(btn,()=>{S.chgEdit=fin;S.chgDate=TD();render()})}
+function handEdit(fin,btn){return inlineMorph(btn,()=>{S.handEdit=fin;render()})}
+async function inlineMorph(btn,open){
+ const show=()=>{open();inlFocus()};
  if(!btn||RM()||chgAnim||!btn.animate)return show();
  chgAnim=true;const E2='cubic-bezier(.23,1,.32,1)',IO='cubic-bezier(.65,0,.35,1)',wait=ms=>new Promise(r=>setTimeout(r,ms));
  const tr=btn.querySelector('.sw-t');let dot=null;
@@ -411,8 +414,8 @@ async function chgEdit(fin,btn){
    {left:L.x+'px',top:L.y+'px',width:L.w+'px',height:L.h+'px',borderRadius:'1px',background:col}],{duration:340,easing:IO,fill:'forwards'}).finished;
   Object.assign(dot.style,{left:L.x+'px',top:L.y+'px',width:L.w+'px',height:L.h+'px',borderRadius:'1px',background:col});
   /* Datumsfeld vorbereiten (unsichtbar), Höhe weich vom Schalter auf das Feld */
-  S.chgEdit=fin;S.chgDate=TD();render();
-  const ed=document.querySelector('.chg-edit'),inp=$('chgd');if(!ed||!inp)throw 0;
+  open();
+  const ed=document.querySelector('.inl-edit'),inp=ed&&ed.querySelector('input[type=date]');if(!ed||!inp)throw 0;
   ed.classList.add('ce-enter');const h1=ed.offsetHeight;
   ed.animate([{height:b.height+'px'},{height:h1+'px'}],{duration:200,easing:E2});
   const ir=inp.getBoundingClientRect(),T2={x:ir.left,y:ir.bottom-2,w:ir.width,h:2};
@@ -422,11 +425,19 @@ async function chgEdit(fin,btn){
   ed.classList.remove('ce-enter');ed.classList.add('ce-build');inp.focus({preventScroll:true});
   await dot.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).finished;dot.remove();dot=null;
   await wait(100);ed.classList.remove('ce-build');
- }catch(e){if(dot)dot.remove();if(S.chgEdit!==fin)show()}
+ }catch(e){if(dot)dot.remove();if(!document.querySelector('.inl-edit'))show()}
  finally{chgAnim=false;if(dot)dot.remove()}}
 function chgCancel(){S.chgEdit=null;S.chgDate='';render()}
-function handToggle(v){const d=v.hand==='done';
- return`<button class="toggle ${d?'on':''}" onclick="handModal('${v.fin}')" aria-pressed="${d}"><span class="sw-t"></span><span><b>${d?'Übergabe erledigt':v.hand==='open'?'Übergabe ausständig':'Übergabe: nicht erfasst'}</b><small>${d?`am ${fmt(v.handAt)} · zum Ändern tippen`:v.hand==='open'?'zum Erledigen tippen':'zum Festlegen tippen'}</small></span></button>`}
+function handToggle(v){const d=v.hand==='done';if(S.handEdit===v.fin)return handInline(v);
+ return`<button class="toggle ${d?'on':''}" onclick="handEdit('${v.fin}',this)" aria-pressed="${d}"><span class="sw-t"></span><span><b>${d?'Übergabe erledigt':v.hand==='open'?'Übergabe ausständig':'Übergabe: nicht erfasst'}</b><small>${d?`am ${fmt(v.handAt)} · zum Ändern tippen`:v.hand==='open'?'zum Erledigen tippen':'zum Festlegen tippen'}</small></span></button>`}
+/* Übergabe: Schalter verwandelt sich (wie bei der Erhaltungsladung) direkt in Auswahl + Datumsfeld */
+function handInline(v){const T=TD(),fin=v.fin;
+ return`<div class="toggle chg-edit inl-edit ${v.hand==='done'?'on':''}" role="group" aria-label="Übergabe">
+ <div class="th-seg rsegs ce-t" role="radiogroup" aria-label="Übergabe"><label class="rseg"><input type="radio" name="hmo" id="hmd" checked onchange="$('hmdt').hidden=!this.checked"><span>Erledigt</span></label><label class="rseg"><input type="radio" name="hmo" id="hmo" onchange="$('hmdt').hidden=this.checked"><span>Ausständig</span></label></div>
+ <label class="f ce-l" id="hmdt"><span class="ce-t">Übergabe erledigt am</span><input type="date" id="hmdate" value="${v.handAt||T}" min="2000-01-01" max="${T}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveHand('${fin}')}else if(event.key==='Escape')handCancel()"></label>
+ <p class="msg err" id="hme"></p>
+ <div class="ce-b"><button class="btn sm" onclick="handCancel()">Abbrechen</button><button class="btn sm p" id="hms" onclick="saveHand('${fin}')">Speichern</button></div></div>`}
+function handCancel(){S.handEdit=null;render()}
 function handModal(fin){const v=veh(fin);if(!v.fin)return;const T=TD(),d=v.hand==='done';
  modal(`<header><div style="flex:1"><h3>Übergabe</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><div class="th-seg rsegs" role="radiogroup" aria-label="Übergabe">
@@ -437,9 +448,9 @@ function handModal(fin){const v=veh(fin);if(!v.fin)return;const T=TD(),d=v.hand=
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="hms" onclick="saveHand('${fin}')">Speichern</button></footer>`)}
 async function saveHand(fin){const v=veh(fin);if(!v.fin)return;const dn=$('hmd').checked,dt=$('hmdate').value;
  if(dn&&!(okDeliv(dt)&&dt<=TD()))return $('hme').textContent='Bitte ein gültiges Datum bis heute wählen.';
- const upd={hand:dn?'done':'open',handAt:dn?dt:''};if(upd.hand===v.hand&&upd.handAt===(v.handAt||''))return closeM();
+ const upd={hand:dn?'done':'open',handAt:dn?dt:''};if(upd.hand===v.hand&&upd.handAt===(v.handAt||'')){S.handEdit=null;return $('mod').hidden?render():closeM()}
  busy('hms',true,'Speichern …');try{await db.doc('vehicles/'+fin).update(upd)}catch(e){busy('hms',false,'Erneut versuchen');return $('hme').textContent='Speichern nicht möglich: keine Schreibrechte.'}
- Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,dn?`Übergabe erledigt am ${fmt(dt)}`:'Übergabe ausständig');closeM();render();toast(dn?`Übergabe erledigt am ${fmt(dt)}.`:'Übergabe als ausständig markiert.')}
+ Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,dn?`Übergabe erledigt am ${fmt(dt)}`:'Übergabe ausständig');S.handEdit=null;if(!$('mod').hidden)closeM();render();toast(dn?`Übergabe erledigt am ${fmt(dt)}.`:'Übergabe als ausständig markiert.')}
 function chgModal(fin){const v=veh(fin);if(!v.fin)return;const T=TD(),wk=Math.round((+S.cfg.wk||42)/7),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0];
  const min=on?(v.chgOn||v.deliv||''):((last&&last.b)||v.deliv||'');
  modal(`<header><div style="flex:1"><h3>${on?'Erhaltungsladung beenden':'Erhaltungsladung einschalten'}</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>

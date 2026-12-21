@@ -848,10 +848,12 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .toggle.ce-hide .sw-t::after{opacity:0}
 .toggle.ce-fade>:not(.sw-t){opacity:0;transition:opacity 200ms ease}.toggle.ce-fade .sw-t{opacity:0;transition:opacity 200ms ease 120ms}
 .toggle.chg-edit.ce-enter,.toggle.chg-edit.ce-build{animation:none;overflow:hidden}
-.chg-edit.ce-enter .ce-t,.chg-edit.ce-enter .ce-h,.chg-edit.ce-enter .ce-b,.chg-edit.ce-enter #chgd{opacity:0}
-.chg-edit.ce-build #chgd{animation:ceBuild 200ms cubic-bezier(.23,1,.32,1) both}
-.chg-edit.ce-build .ce-t{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 40ms both}
-.chg-edit.ce-build .ce-h{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 80ms both}
-.chg-edit.ce-build .ce-b{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 110ms both}
+.inl-edit.ce-enter .ce-t,.inl-edit.ce-enter .ce-h,.inl-edit.ce-enter .ce-b,.inl-edit.ce-enter input[type=date]{opacity:0}
+.inl-edit.ce-build input[type=date]{animation:ceBuild 200ms cubic-bezier(.23,1,.32,1) both}
+.inl-edit.ce-build .ce-t{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 40ms both}
+.inl-edit.ce-build .ce-h{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 80ms both}
+.inl-edit.ce-build .ce-b{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 110ms both}
 @keyframes ceBuild{from{clip-path:inset(calc(100% - 2px) 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes ceFade{from{opacity:0;transform:translateY(4px)}}
+
+.inl-edit .th-seg{max-width:none}.inl-edit .ce-l[hidden]{display:none}

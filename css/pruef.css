@@ -341,3 +341,65 @@
  :root[data-skin="pruef"] .fleet-p td.f-nt:not(:has(.ntag)){display:none!important}
  :root[data-skin="pruef"] .ftp .tfoot{font-size:11.5px}
 }
+
+/* ===== Startseite ===== */
+.kbar.kbar-d{grid-template-columns:1.15fr 1.25fr 1fr .9fr 1fr}
+.kbar .kd{display:flex;gap:4px;align-items:flex-end;height:34px;margin-top:2px}
+.kbar .kd>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.kbar .kd i{display:block;width:100%;max-width:18px;border-radius:2px 2px 0 0;background:var(--hist)}
+.kbar .kd .td i{background:var(--wa)}
+.kbar .kd em{font-style:normal;font-size:10px;line-height:1;color:var(--mu)}
+.kbar .kd .td em{color:var(--wa);font-weight:600}
+/* Fahrzeuge rechts als Liste statt Karten in einer Karte */
+:root[data-skin="pruef"] .vg{display:flex;flex-direction:column;gap:0;margin:-14px}
+:root[data-skin="pruef"] .vc{border:0;border-bottom:1px solid var(--row);border-radius:0;background:transparent;box-shadow:none;padding:9px 14px;grid-template-columns:76px minmax(0,1fr)}
+:root[data-skin="pruef"] .vc:last-child{border-bottom:0}
+:root[data-skin="pruef"] .vc:hover{background:var(--hov);transform:none;box-shadow:none;border-color:var(--row)}
+:root[data-skin="pruef"] .vc .car{width:76px;height:auto}
+:root[data-skin="pruef"] .vc b{font:600 14px var(--f-disp);color:var(--tx)}
+:root[data-skin="pruef"] .dash .panel>.ph h3{font-size:14.5px}
+@media(min-width:761px) and (max-width:1200px){.kbar.kbar-d{grid-template-columns:repeat(3,1fr)}.kbar.kbar-d .k:nth-child(4){border-left:0}.kbar.kbar-d .k:nth-child(n+4){border-top:1px solid var(--bd)}}
+
+/* ===== Einstellungen: Abschnitte statt Karten (Titel links, Einstellungen rechts) ===== */
+:root[data-skin="pruef"] #main[data-view="set"] section.panel{max-width:960px!important;background:transparent;border:0;border-top:1px solid var(--bd);border-radius:0;box-shadow:none;display:grid;grid-template-columns:240px minmax(0,1fr);column-gap:32px;padding:22px 0}
+:root[data-skin="pruef"] #main[data-view="set"] .set-tabs+section.panel,:root[data-skin="pruef"] #main[data-view="set"] .set-tabs+.ro-note+section.panel{border-top:0;padding-top:8px}
+:root[data-skin="pruef"] #main[data-view="set"] section.panel>.ph{grid-column:1;grid-row:1/span 9;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0;border:0;background:none;min-height:0}
+:root[data-skin="pruef"] #main[data-view="set"] section.panel>.ph h3{flex:none;font-size:15px}
+:root[data-skin="pruef"] #main[data-view="set"] section.panel>.ph .muted{font-size:12.5px}
+:root[data-skin="pruef"] #main[data-view="set"] section.panel>:not(.ph){grid-column:2;min-width:0}
+:root[data-skin="pruef"] #main[data-view="set"] section.panel>.pb{padding:0}
+:root[data-skin="pruef"] #main[data-view="set"] section.panel>.scroll{border:1px solid var(--bd);border-radius:var(--r2);background:var(--sf);margin-bottom:12px}
+:root[data-skin="pruef"] #main[data-view="set"] .set-tabs{margin-bottom:0}
+:root[data-skin="pruef"] #main[data-view="set"] .toggle{background:var(--sf)}
+@media(max-width:860px){:root[data-skin="pruef"] #main[data-view="set"] section.panel{grid-template-columns:minmax(0,1fr);row-gap:10px;padding:18px 0}:root[data-skin="pruef"] #main[data-view="set"] section.panel>.ph{grid-row:auto;flex-direction:row;align-items:center;flex-wrap:wrap}:root[data-skin="pruef"] #main[data-view="set"] section.panel>:not(.ph){grid-column:1}}
+
+/* ===== Handy: nur das Nötigste ===== */
+@media(max-width:760px){
+ /* Startseite: drei Kennzahlen, keine Doppelungen */
+ .kbar.kbar-d{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kbar.kbar-d .k:nth-child(n+4){display:none}
+ .kbar.kbar-d .k-week{display:flex}
+ .kbar.kbar-d .kd{display:flex!important;height:26px}.kbar .kd em{font-size:9px}.kbar .kd em:not(.x){display:none}
+ .kbar.kbar-d .k:nth-child(2){border-left:1px solid var(--bd)}
+ :root[data-skin="pruef"] .dash>section.panel:has(.vg){display:none}
+ :root[data-skin="pruef"] .vgp .t2,:root[data-skin="pruef"] .ngh .t2,:root[data-skin="pruef"] .ngh .pill,:root[data-skin="pruef"] .tl li .t2,:root[data-skin="pruef"] .tv .t2 .mono{display:none}
+ :root[data-skin="pruef"] .vgp summary,:root[data-skin="pruef"] .ngh{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}
+ :root[data-skin="pruef"] .vgp .thumb,:root[data-skin="pruef"] .ngh .thumb,:root[data-skin="pruef"] .tl .thumb{width:64px;height:auto}
+ .kbar.kbar-d .kv span{display:none}
+ :root[data-skin="pruef"] #main[data-view="dash"] .head{flex-wrap:nowrap;align-items:flex-end}
+ :root[data-skin="pruef"] #main[data-view="dash"] .head h2{flex:1 1 auto;font-size:21px}
+ :root[data-skin="pruef"] #main[data-view="dash"] .head .split{flex:0 0 auto}
+ :root[data-skin="pruef"] #main[data-view="dash"] .head .split>.btn.p{font-size:0;gap:0;width:48px;padding:0;justify-content:center}
+ :root[data-skin="pruef"] #main[data-view="dash"] .head .btn svg{width:20px;height:20px}
+ :root[data-skin="pruef"] .vhero .car{max-width:150px!important}
+ /* Fahrzeugansicht: Info-Leiste doppelt zu Kopf und Plan */
+ :root[data-skin="pruef"] .vstrip{display:none}
+ /* Einstellungen: Erklärtexte kürzer */
+ :root[data-skin="pruef"] #main[data-view="set"] .hint{font-size:12px}
+}
+/* Startseite: rechte Fahrzeugspalte wiederholt nur die überfälligen Fahrzeuge → weg; Überfällig und Als Nächstes nebeneinander */
+@media(min-width:1101px){:root[data-skin="pruef"] .dash{grid-template-columns:minmax(0,1fr)!important}:root[data-skin="pruef"] .dash>div:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+:root[data-skin="pruef"] .dash>section.panel:has(.vg){display:none}
+
+/* Übergabe-Hinweis im Fahrzeugkopf doppelt zum Schalter daneben */
+:root[data-skin="pruef"] .vhero .chips .pill.s-wa{display:none}
