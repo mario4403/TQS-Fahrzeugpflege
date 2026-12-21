@@ -631,7 +631,7 @@ body.mopen{overflow:hidden}
  nav .scanb{display:none}
  .me{width:44px;height:44px;justify-content:center;margin:0;flex:0 0 auto}
  .split{flex:1 1 auto}.split>.btn{flex:1 1 auto;justify-content:center}.split>.dd>.btn{flex:0 0 auto}.head .dd>.btn{flex:0 0 auto}
- #nav .brand>div{display:none}
+ #nav .brand>div,#nav .brand-r>div{display:none}
  .sitem{display:block;flex:0 1 auto;min-width:0;order:8}.sitem .sitebtn{background:rgba(255,255,255,.1);border-color:transparent;color:var(--navtx)}.sitem .ddm{right:-60px}
  .relb-n{display:none}.relb-m{display:inline-flex;width:44px;height:44px;color:var(--navtx);flex:0 0 auto;order:9}
  .nl{display:none!important}.me{display:none!important}nav .brand{flex:0 0 auto}
@@ -833,3 +833,12 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 @keyframes ceIn{from{opacity:0;transform:scale(.98)}}
 @media(max-width:760px){.chg-edit .ce-l input{max-width:none}.chg-edit .ce-b .btn{flex:1 1 0;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.toggle.chg-edit{animation:none}}
+
+/* Logo + Name oben: Klick lädt die Seite neu (wie der Aktualisieren-Knopf) */
+.brand-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:inherit;min-width:0;flex:1 1 auto;cursor:pointer;border-radius:8px;color:inherit}
+.brand-r>div{min-width:0;flex:1 1 auto}
+.brand-r:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.brand-r .mk{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.brand-r:active .mk{transform:scale(.94)}
+.brand-r.spin .mk{animation:relspin .8s linear infinite}
+@media(prefers-reduced-motion:reduce){.brand-r.spin .mk{animation:none;opacity:.6}}
