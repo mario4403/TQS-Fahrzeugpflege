@@ -377,16 +377,51 @@ document.addEventListener('change',e=>{if(['vbody','vcol','c1','c3','c4','vd','v
    Ein: keine 12V-Ladetermine ab dem Tag. Aus: ab dem Tag wieder alle X Wochen. Jeder Zeitraum bleibt in chgIv erhalten. */
 function hoShow(){const n=$('vnew'),w=$('vhw'),d=$('vhd');if(w&&n)w.hidden=!n.checked;if(d)d.hidden=!($('vhdone')&&$('vhdone').checked)}
 function chgToggle(v){const wk=Math.round((+S.cfg.wk||42)/7);if(S.chgEdit===v.fin)return chgInline(v,wk);
- return v.chg?`<button class="toggle on" onclick="chgEdit('${v.fin}')" aria-pressed="true"><span class="sw-t"></span><span><b>Erhaltungsladung aktiv</b><small>seit ${fmt(v.chgOn||v.deliv)} · keine 12V-Ladetermine · zum Ausschalten tippen</small></span></button>`
-  :`<button class="toggle" onclick="chgEdit('${v.fin}')" aria-pressed="false"><span class="sw-t"></span><span><b>Erhaltungsladung aus</b><small>12V-Batterie alle ${wk} Wochen${(v.chgIv||[]).length?' · '+chgTxt(v):''} · zum Einschalten tippen</small></span></button>`}
+ return v.chg?`<button class="toggle on" onclick="chgEdit('${v.fin}',this)" aria-pressed="true"><span class="sw-t"></span><span><b>Erhaltungsladung aktiv</b><small>seit ${fmt(v.chgOn||v.deliv)} · keine 12V-Ladetermine · zum Ausschalten tippen</small></span></button>`
+  :`<button class="toggle" onclick="chgEdit('${v.fin}',this)" aria-pressed="false"><span class="sw-t"></span><span><b>Erhaltungsladung aus</b><small>12V-Batterie alle ${wk} Wochen${(v.chgIv||[]).length?' · '+chgTxt(v):''} · zum Einschalten tippen</small></span></button>`}
 /* Tippen auf den Schalter: an derselben Stelle erscheint das Datumsfeld (statt eines eigenen Fensters) */
 function chgInline(v,wk){const T=TD(),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0],min=on?(v.chgOn||v.deliv||''):((last&&last.b)||v.deliv||'');
  return`<div class="toggle chg-edit ${on?'on':''}" role="group" aria-label="${on?'Erhaltungsladung beenden':'Erhaltungsladung einschalten'}">
- <label class="f ce-l">${on?'Ladegerät abgesteckt am':'Ladegerät angesteckt am'}<input type="date" id="chgd" value="${S.chgDate||T}" ${min&&okDeliv(min)?`min="${min}"`:''} max="${T}" oninput="S.chgDate=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();saveChg('${v.fin}')}else if(event.key==='Escape')chgCancel()"></label>
+ <label class="f ce-l"><span class="ce-t">${on?'Ladegerät abgesteckt am':'Ladegerät angesteckt am'}</span><input type="date" id="chgd" value="${S.chgDate||T}" ${min&&okDeliv(min)?`min="${min}"`:''} max="${T}" oninput="S.chgDate=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();saveChg('${v.fin}')}else if(event.key==='Escape')chgCancel()"></label>
  <small class="ce-h">${on?`Danach wieder alle ${wk} Wochen 12V-Termine.`:'Offene 12V-Ladetermine ab diesem Tag entfallen.'}</small>
  <p class="msg err" id="chge"></p>
  <div class="ce-b"><button class="btn sm" onclick="chgCancel()">Abbrechen</button><button class="btn sm p" id="chgs" onclick="saveChg('${v.fin}')">${on?'Beenden':'Einschalten'}</button></div></div>`}
-function chgEdit(fin){S.chgEdit=fin;S.chgDate=TD();render();setTimeout(()=>{const i=$('chgd');if(i)i.focus()},30)}
+/* Übergang Schalter → Datumsfeld:
+   1. der Punkt fährt hinüber (wie beim Einschalten), 2. er zieht sich zu einer Linie auseinander, Text blendet aus,
+   3. die Linie wandert an die Unterkante des Datumsfelds, 4. das Feld baut sich von der Linie nach oben auf, Rest blendet ein.
+   „Bewegung reduzieren“: sofort das Datumsfeld. */
+let chgAnim=false;
+async function chgEdit(fin,btn){
+ const show=()=>{S.chgEdit=fin;S.chgDate=TD();render();const i=$('chgd');if(i)i.focus({preventScroll:true})};
+ if(!btn||RM()||chgAnim||!btn.animate)return show();
+ chgAnim=true;const E2='cubic-bezier(.23,1,.32,1)',IO='cubic-bezier(.65,0,.35,1)',wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const tr=btn.querySelector('.sw-t');let dot=null;
+ try{
+  /* 1. Punkt fährt hinüber */
+  btn.classList.toggle('on');btn.classList.add('ce-run');await wait(170);
+  const t=tr.getBoundingClientRect(),b=btn.getBoundingClientRect(),on=btn.classList.contains('on');
+  const k={x:on?t.right-21:t.left+3,y:t.top+3,w:18,h:18},col=getComputedStyle(tr).backgroundColor;
+  dot=document.createElement('div');dot.className='ce-dot';Object.assign(dot.style,{left:k.x+'px',top:k.y+'px',width:k.w+'px',height:k.h+'px'});document.body.appendChild(dot);
+  btn.classList.add('ce-hide','ce-fade');
+  /* 2. Punkt wird zur Linie */
+  const L={x:b.left+14,y:b.top+b.height/2-1,w:b.width-28,h:2};
+  await dot.animate([{left:k.x+'px',top:k.y+'px',width:k.w+'px',height:k.h+'px',borderRadius:'9px',background:getComputedStyle(dot).backgroundColor},
+   {left:L.x+'px',top:L.y+'px',width:L.w+'px',height:L.h+'px',borderRadius:'1px',background:col}],{duration:220,easing:IO,fill:'forwards'}).finished;
+  Object.assign(dot.style,{left:L.x+'px',top:L.y+'px',width:L.w+'px',height:L.h+'px',borderRadius:'1px',background:col});
+  /* Datumsfeld vorbereiten (unsichtbar), Höhe weich vom Schalter auf das Feld */
+  S.chgEdit=fin;S.chgDate=TD();render();
+  const ed=document.querySelector('.chg-edit'),inp=$('chgd');if(!ed||!inp)throw 0;
+  ed.classList.add('ce-enter');const h1=ed.offsetHeight;
+  ed.animate([{height:b.height+'px'},{height:h1+'px'}],{duration:240,easing:E2});
+  const ir=inp.getBoundingClientRect(),T2={x:ir.left,y:ir.bottom-2,w:ir.width,h:2};
+  /* 3. Linie an die Unterkante des Feldes */
+  await dot.animate([{left:L.x+'px',top:L.y+'px',width:L.w+'px'},{left:T2.x+'px',top:T2.y+'px',width:T2.w+'px'}],{duration:220,easing:IO,fill:'forwards'}).finished;
+  /* 4. Feld baut sich von der Linie nach oben auf, Rest blendet ein */
+  ed.classList.remove('ce-enter');ed.classList.add('ce-build');inp.focus({preventScroll:true});
+  await dot.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).finished;dot.remove();dot=null;
+  await wait(120);ed.classList.remove('ce-build');
+ }catch(e){if(dot)dot.remove();if(S.chgEdit!==fin)show()}
+ finally{chgAnim=false;if(dot)dot.remove()}}
 function chgCancel(){S.chgEdit=null;S.chgDate='';render()}
 function handToggle(v){const d=v.hand==='done';
  return`<button class="toggle ${d?'on':''}" onclick="handModal('${v.fin}')" aria-pressed="${d}"><span class="sw-t"></span><span><b>${d?'Übergabe erledigt':v.hand==='open'?'Übergabe ausständig':'Übergabe: nicht erfasst'}</b><small>${d?`am ${fmt(v.handAt)} · zum Ändern tippen`:v.hand==='open'?'zum Erledigen tippen':'zum Festlegen tippen'}</small></span></button>`}
