@@ -21,6 +21,7 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/ansichten.js` | Dashboard, Fahrzeugliste, Fahrzeugansicht, Kalender, Probleme, Pickerl |
 | `js/einstellungen.js` | Impressum, Datenschutzerklärung, Einstellungen, Erinnerungs-E-Mails |
 | `js/scan.js` | FIN scannen und suchen |
+| `js/hofplan.js` | Hofplan: Bereiche und Stellplätze als Karte, Status je Fahrzeug, Rundgang-Route, Umparken per Antippen oder Ziehen (nutzt nur die Felder Bereich und Stellplatz) |
 | `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
 | `sw.js` | Service Worker: Offline-Betrieb und Updates |
 | `tools/reminder` | Versand der Erinnerungs-E-Mails (läuft über GitHub Actions) |
