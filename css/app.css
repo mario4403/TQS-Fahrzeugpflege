@@ -173,8 +173,6 @@ h2 .vrole{font-size:13px;vertical-align:5px}
 .rseg input{position:absolute;opacity:0;pointer-events:none}
 .rseg:has(input:checked){background:var(--sf);color:var(--ac);box-shadow:0 1px 3px var(--shadow)}
 .rseg:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:1px}
-:root[data-skin="petrol"] .rseg{border-radius:999px}
-:root[data-skin="petrol"] .rseg:has(input:checked){background:var(--acf);color:var(--on-acf)}
 .ntag{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:1px 7px 1px 5px;min-height:22px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--ac);font:600 12px/1 inherit;cursor:pointer;vertical-align:1px}
 .ntag svg{width:13px;height:13px}.ntag:hover{border-color:var(--ac);background:var(--acs)}
 fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:contents}fieldset.ro .panel{opacity:.72}
@@ -771,60 +769,6 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  :root[data-theme="light"] #tabbar button.on{color:var(--ac);background:var(--acs)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
-/* ===== Design „Petrol“ (Test) – Farben nach dem goldenen Schnitt: Main #24B2A7 · Accent #F2AA30 · Light #8FCFC9 · Dark #0E4440.
-   Nur aktiv mit <html data-skin="petrol">; ohne dieses Attribut gilt unverändert das klassische Design oben. ===== */
-:root[data-skin="petrol"]{
- --bg:#f3f8f7;--sf:#ffffff;--sf2:#f5faf9;--tx:#0b2422;--mu:#4a6663;--bd:#d9e8e5;
- --ac:#11827a;--acs:#dcf1ee;--on-ac:#ffffff;--acf:#24b2a7;--on-acf:#0b2422;
- --nav:#0e4440;--navtx:#b9d6d2;--navhi:#ffffff;--navac:#f2aa30;
- --ok:#11827a;--okb:#d8f0ed;--wa:#8f5600;--wab:#fdeccb;--ba:#c2413b;--bab:#fbe4e2;--gr:#4f6a67;--grb:#e9f3f1;
- --glass:#1d3a37;--shadow:rgba(11,36,34,.12);
- --sh1:0 1px 2px rgba(11,36,34,.05);--sh2:0 2px 6px rgba(11,36,34,.05),0 12px 30px rgba(11,36,34,.07);
- --f-disp:"Inter Tight",Inter,system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root[data-skin="petrol"]:not([data-theme="light"]){
- --bg:#0a1716;--sf:#112523;--sf2:#16302d;--tx:#e6f1ef;--mu:#9dbab6;--bd:#1f3b38;
- --ac:#24b2a7;--acs:#123734;--on-ac:#0b2422;--acf:#24b2a7;--on-acf:#0b2422;
- --nav:#0a201e;--navtx:#b9d6d2;--navac:#f2aa30;
- --ok:#5fd3c6;--okb:#123734;--wa:#f2aa30;--wab:#3a2a0c;--ba:#ff8a80;--bab:#3d1a19;--gr:#9dbab6;--grb:#16302d;--glass:#0a1716}}
-:root[data-skin="petrol"][data-theme="dark"]{
- --bg:#0a1716;--sf:#112523;--sf2:#16302d;--tx:#e6f1ef;--mu:#9dbab6;--bd:#1f3b38;
- --ac:#24b2a7;--acs:#123734;--on-ac:#0b2422;--acf:#24b2a7;--on-acf:#0b2422;
- --nav:#0a201e;--navtx:#b9d6d2;--navac:#f2aa30;
- --ok:#5fd3c6;--okb:#123734;--wa:#f2aa30;--wab:#3a2a0c;--ba:#ff8a80;--bab:#3d1a19;--gr:#9dbab6;--grb:#16302d;--glass:#0a1716}
-:root[data-skin="petrol"] h1,:root[data-skin="petrol"] h2{font-weight:800;letter-spacing:-.03em}
-:root[data-skin="petrol"] h3{font-weight:700;letter-spacing:-.015em}
-:root[data-skin="petrol"] .kpi b{font:800 32px/1.05 var(--f-disp);letter-spacing:-.035em}
-:root[data-skin="petrol"] .vc b{font-weight:700;letter-spacing:-.01em}
-:root[data-skin="petrol"] .btn{border-radius:999px;padding:9px 16px}
-:root[data-skin="petrol"] .btn.sm{padding:6px 12px}
-:root[data-skin="petrol"] .btn.p{background:var(--acf);border-color:var(--acf);color:var(--on-acf);font-weight:600}
-:root[data-skin="petrol"] .scanb{background:#f2aa30;color:#0b2422}
-:root[data-skin="petrol"] .scanb:hover{background:#f5b84e;color:#0b2422}
-:root[data-skin="petrol"] .panel{border-radius:22px;border-color:transparent;box-shadow:0 1px 0 var(--bd),0 10px 30px rgba(11,36,34,.05)}
-:root[data-skin="petrol"] .kpi{border-radius:22px;border-color:transparent;box-shadow:0 1px 0 var(--bd)}
-:root[data-skin="petrol"] input,:root[data-skin="petrol"] textarea{border-radius:12px}
-:root[data-skin="petrol"] select{border-radius:999px;padding-left:12px;padding-right:10px}
-:root[data-skin="petrol"] .seg,:root[data-skin="petrol"] .th-seg{border-radius:999px}
-:root[data-skin="petrol"] .seg button,:root[data-skin="petrol"] .th-seg button{border-radius:999px}
-:root[data-skin="petrol"] .th-seg button.on{background:var(--acf);color:var(--on-acf)}
-:root[data-skin="petrol"] .segs{border-radius:999px}
-:root[data-skin="petrol"] .segs button.on,:root[data-skin="petrol"] .chips button.on{background:var(--acf);border-color:var(--acf);color:var(--on-acf)}
-:root[data-skin="petrol"] .tag{border-radius:999px;padding:2px 9px}
-:root[data-skin="petrol"] .tabs button.on::after{height:3px;background:var(--acf)}
-:root[data-skin="petrol"] .nl a{border-radius:999px}
-:root[data-skin="petrol"] .nl a.on{background:#24b2a7;color:#0b2422;font-weight:600}
-:root[data-skin="petrol"] .nl a.on::before{display:none}
-:root[data-skin="petrol"] nav a.on{box-shadow:none}
-:root[data-skin="petrol"] .nl a.on svg{color:#0b2422}
-:root[data-skin="petrol"] .me{border-radius:18px}
-:root[data-skin="petrol"] #tabbar button.on{color:#0b2422;background:#24b2a7;border-radius:16px}
-:root[data-skin="petrol"] svg.mk>rect{fill:#11827a}
-:root[data-skin="petrol"] .toggle.on .sw-t{background:var(--acf);border-color:var(--acf)}
-/* Auto-Skizzen: nur die Konturen in Petrol, Füllfarben bleiben */
-:root[data-skin="petrol"] svg.car [stroke="#262626"]{stroke:#0e4440}
-@media (prefers-color-scheme:dark){:root[data-skin="petrol"]:not([data-theme=light]) svg.car [stroke="#262626"]{stroke:#8fcfc9}}
-:root[data-skin="petrol"][data-theme=dark] svg.car [stroke="#262626"]{stroke:#8fcfc9}
-
 /* ===== Handy: nichts ragt hinaus, kein unnötiges seitliches Wischen ===== */
 @media(max-width:760px){
  .vbar{grid-template-columns:minmax(0,1fr) repeat(4,44px)!important;gap:6px}
@@ -836,7 +780,6 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  .tabs button{padding:7px 12px;border-radius:999px;background:var(--grb);border-bottom:0;font-size:14px}
  .tabs button.on{background:var(--acs);color:var(--ac)}
  .tabs button.on::after{display:none}
- :root[data-skin="petrol"] .tabs button.on{background:var(--acf);color:var(--on-acf)}
  .set-tabs{margin:-4px 0 14px;padding:0 0 10px}
  .probw{overflow:visible!important}
  .probt,.probt tbody{display:block;width:100%}
@@ -858,213 +801,12 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  .bt-tab th,.bt-tab td{padding:8px 3px!important;font-size:12.5px}.bt-tab td svg{display:none}
 }
 
+/* Fahrzeugliste: „Neu|wagen“ ohne Lücke (die Lücke kam vom Flex-Abstand) */
+.chips.vt button{gap:0}.chips.vt .n{margin-left:6px}
 /* Fahrzeugliste: Haupt-Tabs am Handy als gleich breite Leiste */
 @media(max-width:760px){.chips.vt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chips.vt button{justify-content:center;min-height:40px;padding:6px 8px;white-space:nowrap}.chips.vt button.miss{grid-column:1/-1}.chips.vt .lg{display:none}.tools #fl{width:100%}}
 
-/* ===== Test-Designs nach den Moodboards: „Control Centre“, „Industrial“, „Kobalt“ =====
-   Aktiv mit <html data-skin="control|industrial|kobalt">. Schriften: die Moodboard-Schrift wird genutzt,
-   wenn sie auf dem Gerät installiert ist (z. B. Bahnschrift unter Windows), sonst die App-Schriften. */
-:root[data-skin="control"]{
- --bg:#eef0f2;--sf:#ffffff;--sf2:#f4f5f7;--tx:#202a35;--mu:#56616d;--bd:#d9dde2;
- --ac:#354452;--acs:#e3e7ec;--on-ac:#ffffff;--acf:#e1b76e;--on-acf:#202a35;
- --nav:#202a35;--navtx:#aab4be;--navhi:#ffffff;--navac:#e1b76e;
- --ok:#2f7a4f;--okb:#e2f1e7;--wa:#8a6414;--wab:#f8edd6;--ba:#bc5148;--bab:#f7e3e1;--gr:#56616d;--grb:#eceff2;
- --glass:#202a35;--shadow:rgba(32,42,53,.14);
- --f-disp:Bahnschrift,"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
- --f-body:"Source Sans 3","Source Sans Pro",Inter,system-ui,sans-serif}
-:root[data-skin="control"][data-theme="dark"]{
- --bg:#19212a;--sf:#202a35;--sf2:#283442;--tx:#f0f2f4;--mu:#a9b4bf;--bd:#354452;
- --ac:#e1b76e;--acs:#3a3527;--on-ac:#1a222b;--acf:#e1b76e;--on-acf:#1a222b;
- --nav:#151c24;--navtx:#a9b4bf;--navhi:#ffffff;--navac:#e1b76e;
- --ok:#74c995;--okb:#1e3529;--wa:#e1b76e;--wab:#3a3122;--ba:#e3796e;--bab:#3d2427;--gr:#a9b4bf;--grb:#283442;--glass:#151c24;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root[data-skin="control"]:not([data-theme="light"]){
- --bg:#19212a;--sf:#202a35;--sf2:#283442;--tx:#f0f2f4;--mu:#a9b4bf;--bd:#354452;
- --ac:#e1b76e;--acs:#3a3527;--on-ac:#1a222b;--acf:#e1b76e;--on-acf:#1a222b;
- --nav:#151c24;--navtx:#a9b4bf;--navac:#e1b76e;
- --ok:#74c995;--okb:#1e3529;--wa:#e1b76e;--wab:#3a3122;--ba:#e3796e;--bab:#3d2427;--gr:#a9b4bf;--grb:#283442;--glass:#151c24}}
-
-:root[data-skin="industrial"]{
- --bg:#e7e8e3;--sf:#fbfbf9;--sf2:#f1f1ed;--tx:#202723;--mu:#58615c;--bd:#d2d4cc;
- --ac:#273d35;--acs:#dde6e1;--on-ac:#ffffff;--acf:#c5a35d;--on-acf:#202723;
- --nav:#273d35;--navtx:#b7c6bf;--navhi:#ffffff;--navac:#c5a35d;
- --ok:#2f7a4f;--okb:#e0eee4;--wa:#80621c;--wab:#f2e9d1;--ba:#ad3830;--bab:#f4e0dd;--gr:#58615c;--grb:#e9eae4;
- --glass:#273d35;--shadow:rgba(32,39,35,.14);
- --f-disp:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
- --f-body:"IBM Plex Sans",Inter,system-ui,sans-serif}
-:root[data-skin="industrial"][data-theme="dark"]{
- --bg:#131916;--sf:#1a221e;--sf2:#212b26;--tx:#e7e8e3;--mu:#a2aca6;--bd:#2c3832;
- --ac:#c5a35d;--acs:#33301f;--on-ac:#202723;--acf:#c5a35d;--on-acf:#202723;
- --nav:#0f1512;--navtx:#a2aca6;--navhi:#ffffff;--navac:#c5a35d;
- --ok:#7cc79a;--okb:#1c3226;--wa:#d9b86c;--wab:#352d18;--ba:#e2786d;--bab:#3b2220;--gr:#a2aca6;--grb:#212b26;--glass:#0f1512;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root[data-skin="industrial"]:not([data-theme="light"]){
- --bg:#131916;--sf:#1a221e;--sf2:#212b26;--tx:#e7e8e3;--mu:#a2aca6;--bd:#2c3832;
- --ac:#c5a35d;--acs:#33301f;--on-ac:#202723;--acf:#c5a35d;--on-acf:#202723;
- --nav:#0f1512;--navtx:#a2aca6;--navac:#c5a35d;
- --ok:#7cc79a;--okb:#1c3226;--wa:#d9b86c;--wab:#352d18;--ba:#e2786d;--bab:#3b2220;--gr:#a2aca6;--grb:#212b26;--glass:#0f1512}}
-
-:root[data-skin="kobalt"]{
- --bg:#f5f5f2;--sf:#ffffff;--sf2:#f0f0ec;--tx:#1c2025;--mu:#5c626a;--bd:#e0e1dd;
- --ac:#244b88;--acs:#e3eaf5;--on-ac:#ffffff;--acf:#244b88;--on-acf:#ffffff;
- --nav:#1c2025;--navtx:#a3a8ad;--navhi:#ffffff;--navac:#6f9be0;
- --ok:#2d7a4e;--okb:#e2f1e7;--wa:#946500;--wab:#f8eed6;--ba:#b53c32;--bab:#f7e3e0;--gr:#5c626a;--grb:#ececea;
- --glass:#1c2025;--shadow:rgba(28,32,37,.14);
- --f-disp:Archivo,"Barlow Semi Condensed",system-ui,sans-serif;
- --f-body:"Public Sans",Inter,system-ui,sans-serif}
-:root[data-skin="kobalt"][data-theme="dark"]{
- --bg:#111316;--sf:#1a1d21;--sf2:#22262b;--tx:#f2f2ef;--mu:#a3a8ad;--bd:#2c3036;
- --ac:#7aa3e6;--acs:#1c2a42;--on-ac:#0d1422;--acf:#3d6bb8;--on-acf:#ffffff;
- --nav:#0c0e11;--navtx:#a3a8ad;--navhi:#ffffff;--navac:#7aa3e6;
- --ok:#77c897;--okb:#1b3326;--wa:#e0b45c;--wab:#352c19;--ba:#e7776c;--bab:#3c2220;--gr:#a3a8ad;--grb:#22262b;--glass:#0c0e11;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root[data-skin="kobalt"]:not([data-theme="light"]){
- --bg:#111316;--sf:#1a1d21;--sf2:#22262b;--tx:#f2f2ef;--mu:#a3a8ad;--bd:#2c3036;
- --ac:#7aa3e6;--acs:#1c2a42;--on-ac:#0d1422;--acf:#3d6bb8;--on-acf:#ffffff;
- --nav:#0c0e11;--navtx:#a3a8ad;--navac:#7aa3e6;
- --ok:#77c897;--okb:#1b3326;--wa:#e0b45c;--wab:#352c19;--ba:#e7776c;--bab:#3c2220;--gr:#a3a8ad;--grb:#22262b;--glass:#0c0e11}}
-
-/* Gemeinsam für die drei Test-Designs */
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) h1,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) h2{font-family:var(--f-disp)}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .chips button.on,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .segs button.on,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .th-seg button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .toggle.on .sw-t{background:var(--ac);border-color:var(--ac)}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .tabs button.on::after{background:var(--acf)}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .scanb{background:var(--acf);color:var(--on-acf)}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .scanb:hover{filter:brightness(1.06)}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) svg.mk>rect{fill:var(--ac)}
-/* Seitenleiste am PC bleibt in diesen Designs auch bei „Hell“ dunkel (wie in den Moodboards) */
-@media(min-width:761px){
- :root[data-skin="control"] nav{--nav:#202a35;--navtx:#aab4be;--navhi:#ffffff;--navac:#e1b76e;border-right:0;box-shadow:none}
- :root[data-skin="industrial"] nav{--nav:#273d35;--navtx:#b7c6bf;--navhi:#ffffff;--navac:#c5a35d;border-right:0;box-shadow:none}
- :root[data-skin="kobalt"] nav{--nav:#1c2025;--navtx:#a3a8ad;--navhi:#ffffff;--navac:#6f9be0;border-right:0;box-shadow:none}
- :root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a:hover{background:rgba(255,255,255,.07);color:var(--navhi)}
- :root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.sub.on,:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.sub.site.on{background:rgba(255,255,255,.07);color:var(--navhi)}
-}
-:root[data-skin="control"] .nl a.on,:root[data-skin="industrial"] .nl a.on{background:var(--navac);color:#1c2420;font-weight:600}
-:root[data-skin="control"] .nl a.on svg,:root[data-skin="industrial"] .nl a.on svg{color:#1c2420}
-:root[data-skin="kobalt"] .nl a.on{background:#244b88;color:#ffffff;font-weight:600}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.on::before{display:none}
-@media(max-width:760px){:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.on{color:var(--on-ac);background:var(--ac)}:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) .nl a.on svg{color:var(--on-ac)}}
-:root:is([data-skin="control"],[data-skin="industrial"],[data-skin="kobalt"]) #tabbar button.on{color:var(--on-ac);background:var(--ac);border-radius:12px}
-/* Control Centre: kantige Leiste, bernsteinfarbene Hauptaktionen */
-:root[data-skin="control"] .panel,:root[data-skin="control"] .kpi{border-radius:10px}
-:root[data-skin="control"] .btn{border-radius:6px}
-:root[data-skin="control"] .btn.p{background:var(--acf);border-color:var(--acf);color:var(--on-acf);font-weight:600}
-:root[data-skin="control"] h2,:root[data-skin="control"] h3{letter-spacing:.01em}
-/* Industrial: wenig Rundung, Grün als Hauptfarbe, Messing für Akzente */
-:root[data-skin="industrial"] .panel,:root[data-skin="industrial"] .kpi{border-radius:6px;box-shadow:none}
-:root[data-skin="industrial"] .btn,:root[data-skin="industrial"] input,:root[data-skin="industrial"] select,:root[data-skin="industrial"] textarea{border-radius:4px}
-:root[data-skin="industrial"] .chips button,:root[data-skin="industrial"] .tag{border-radius:4px}
-:root[data-skin="industrial"] h2{text-transform:none;letter-spacing:.005em}
-/* Kobalt: klar und ruhig, feine Linien */
-:root[data-skin="kobalt"] .panel,:root[data-skin="kobalt"] .kpi{border-radius:8px;box-shadow:0 1px 2px rgba(28,32,37,.05)}
-:root[data-skin="kobalt"] .btn,:root[data-skin="kobalt"] input,:root[data-skin="kobalt"] select,:root[data-skin="kobalt"] textarea{border-radius:6px}
-:root[data-skin="kobalt"] .chips button{border-radius:6px}
-
-/* ===== Startseite je nach Test-Design ===== */
-.kpis.cc-k,.kpis.in-k,.kpis.ko-k{grid-template-columns:repeat(4,minmax(0,1fr))}
-/* Control Centre */
-.cc-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:12px;margin-bottom:16px}
-.cc-alarm{display:flex;align-items:center;gap:20px;padding:20px 22px;flex-wrap:wrap;border-left:4px solid var(--ba)!important}
-.cc-big{display:flex;align-items:center;gap:14px;flex:1 1 220px;min-width:0}
-.cc-ic svg{width:34px;height:34px;color:var(--ba)}
-.cc-big b{font:700 56px/1 var(--f-disp);color:var(--ba);letter-spacing:-.02em}
-.cc-big span{font:600 18px/1.2 var(--f-disp);max-width:12ch}
-.cc-go{min-height:48px;padding:0 20px;font-size:15px}
-.cc-k .kpi b{font-size:30px}
-.cc-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-.cc-dw{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.cc-ring{width:150px;height:150px;flex:none}
-.cc-rn{font:700 22px var(--f-disp);fill:var(--tx)}
-.cc-rl{font:500 8px var(--f-body);fill:var(--mu)}
-.cc-leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1 1 140px;font-size:14px}
-.cc-leg li{display:flex;align-items:center;gap:8px}
-.cc-leg i{width:11px;height:11px;border-radius:3px;flex:none}
-.cc-leg b{margin-left:auto;font-variant-numeric:tabular-nums}
-/* Industrial */
-.in-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:28px 30px;margin-bottom:12px;overflow:hidden}
-.in-tx{display:flex;flex-direction:column;gap:10px;min-width:0}
-.in-hero h2{margin:0;font:700 clamp(30px,3.4vw,42px)/1.05 var(--f-disp)}
-.in-hero h2::after{content:"";display:block;width:64px;height:4px;margin-top:12px;background:linear-gradient(90deg,var(--ac) 0 50%,var(--acf) 50% 100%)}
-.in-hero p{margin:0;color:var(--mu);font-size:15px}
-.in-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.in-btns .btn{min-height:44px;padding:0 18px}
-.in-sec{background:var(--acf);border-color:var(--acf);color:var(--on-acf);font-weight:600}
-.in-car{display:flex;justify-content:center}
-.in-car svg.car,.in-car img.car{width:100%;max-width:380px;height:auto;border-radius:6px}
-.in-k .kpi.ba:not(.zero){background:var(--bab);border-color:color-mix(in srgb,var(--ba) 35%,transparent)}
-.in-k{margin-bottom:16px}
-/* Kobalt */
-.ko-head{margin-bottom:6px}
-.ko-k{margin-bottom:16px}
-.ko-k .kpi b{font-size:28px}
-.ko-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-.ko-tour{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;min-height:170px;padding:22px;border:0;border-radius:8px;background:#1c2025;color:#fff;font:inherit;text-align:left;cursor:pointer;overflow:hidden}
-.ko-tour:hover{filter:brightness(1.08)}
-.ko-car{position:absolute;right:-10px;top:10px;width:62%;opacity:.9}
-.ko-car svg.car,.ko-car img.car{width:100%;height:auto}
-.ko-t{position:relative;display:flex;flex-direction:column;gap:4px;font:700 24px/1.1 var(--f-disp)}
-.ko-t small{font:500 13px var(--f-body);color:#a3a8ad}
-.ko-arr{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--acf);color:#fff;flex:none}
-.ko-arr svg{width:18px;height:18px}
-.ko-ql{display:flex;flex-direction:column}
-.ko-ql button{display:flex;align-items:center;gap:12px;padding:12px 16px;border:0;border-top:1px solid var(--bd);background:none;color:var(--tx);font:inherit;font-size:14px;cursor:pointer;text-align:left}
-.ko-ql button:first-child{border-top:0}
-.ko-ql button:hover{background:var(--sf2)}
-.ko-ql button span{flex:1}
-.ko-ql button svg{width:18px;height:18px;color:var(--mu)}
-@media(max-width:900px){.cc-top,.cc-grid,.ko-row,.in-hero{grid-template-columns:minmax(0,1fr)}.in-car{display:none}}
-@media(max-width:760px){.kpis.cc-k,.kpis.in-k,.kpis.ko-k{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-big b{font-size:44px}.cc-alarm{padding:16px}.cc-go{width:100%;justify-content:center}.in-hero{padding:20px}.in-btns .btn{flex:1 1 auto;justify-content:center}.ko-tour{min-height:150px}.ko-car{width:44%;top:8px;right:8px}}
-
-/* ===== Test-Designs: alle Seiten ===== */
-/* --- Control Centre: "//"-Markierungen, dunkle Tabellen, kantige Status --- */
-:root[data-skin="control"] .ph h3{text-transform:uppercase;letter-spacing:.06em;font-size:14px;font-family:var(--f-disp)}
-:root[data-skin="control"] .ph h3::before{content:"//";color:var(--acf);margin-right:8px;font-weight:800;letter-spacing:-.06em}
-:root[data-skin="control"] .head h2{text-transform:none}
-:root[data-skin="control"] .pill{border-radius:4px;font-weight:600}
-:root[data-skin="control"] .tag{border-radius:4px}
-:root[data-skin="control"] th{background:var(--sf2);letter-spacing:.08em}
-:root[data-skin="control"] .tabs button.on{color:var(--acf);border-bottom-color:var(--acf)}
-:root[data-skin="control"] .tabs{background:var(--sf2)}
-:root[data-skin="control"] .vhero{border-bottom:1px solid var(--bd)}
-:root[data-skin="control"] .chips.vt button,:root[data-skin="control"] .pf-seg button{border-radius:4px}
-:root[data-skin="control"] .tl li{border-left:3px solid transparent}
-:root[data-skin="control"] .tl li:hover{border-left-color:var(--acf)}
-:root[data-skin="control"] .tloc{font-family:var(--f-disp);text-transform:uppercase;letter-spacing:.06em;font-size:14px}
-:root[data-skin="control"] .tloc svg{color:var(--acf)}
-/* --- Industrial: grüne Kopfleisten, kompakte Zeilen, eckig --- */
-:root[data-skin="industrial"] .panel>.ph{background:var(--ac);border-bottom:0;border-radius:6px 6px 0 0;padding:10px 14px}
-:root[data-skin="industrial"] .panel>.ph h3{color:var(--on-ac);text-transform:uppercase;letter-spacing:.06em;font-size:13.5px;font-family:var(--f-disp)}
-:root[data-skin="industrial"] .panel>.ph .muted{color:color-mix(in srgb,var(--on-ac) 72%,transparent)}
-:root[data-skin="industrial"] .panel>.ph .btn{background:transparent;color:var(--on-ac);border-color:color-mix(in srgb,var(--on-ac) 40%,transparent)}
-:root[data-skin="industrial"] .panel>.ph .btn:hover{background:color-mix(in srgb,var(--on-ac) 12%,transparent)}
-:root[data-skin="industrial"] .panel>.ph .pf-seg{background:color-mix(in srgb,var(--on-ac) 14%,transparent)}
-:root[data-skin="industrial"] .panel>.ph .pf-seg button{color:var(--on-ac)}
-:root[data-skin="industrial"] .panel>.ph .pf-seg button.on{background:var(--acf);color:var(--on-acf)}
-:root[data-skin="industrial"] .pill{border-radius:3px;font-weight:600}
-:root[data-skin="industrial"] .tag{border-radius:3px;text-transform:uppercase;letter-spacing:.04em}
-:root[data-skin="industrial"] th{background:var(--sf2);color:var(--tx);border-bottom:2px solid var(--bd)}
-:root[data-skin="industrial"] .fleet td{padding-top:7px;padding-bottom:7px}
-:root[data-skin="industrial"] .tabs{gap:6px;padding:10px 12px;border-bottom:1px solid var(--bd)}
-:root[data-skin="industrial"] .tabs button{border:1px solid var(--bd);border-radius:4px;padding:8px 12px;background:var(--sf)}
-:root[data-skin="industrial"] .tabs button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
-:root[data-skin="industrial"] .tabs button.on::after{display:none}
-:root[data-skin="industrial"] .tabs button .c{color:inherit}
-:root[data-skin="industrial"] .head h2{text-transform:uppercase;letter-spacing:.02em}
-:root[data-skin="industrial"] .head h2 .eye{color:var(--acf)}
-:root[data-skin="industrial"] .tl li{border-radius:0}
-:root[data-skin="industrial"] .tloc{background:var(--ac);color:var(--on-ac);padding:8px 12px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em;font-size:13px}
-:root[data-skin="industrial"] .tloc .muted,:root[data-skin="industrial"] .tloc svg{color:var(--acf)}
-/* --- Kobalt: luftig, feine Linien, Karten in der Fahrzeugliste --- */
-:root[data-skin="kobalt"] .ph{border-bottom-color:transparent;padding-bottom:6px}
-:root[data-skin="kobalt"] .ph h3{font-weight:700;font-size:16px}
-:root[data-skin="kobalt"] .pill{border-radius:999px}
-:root[data-skin="kobalt"] th{background:transparent;border-bottom:1px solid var(--bd)}
-:root[data-skin="kobalt"] .tabs{padding:0 16px;gap:18px}
-:root[data-skin="kobalt"] .tabs button{padding:12px 0 10px}
-:root[data-skin="kobalt"] .tabs button.on{color:var(--ac);border-bottom-width:2px}
-:root[data-skin="kobalt"] .head h2{font-weight:700;letter-spacing:-.01em}
-.ko-cnt{display:block;margin-top:6px;font:500 15px var(--f-body);color:var(--mu)}
-.ko-cnt b{font:700 34px/1 var(--f-disp);color:var(--tx);margin-right:6px;vertical-align:-4px}
-:root[data-skin="kobalt"] .tloc{font-weight:700}
-:root[data-skin="kobalt"] .tv{border-radius:8px}
+/* Info-Leiste in der Fahrzeugansicht und Fortschritt im Rundgang (nur im Design „Neu“ eingeblendet) */
 /* --- Info-Leiste in der Fahrzeugansicht (alle drei Test-Designs) --- */
 .vstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 16px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);overflow:hidden}
 .vstrip>div{display:flex;align-items:center;gap:10px;padding:12px 14px;border-left:1px solid var(--bd);min-width:0}
@@ -1073,55 +815,11 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .vstrip span{display:flex;flex-direction:column;font-size:12px;color:var(--mu);min-width:0}
 .vstrip b{font-size:14.5px;color:var(--tx);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vstrip b.od{color:var(--ba)}
-:root[data-skin="control"] .vstrip{border-radius:6px}:root[data-skin="control"] .vstrip svg{color:var(--acf)}
-:root[data-skin="industrial"] .vstrip{border-radius:4px;background:var(--sf)}:root[data-skin="industrial"] .vstrip svg{color:var(--ac)}
-:root[data-skin="kobalt"] .vstrip{background:transparent}:root[data-skin="kobalt"] .vstrip svg{color:var(--ac)}
 @media(max-width:760px){.vstrip{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 12px 12px}.vstrip>div:nth-child(3){border-left:0}.vstrip>div:nth-child(n+3){border-top:1px solid var(--bd)}}
 /* --- Rundgang: Fortschritt und Abschluss --- */
 .tprog{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;margin:0 0 14px}
 .tp-h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.tp-h span{color:var(--mu);font-variant-numeric:tabular-nums}
 .tp-bar{height:8px;border-radius:99px;background:var(--sf2);overflow:hidden}.tp-bar i{display:block;height:100%;background:var(--acf);border-radius:99px}
-:root[data-skin="industrial"] .tp-bar i{background:linear-gradient(90deg,var(--ac),var(--acf))}
-:root[data-skin="industrial"] .tprog,:root[data-skin="industrial"] .tp-bar,:root[data-skin="industrial"] .tp-bar i{border-radius:3px}
-:root[data-skin="kobalt"] .tp-bar{height:4px}:root[data-skin="kobalt"] .tp-bar i{background:var(--ac)}
 .tfin{display:flex;justify-content:center;margin:18px 0 6px}
 .tfin .btn{min-height:48px;padding:0 26px;font-size:15px}
-:root[data-skin="control"] .tfin .btn{background:var(--acf);border-color:var(--acf);color:var(--on-acf)}
-:root[data-skin="kobalt"] .tfin{display:none}
 @media(max-width:760px){.tfin .btn{width:100%;justify-content:center}}
-/* --- Kalender --- */
-:root[data-skin="control"] #main[data-view="cal"] .t,:root[data-skin="industrial"] #main[data-view="cal"] .t{outline:2px solid var(--acf);outline-offset:-2px}
-@media(min-width:761px){
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet,:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tbody{display:block}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr:first-child{display:none}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .panel:has(.fleet) .scroll{overflow:visible}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);column-gap:12px;row-gap:3px;align-items:start;padding:12px 14px;border-bottom:1px solid var(--bd)}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:last-child{border-bottom:0}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl td{display:block;min-width:0;padding:0;border:0;white-space:normal;text-align:left;background:none!important}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-img{grid-column:1;grid-row:1/span 3;width:auto;padding:0;align-self:center}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td .car,:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td svg.car{width:100%;height:auto;aspect-ratio:520/240}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-name{grid-column:2;grid-row:1}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-name b{font-size:15.5px;line-height:1.25}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-name .muted{font-size:12.5px}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-fin{grid-column:2;grid-row:2;font-size:11px;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-dash{display:none}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-loc:empty{display:none!important}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-loc{grid-column:2;grid-row:3;font-size:13px;line-height:1.35}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-col{display:none!important}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-in{grid-column:1;grid-row:4;font-size:12.5px;color:var(--mu);margin-top:6px}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-tr{display:block!important;grid-column:2;grid-row:4;font-size:12.5px;color:var(--mu);margin-top:4px}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-trd,:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-sw{display:none}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nx{grid-column:1/-1;grid-row:5;font-size:13.5px;line-height:1.5;margin-top:2px}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nt{grid-column:1/-1;grid-row:6;max-width:none;min-width:0;display:flex!important;align-items:center;gap:6px;margin-top:4px;font-size:13px}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nt .f-ns{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-nt:not(:has(.ntag)){display:none!important}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-hd{grid-column:1/-1;grid-row:7;font-size:12.5px;color:var(--mu);margin-top:4px}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet td.f-hd:has(.f-dash){display:none!important}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet .f-l{display:inline}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:active{background:var(--sf2)}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tbody{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;padding:14px}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl{border:1px solid var(--bd)!important;border-radius:8px;background:var(--sf);padding:14px 16px;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:last-child{border-bottom:1px solid var(--bd)}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tr.cl:hover{border-color:var(--ac)!important}
-:root[data-skin="kobalt"] #main[data-view="veh_l"] .fleet tbody tr:hover td{background:none}
-}

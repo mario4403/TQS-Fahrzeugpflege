@@ -10,7 +10,8 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | --- | --- |
 | `index.html` | Seitengerüst, Anmeldebildschirm, Firebase-Konfiguration, Versionsnummer, lädt CSS und JS |
 | `css/schriften.css` | Schriften, lokal ausgeliefert aus `fonts/` |
-| `css/app.css` | Gestaltung: Farben (hell/dunkel, Designs Klassisch/Petrol), Layout, Handy-Ansicht |
+| `css/app.css` | Gestaltung: Farben (hell/dunkel), Layout, Handy-Ansicht – Design „Klassisch“ |
+| `css/neo.css` | Test-Design „Neu“: eigene Tokens (Farben, Radien, Schrift Figtree) und Komponenten, nur aktiv mit `data-skin="neo"` |
 | `js/basis.js` | Helfer, Symbole, Fahrzeugskizzen, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
 | `js/konto.js` | Anmeldung, Autohäuser, Demo, Sitzung, Abos, Fehlerberichte, Auswertung, Ersteinrichtung |
 | `js/verwaltung.js` | Mitarbeiterverwaltung, Entwickler-Bereich, Excel-Export, Kundenübersicht |

@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* Erscheinungsbild vor dem ersten Zeichnen setzen (kein Aufflackern) */
 (function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}})();
-/* Design-Variante: klassisch (Standard) oder „petrol“ (Test). Umschalten in Einstellungen → Allgemein oder per ?design=petrol / ?design=klassisch */
-(function(){var k='klassisch',ok=['klassisch','petrol','control','industrial','kobalt'];try{var q=new URLSearchParams(location.search).get('design');if(ok.indexOf(q)>=0)localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
+/* Design-Variante: klassisch (Standard) oder „neo“ (Test). Umschalten in Einstellungen → Allgemein oder per ?design=neo / ?design=klassisch */
+(function(){var k='klassisch',ok=['klassisch','neo'];try{var q=new URLSearchParams(location.search).get('design');if(ok.indexOf(q)>=0)localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
  if(k!=='klassisch'&&ok.indexOf(k)>=0){document.documentElement.setAttribute('data-skin',k)}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -43,8 +43,9 @@ const firebaseConfig = {
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="de_AT">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/schriften.css?v=31">
-<link rel="stylesheet" href="css/app.css?v=31">
+<link rel="stylesheet" href="css/schriften.css?v=32">
+<link rel="stylesheet" href="css/app.css?v=32">
+<link rel="stylesheet" href="css/neo.css?v=32">
 
 </head>
 <body>
@@ -112,16 +113,16 @@ const firebaseConfig = {
 <div id="toast" hidden></div>
 <div id="offl" hidden><span class="dot"></span><span>Offline: Änderungen werden gespeichert und übertragen, sobald wieder Netz da ist.</span></div>
 
-<script>const APPV='31'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
-<script src="js/basis.js?v=31"></script>
-<script src="js/konto.js?v=31"></script>
-<script src="js/verwaltung.js?v=31"></script>
-<script src="js/fahrzeuge.js?v=31"></script>
-<script src="js/import.js?v=31"></script>
-<script src="js/pdf.js?v=31"></script>
-<script src="js/ansichten.js?v=31"></script>
-<script src="js/einstellungen.js?v=31"></script>
-<script src="js/scan.js?v=31"></script>
-<script src="js/start.js?v=31"></script>
+<script>const APPV='32'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
+<script src="js/basis.js?v=32"></script>
+<script src="js/konto.js?v=32"></script>
+<script src="js/verwaltung.js?v=32"></script>
+<script src="js/fahrzeuge.js?v=32"></script>
+<script src="js/import.js?v=32"></script>
+<script src="js/pdf.js?v=32"></script>
+<script src="js/ansichten.js?v=32"></script>
+<script src="js/einstellungen.js?v=32"></script>
+<script src="js/scan.js?v=32"></script>
+<script src="js/start.js?v=32"></script>
 </body>
 </html>
