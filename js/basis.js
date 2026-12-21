@@ -276,3 +276,11 @@ let tT;function toast(m,undo){const t=$('toast');t.innerHTML='';const s=document
  if(undo){const b=document.createElement('button');b.className='undo';b.textContent='Rückgängig';b.onclick=async()=>{t.hidden=true;clearTimeout(tT);try{await undo()}catch(e){toast('Rückgängig nicht möglich.')}};t.appendChild(b)}
  t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,undo?8000:3600)}
 
+
+/* ---------- Eingabelänge ----------
+   Alle einzeiligen Textfelder (Text, Suche, Telefon) nehmen höchstens 35 Zeichen an – auch solche, die erst später
+   in Fenstern erscheinen. Ausgenommen: E-Mail, Passwort, Zahlen/Datum und mehrzeilige Felder (Notizen, Beschreibungen).
+   Felder mit kleinerer Grenze (Code, Baujahr) behalten ihre. */
+const TXT_MAX=35;
+function capInputs(){document.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=tel]').forEach(i=>{const m=+i.getAttribute('maxlength')||0;if(!m||m>TXT_MAX)i.maxLength=TXT_MAX})}
+(()=>{let q=0;const run=()=>{q=0;capInputs()};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',capInputs)})();

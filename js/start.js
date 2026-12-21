@@ -75,7 +75,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelec
 /* „Fahrzeug hinzufügen“ mit Menü: anlegen, scannen, Liste importieren */
 const addBtn=()=>`<div class="split"><button class="btn p" onclick="vehModal()">${IC.plus} Fahrzeug hinzufügen</button>${dd(IC.chevd,[[IC.plus,'Fahrzeug anlegen','vehModal()'],[IC.scan,'FIN scannen','scanModal()'],'-',[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()']],{b:'p',title:'Weitere Möglichkeiten zum Hinzufügen'})}</div>`;
 function siteModal(){if(DEMO)return toast('In der Demo-Version gibt es nur einen Standort.');if(needAdmin())return;modal(`<header><div style="flex:1"><h3>Standort hinzufügen</h3><span class="muted">z. B. ein weiterer Betrieb oder eine Filiale</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
- <div class="sb"><label class="f">Name des Standorts<input id="sitn" placeholder="z. B. Salzburg" maxlength="40" onkeydown="if(event.key==='Enter')saveSite()"></label>
+ <div class="sb"><label class="f">Name des Standorts<input id="sitn" placeholder="z. B. Salzburg" maxlength="35" onkeydown="if(event.key==='Enter')saveSite()"></label>
  <p class="hint">Der neue Standort startet leer: Dashboard, Fahrzeuge und Maßnahmen zeigen dann nur seine Fahrzeuge. Die Fahrzeuge der anderen Standorte bleiben gespeichert und sind jederzeit über „Standort“ oder „Alle Standorte“ erreichbar.</p><p class="msg err" id="siterr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="sitsv" onclick="saveSite()">Standort anlegen</button></footer>`);setTimeout(()=>$('sitn')&&$('sitn').focus(),50)}
 async function saveSite(){const n=$('sitn').value.trim().replace(/\s+/g,' '),L=SITES();if(!n)return $('siterr').textContent='Bitte einen Namen eingeben.';
@@ -83,7 +83,7 @@ async function saveSite(){const n=$('sitn').value.trim().replace(/\s+/g,' '),L=S
  try{await db.doc('settings/cfg').set({sites:[...L,n]},{merge:true})}catch(e){return $('siterr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
  S.cfg={...S.cfg,sites:[...L,n]};log('',`Standort angelegt: ${n}`);closeM();S.view='dash';setSite(n,true);toast(`Standort „${n}“ angelegt – jetzt kannst du hier Fahrzeuge eintragen.`)}
 function siteRenModal(i){const L=SITES(),o=L[i];modal(`<header><div style="flex:1"><h3>Standort umbenennen</h3><span class="muted">${E(o)}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
- <div class="sb"><label class="f">Neuer Name<input id="sitn" value="${E(o)}" maxlength="40" onkeydown="if(event.key==='Enter')saveSiteRen(${i})"></label><p class="msg err" id="siterr"></p></div>
+ <div class="sb"><label class="f">Neuer Name<input id="sitn" value="${E(o)}" maxlength="35" onkeydown="if(event.key==='Enter')saveSiteRen(${i})"></label><p class="msg err" id="siterr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="sitsv" onclick="saveSiteRen(${i})">Speichern</button></footer>`)}
 async function saveSiteRen(i){if(needAdmin())return;const L=SITES(),o=L[i],n=$('sitn').value.trim().replace(/\s+/g,' ');if(!n||n===o)return closeM();
  if(n==='*'||L.some((x,j)=>j!==i&&x.toLowerCase()===n.toLowerCase()))return $('siterr').textContent='Diesen Standort gibt es schon.';
