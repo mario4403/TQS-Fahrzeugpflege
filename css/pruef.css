@@ -264,7 +264,7 @@
 :root[data-skin="pruef"] .fleet-p tr.cl:hover td.f-go svg{opacity:1;transform:none}
 :root[data-skin="pruef"] .ftp .tfoot{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid var(--bd);background:var(--sf2);font-size:12px;color:var(--mu)}
 @media(min-width:761px) and (max-width:1360px){:root[data-skin="pruef"] .fleet-p .h-nt,:root[data-skin="pruef"] .fleet-p td.f-nt{display:none}}
-@media(min-width:761px) and (max-width:1120px){:root[data-skin="pruef"] .fleet-p tr.fgrp{display:none}:root[data-skin="pruef"] .fleet-p td.f-fin,:root[data-skin="pruef"] .fleet-p tr.fh th:nth-child(3){display:none}.kbar{grid-template-columns:1fr 1fr}.kbar .k:nth-child(3){border-left:0}.kbar .k:nth-child(n+3){border-top:1px solid var(--bd)}}
+@media(min-width:761px) and (max-width:1120px){:root[data-skin="pruef"] .fleet-p tr.fgrp{display:none}:root[data-skin="pruef"] .fleet-p td.f-in,:root[data-skin="pruef"] .fleet-p tr.fh th:nth-child(7){display:none}:root[data-skin="pruef"] .fleet-p .vsp{display:none}:root[data-skin="pruef"] .fleet-p td.f-name{min-width:170px}:root[data-skin="pruef"] .fleet-p td,:root[data-skin="pruef"] .fleet-p tr.fh th{padding-left:8px;padding-right:8px}.nxt .tt{max-width:190px}.kbar{grid-template-columns:1fr 1fr}.kbar .k:nth-child(3){border-left:0}.kbar .k:nth-child(n+3){border-top:1px solid var(--bd)}}
 
 /* ===== Handy ===== */
 @media(max-width:760px){
@@ -313,7 +313,7 @@
  :root[data-skin="pruef"] .fleet-p tr.cl{display:grid;grid-template-columns:64px minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--row)}
  :root[data-skin="pruef"] .fleet-p tr.cl:last-child{border-bottom:0}
  :root[data-skin="pruef"] .fleet-p tr.cl td{display:block;padding:0;border:0;min-width:0;background:none!important;box-shadow:none!important}
- :root[data-skin="pruef"] .fleet-p td.f-img{grid-column:1;grid-row:1/span 2;align-self:start;width:auto;margin-top:1px}
+ :root[data-skin="pruef"] .fleet-p td.f-img{grid-column:1;align-self:start;width:auto;margin-top:1px}
  :root[data-skin="pruef"] .fleet-p td.f-img .car,:root[data-skin="pruef"] .fleet-p td.f-img svg.car{width:64px}
  :root[data-skin="pruef"] .fleet-p td.f-img img.photo{width:64px;height:40px}
  :root[data-skin="pruef"] .fleet-p td.f-name{grid-column:2;grid-row:1;min-width:0}
@@ -322,21 +322,27 @@
  :root[data-skin="pruef"] .fleet-p td.f-name .f-sub .sw{display:inline-block;vertical-align:-1px;margin-right:5px}
  :root[data-skin="pruef"] .fleet-p td.f-loc{grid-column:3;grid-row:1;text-align:right;align-self:start}
  :root[data-skin="pruef"] .fleet-p td.f-loc .f-sub{justify-content:flex-end;font-size:11.5px;margin-top:3px}
- :root[data-skin="pruef"] .fleet-p td.f-nx{grid-column:2/-1;grid-row:2}
+ :root[data-skin="pruef"] .fleet-p td.f-nx{grid-column:2/-1}
  .nxt{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;width:100%}
  .nxt .tt{flex:0 1 auto;max-width:none;min-width:0;font-size:13.5px}
  .nxt .st{flex:none}.nxt .st-d{display:none}
- :root[data-skin="pruef"] .fleet-p td.f-v{grid-column:2;grid-row:3;text-align:left;display:flex!important;align-items:center;gap:8px}
+ :root[data-skin="pruef"] .fleet-p td.f-v{grid-column:2;text-align:left;display:flex!important;align-items:center;gap:8px}
  :root[data-skin="pruef"] .fleet-p td.f-v .vsp{display:none}
  :root[data-skin="pruef"] .fleet-p td.f-v .vlt b{min-width:0;text-align:left;font-size:13px}
  :root[data-skin="pruef"] .fleet-p td.f-v .vlt::before{content:"12V";font-size:11.5px;color:var(--mu);font-weight:500}
  :root[data-skin="pruef"] .fleet-p td.f-v .vchg{margin:0}
  :root[data-skin="pruef"] .fleet-p td.f-v:has(.vlt.na):not(:has(.vchg)){display:none!important}
- :root[data-skin="pruef"] .fleet-p td.f-hd{grid-column:3;grid-row:3;text-align:right}
+ :root[data-skin="pruef"] .fleet-p td.f-hd{grid-column:3;text-align:right}
  :root[data-skin="pruef"] .fleet-p td.f-hd:has(.hp.na){display:none!important}
  :root[data-skin="pruef"] .fleet-p td.f-v:has(.vlt.na):not(:has(.vchg))+td+td+td.f-hd{grid-column:2/-1;text-align:left}
- :root[data-skin="pruef"] .fleet-p td.f-fin,:root[data-skin="pruef"] .fleet-p td.f-in,:root[data-skin="pruef"] .fleet-p td.f-tr,:root[data-skin="pruef"] .fleet-p td.f-go{display:none!important}
- :root[data-skin="pruef"] .fleet-p td.f-nt{grid-column:2;grid-row:3;justify-self:end;max-width:none}
+ :root[data-skin="pruef"] .fleet-p td.f-in,:root[data-skin="pruef"] .fleet-p td.f-tr,:root[data-skin="pruef"] .fleet-p td.f-go{display:none!important}
+ /* FIN bleibt am Handy sichtbar (Zeile 2, unter dem Namen); dafür Ausstattung/Farbe ausgeblendet */
+ :root[data-skin="pruef"] .fleet-p td.f-name .f-sub{display:none}
+ :root[data-skin="pruef"] .fleet-p td.f-fin{grid-column:2/-1;grid-row:2;margin-top:-3px}
+ :root[data-skin="pruef"] .fleet-p td.f-fin .fin-p{font-size:12.5px;color:var(--mu)}:root[data-skin="pruef"] .fleet-p td.f-fin .fin-p b{color:var(--tx);font-weight:600}
+ :root[data-skin="pruef"] .fleet-p td.f-nx{grid-row:3}:root[data-skin="pruef"] .fleet-p td.f-v,:root[data-skin="pruef"] .fleet-p td.f-hd,:root[data-skin="pruef"] .fleet-p td.f-nt{grid-row:4}
+ :root[data-skin="pruef"] .fleet-p td.f-img{grid-row:1/span 3}
+ :root[data-skin="pruef"] .fleet-p td.f-nt{grid-column:2;justify-self:end;max-width:none}
  :root[data-skin="pruef"] .fleet-p td.f-nt .f-ns{display:none}:root[data-skin="pruef"] .fleet-p td.f-nt .ntag{margin:0}
  :root[data-skin="pruef"] .fleet-p td.f-nt:not(:has(.ntag)){display:none!important}
  :root[data-skin="pruef"] .ftp .tfoot{font-size:11.5px}
@@ -382,7 +388,8 @@
  .kbar.kbar-d .kd{display:flex!important;height:26px}.kbar .kd em{font-size:9px}.kbar .kd em:not(.x){display:none}
  .kbar.kbar-d .k:nth-child(2){border-left:1px solid var(--bd)}
  :root[data-skin="pruef"] .dash>section.panel:has(.vg){display:none}
- :root[data-skin="pruef"] .vgp .t2,:root[data-skin="pruef"] .ngh .t2,:root[data-skin="pruef"] .ngh .pill,:root[data-skin="pruef"] .tl li .t2,:root[data-skin="pruef"] .tv .t2 .mono{display:none}
+ :root[data-skin="pruef"] .vgp .t2>:not(.mono),:root[data-skin="pruef"] .ngh .t2>:not(.mono),:root[data-skin="pruef"] .ngh .pill,:root[data-skin="pruef"] .tl li .t2{display:none}
+ :root[data-skin="pruef"] .vgp .t2 .mono,:root[data-skin="pruef"] .ngh .t2 .mono{font-size:12px}
  :root[data-skin="pruef"] .vgp summary,:root[data-skin="pruef"] .ngh{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}
  :root[data-skin="pruef"] .vgp .thumb,:root[data-skin="pruef"] .ngh .thumb,:root[data-skin="pruef"] .tl .thumb{width:64px;height:auto}
  .kbar.kbar-d .kv span{display:none}
