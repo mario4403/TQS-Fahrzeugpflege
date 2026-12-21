@@ -3,20 +3,20 @@
 const NAT=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
 function tour(){const T=TD(),end=S.tourR==='week'?addD(T,7):T,ts=activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<=end);
  const by={};ts.forEach(t=>{(by[t.fin]=by[t.fin]||[]).push(t)});
- const allLocs=uniq(S.veh.filter(v=>!v.archived).map(v=>v.loc));if(S.tourL&&!allLocs.includes(S.tourL))S.tourL='';
- const vs=Object.keys(by).map(veh).filter(v=>v.fin&&(!S.tourL||(v.loc||'')===S.tourL)).sort((a,b)=>NAT.compare(a.loc||'~',b.loc||'~')||NAT.compare(a.spot||'~',b.spot||'~')||NAT.compare(a.fin,b.fin));
+ const allLocs=uniq(S.veh.filter(v=>!v.archived).map(placeZone));if(S.tourL&&!allLocs.includes(S.tourL))S.tourL='';
+ const vs=Object.keys(by).map(veh).filter(v=>v.fin&&(!S.tourL||placeZone(v)===S.tourL)).sort((a,b)=>NAT.compare(placeZone(a)||'~',placeZone(b)||'~')||NAT.compare(place(a)||'~',place(b)||'~')||NAT.compare(a.fin,b.fin));
  const n=vs.reduce((s,v)=>s+by[v.fin].length,0);let last=null,out='';
- vs.forEach(v=>{const l=(v.loc||'');if(l!==last){if(last!==null)out+='</div>';last=l;out+=`<h3 class="tloc">${IC.pin} ${E(l)||'Ohne Bereich'}<span class="muted">${vs.filter(x=>(x.loc||'')===l).length} Fahrzeuge</span></h3><div class="tgrid">`}
+ vs.forEach(v=>{const l=placeZone(v);if(l!==last){if(last!==null)out+='</div>';last=l;out+=`<h3 class="tloc">${IC.pin} ${E(l)||'Ohne Stellplatz'}<span class="muted">${vs.filter(x=>placeZone(x)===l).length} Fahrzeuge</span></h3><div class="tgrid">`}
   const tl=by[v.fin].sort((a,b)=>a.due<b.due?-1:1);
-  out+=`<section class="panel tv"><div class="tvh" style="--carbg:var(--sf)">${carSVG(v,'thumb')}<div style="min-width:0"><span class="spot">${E(v.spot)||'kein Stellplatz'}</span><b>${vname(v)}${vrole(v)}</b><div class="t2">${finCopy(v.fin)}${v.plate?`<span>${E(v.plate)}</span>`:''}${v.color?`<span>${E(v.color)}</span>`:''}</div></div><button class="btn sm np" onclick="openVeh('${v.fin}')">Öffnen</button></div><ul class="tl">${tl.map(t=>taskLi(t,{del:1,cmp:1})).join('')}</ul></section>`});
+  out+=`<section class="panel tv"><div class="tvh" style="--carbg:var(--sf)">${carSVG(v,'thumb')}<div style="min-width:0"><span class="spot">${E(placeSplit(place(v)).r||place(v))||'kein Stellplatz'}</span><b>${vname(v)}${vrole(v)}</b><div class="t2">${finCopy(v.fin)}${v.plate?`<span>${E(v.plate)}</span>`:''}${v.color?`<span>${E(v.color)}</span>`:''}</div></div><button class="btn sm np" onclick="openVeh('${v.fin}')">Öffnen</button></div><ul class="tl">${tl.map(t=>taskLi(t,{del:1,cmp:1})).join('')}</ul></section>`});
  if(last!==null)out+='</div>';
- const dn=activeTasks().filter(t=>t.status==='Erledigt'&&t.done===T&&(!S.tourL||(veh(t.fin).loc||'')===S.tourL)).length,tot=dn+n,pc=tot?Math.round(dn/tot*100):100;
+ const dn=activeTasks().filter(t=>t.status==='Erledigt'&&t.done===T&&(!S.tourL||placeZone(veh(t.fin))===S.tourL)).length,tot=dn+n,pc=tot?Math.round(dn/tot*100):100;
  const prog=NSK()?`<div class="tprog np"><div class="tp-h"><b>${dn} / ${tot} erledigt</b><span>${pc} %</span></div><div class="tp-bar"><i style="width:${pc}%"></i></div></div>`:'';
  const fin=NSK()&&tot?`<div class="tfin np"><button class="btn p" onclick="toast('${n?`Rundgang beendet: ${dn} von ${tot} erledigt, ${n} noch offen.`:`Rundgang abgeschlossen: alle ${tot} Maßnahmen erledigt.`}');go('dash')">${IC.check} Rundgang abschließen</button></div>`:'';
  return`<div class="head"><h2><span class="eye">${new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'})}</span>Rundgang${S.site&&S.site!=='*'&&NSK()?` – ${E(S.site)}`:''}</h2><button class="btn np" onclick="go('hof')">${IC.hof} Hofplan</button><button class="btn np" onclick="scanModal()">${IC.scan} FIN scannen</button>${n&&!S.selMode?`<button class="btn np" onclick="selStart()">${IC.sel} Auswählen</button>`:''}<button class="btn np" onclick="window.print()">${IC.print} Drucken</button></div>
  <div class="tools np"><div class="pf-seg" role="radiogroup" aria-label="Zeitraum">${[['due','Heute + überfällig'],['week','Nächste 7 Tage']].map(o=>`<button role="radio" aria-checked="${S.tourR===o[0]}" class="${S.tourR===o[0]?'on':''}" onclick="S.tourR='${o[0]}';render()">${o[1]}</button>`).join('')}</div>
- <select id="tourL"><option value="">Alle Standorte</option>${allLocs.map(l=>`<option ${S.tourL===l?'selected':''}>${E(l)}</option>`).join('')}</select></div>
- <p class="muted tsum">${n?`${n} ${n===1?'Maßnahme':'Maßnahmen'} bei ${vs.length} ${vs.length===1?'Fahrzeug':'Fahrzeugen'}, sortiert nach Bereich und Stellplatz${S.tourR==='week'?` (bis ${fmt(end)})`:''}.`:''}</p>
+ <select id="tourL"><option value="">Alle Stellplätze</option>${allLocs.map(l=>`<option ${S.tourL===l?'selected':''}>${E(l)}</option>`).join('')}</select></div>
+ <p class="muted tsum">${n?`${n} ${n===1?'Maßnahme':'Maßnahmen'} bei ${vs.length} ${vs.length===1?'Fahrzeug':'Fahrzeugen'}, sortiert nach Stellplatz${S.tourR==='week'?` (bis ${fmt(end)})`:''}.`:''}</p>
  ${prog}${n?out:`<section class="panel"><p class="empty">${S.tourR==='week'?'In den nächsten 7 Tagen ist nichts zu tun.':'Heute ist nichts fällig und nichts überfällig.'}</p></section>`}${fin}`}
 document.addEventListener('change',e=>{if(e.target.id==='tourL'){S.tourL=e.target.value;render()}});
 

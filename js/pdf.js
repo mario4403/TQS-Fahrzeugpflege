@@ -92,7 +92,7 @@ function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
   doc.text(W-M,y+15,`Stand ${fmt(T)}`,{size:8,color:C.mu,align:'right'});y+=24};
  head();
  doc.text(M,y+10,[`${v.brand||''} ${v.model||''}`.trim()+vroleT(v),v.variant].filter(Boolean).join(' · '),{size:12,bold:true,maxW:W-2*M});y+=18;
- const info=[['FIN',v.fin],['Eingang',fmt(v.deliv)],['Standort',siteOf(v)],['Bereich',v.loc||'–'],['Stellplatz',v.spot||'–'],['Kennzeichen',v.plate||'–'],['Interne Nr.',v.nr||'–'],['Kilometerstand',kmTxt(v)],...(v.bj?[['Baujahr',v.bj]]:[]),...(v.ez?[['Erstzulassung',fmt(v.ez)]]:[]),['Antrieb',v.ev?'Elektro':v.hyb?'Hybrid':'Verbrenner'],['Fahrzeugart',artL(v)],['Verwendung',roleL(v)],...(v.used?[]:[['Übergabe',handTxt(v)]]),['Erhaltungsladung',chgTxt(v)],['Farbe',v.color||'–']];
+ const info=[['FIN',v.fin],['Eingang',fmt(v.deliv)],['Standort',siteOf(v)],['Stellplatz',place(v)||'–'],['Kennzeichen',v.plate||'–'],['Interne Nr.',v.nr||'–'],['Kilometerstand',kmTxt(v)],...(v.bj?[['Baujahr',v.bj]]:[]),...(v.ez?[['Erstzulassung',fmt(v.ez)]]:[]),['Antrieb',v.ev?'Elektro':v.hyb?'Hybrid':'Verbrenner'],['Fahrzeugart',artL(v)],['Verwendung',roleL(v)],...(v.used?[]:[['Übergabe',handTxt(v)]]),['Erhaltungsladung',chgTxt(v)],['Farbe',v.color||'–']];
  /* mit Foto: Bild links, Stammdaten rechts daneben in 3 Spalten; ohne Foto wie bisher 4 Spalten über die ganze Breite */
  const nc=ph?3:4,ih=Math.ceil(info.length/nc)*23+4,pwid=ph?Math.min(260,ih*ph.w/ph.h):0,ix=M+(ph?pwid+10:0),cw=(W-M-ix)/nc;
  if(ph){doc.rect(M,y,pwid,ih,C.z);const s=Math.min(pwid/ph.w,ih/ph.h),dw=ph.w*s,dh=ph.h*s;doc.img(M+(pwid-dw)/2,y+(ih-dh)/2,dw,dh,ph.jpg,ph.w,ph.h);doc.rect(M,y,pwid,ih,null,C.bd,.6)}

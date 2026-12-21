@@ -263,7 +263,7 @@ async function impSave(){if(!impData)return;const all=[...document.querySelector
  if(!sel.length&&!add.length)return;if(sel.length>vFree()){const f=vFree();$('imperr').innerHTML=(f?`Dein Abo erlaubt noch <b>${f}</b> ${f===1?'Fahrzeug':'Fahrzeuge'} – du hast ${sel.length} neue ausgewählt. Bitte höchstens ${f} auswählen`:`Dein Limit von ${vLimit()} Fahrzeugen ist erreicht`)+` oder <a href="#" onclick="event.preventDefault();limitModal()">ein Upgrade anfragen</a>.`;return}
  const b=$('impsv');b.disabled=true;let done=0,fail=0,step=0;const sum={done:0,extra:0,old:0,catch:0},tot=sel.length+add.length,src=impData.file.slice(0,80);
  const ac=r=>{for(const k in sum)sum[k]+=r[k]||0};
- const docs=sel.map(r=>({v:{fin:r.fin,brand:r.brand,model:modelCanon(brandCanon(r.brand),r.model),variant:r.variant,body:'',color:r.color,colorHex:'',loc:r.loc,spot:r.spot,plate:r.plate,nr:'',km:r.km==null?'':r.km,kmAt:r.km==null?'':T,
+ const docs=sel.map(r=>({v:{fin:r.fin,brand:r.brand,model:modelCanon(brandCanon(r.brand),r.model),variant:r.variant,body:'',color:r.color,colorHex:'',loc:'',spot:r.spot,plate:r.plate,nr:'',km:r.km==null?'':r.km,kmAt:r.km==null?'':T,
   deliv:r.deliv,ez:r.ez,bj:r.bj||'',fuel:r.fuel,solar:false,hyb:r.hyb&&!r.ev,ev:r.ev,used,role:'',chg:false,chgOn:'',chgIv:[],pv:2,archived:false,site,photo:'',photoL:0,imp:{at:T,file:impData.file,stock:r.stock||''}},ents:r.ents}));
  await pool(docs.map(({v,ents})=>async()=>{try{await db.doc('vehicles/'+v.fin).set(v);log(v.fin,`Fahrzeug importiert aus „${impData.file}“`);if(v.deliv)await sync(v);
    if(ents.length||(v.deliv&&mode!=='over'))ac(await applyHistory(v,ents,mode,src));done++}catch(e){console.error(e);fail++}

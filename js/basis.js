@@ -228,6 +228,12 @@ function setSite(x,quiet){if(DEMO)x=DEMO_SITE;S.site=x;if(!DEMO)try{localStorage
  if(!quiet)toast(x==='*'?'Alle Standorte werden angezeigt.':`Standort: ${x}`)}
 const siteLbl=()=>S.site==='*'?'Alle Standorte':S.site;
 const veh=f=>RAW.veh.find(v=>v.fin===f)||{};
+/* Stellplatz: ein Feld (spot). Ältere Fahrzeuge haben evtl. noch einen Bereich (loc) – dann „Bereich · Stellplatz“ */
+const place=v=>[v&&v.loc,v&&v.spot].map(s=>String(s||'').trim()).filter(Boolean).join(' · ');
+/* Gruppe eines Stellplatzes für Rundgang und Hofplan: „Halle 2 · 14“ → Halle 2, „GW Platz 3“ → GW Platz, „A04“ → A, „GW Platz“ → GW Platz */
+function placeSplit(s){s=String(s||'').trim();if(!s)return{z:'',r:'',dot:0};const i=s.lastIndexOf('·');if(i>0)return{z:s.slice(0,i).trim(),r:s.slice(i+1).trim(),dot:1};
+ const m=s.match(/^(.*?)(\d{1,3})$/);if(m)return{z:m[1].replace(/[\s\-–,:/#]+$/,'').trim(),r:s,dot:0};return{z:s,r:'',dot:0}}
+const placeZone=v=>placeSplit(place(v)).z;
 const vname=v=>`${E(v.brand)} ${E(v.model)}`.trim()||'Fahrzeug';
 const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>SKN()==='pruef',
 activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
