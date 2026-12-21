@@ -376,9 +376,18 @@ document.addEventListener('change',e=>{if(['vbody','vcol','c1','c3','c4','vd','v
 /* ---------- Erhaltungsladung (12V-Batterie am Ladegerät) ----------
    Ein: keine 12V-Ladetermine ab dem Tag. Aus: ab dem Tag wieder alle X Wochen. Jeder Zeitraum bleibt in chgIv erhalten. */
 function hoShow(){const n=$('vnew'),w=$('vhw'),d=$('vhd');if(w&&n)w.hidden=!n.checked;if(d)d.hidden=!($('vhdone')&&$('vhdone').checked)}
-function chgToggle(v){const wk=Math.round((+S.cfg.wk||42)/7);
- return v.chg?`<button class="toggle on" onclick="chgModal('${v.fin}')" aria-pressed="true"><span class="sw-t"></span><span><b>Erhaltungsladung aktiv</b><small>seit ${fmt(v.chgOn||v.deliv)} · keine 12V-Ladetermine · zum Ausschalten tippen</small></span></button>`
-  :`<button class="toggle" onclick="chgModal('${v.fin}')" aria-pressed="false"><span class="sw-t"></span><span><b>Erhaltungsladung aus</b><small>12V-Batterie alle ${wk} Wochen${(v.chgIv||[]).length?' · '+chgTxt(v):''} · zum Einschalten tippen</small></span></button>`}
+function chgToggle(v){const wk=Math.round((+S.cfg.wk||42)/7);if(S.chgEdit===v.fin)return chgInline(v,wk);
+ return v.chg?`<button class="toggle on" onclick="chgEdit('${v.fin}')" aria-pressed="true"><span class="sw-t"></span><span><b>Erhaltungsladung aktiv</b><small>seit ${fmt(v.chgOn||v.deliv)} · keine 12V-Ladetermine · zum Ausschalten tippen</small></span></button>`
+  :`<button class="toggle" onclick="chgEdit('${v.fin}')" aria-pressed="false"><span class="sw-t"></span><span><b>Erhaltungsladung aus</b><small>12V-Batterie alle ${wk} Wochen${(v.chgIv||[]).length?' · '+chgTxt(v):''} · zum Einschalten tippen</small></span></button>`}
+/* Tippen auf den Schalter: an derselben Stelle erscheint das Datumsfeld (statt eines eigenen Fensters) */
+function chgInline(v,wk){const T=TD(),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0],min=on?(v.chgOn||v.deliv||''):((last&&last.b)||v.deliv||'');
+ return`<div class="toggle chg-edit ${on?'on':''}" role="group" aria-label="${on?'Erhaltungsladung beenden':'Erhaltungsladung einschalten'}">
+ <label class="f ce-l">${on?'Ladegerät abgesteckt am':'Ladegerät angesteckt am'}<input type="date" id="chgd" value="${S.chgDate||T}" ${min&&okDeliv(min)?`min="${min}"`:''} max="${T}" oninput="S.chgDate=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();saveChg('${v.fin}')}else if(event.key==='Escape')chgCancel()"></label>
+ <small class="ce-h">${on?`Danach wieder alle ${wk} Wochen 12V-Termine.`:'Offene 12V-Ladetermine ab diesem Tag entfallen.'}</small>
+ <p class="msg err" id="chge"></p>
+ <div class="ce-b"><button class="btn sm" onclick="chgCancel()">Abbrechen</button><button class="btn sm p" id="chgs" onclick="saveChg('${v.fin}')">${on?'Beenden':'Einschalten'}</button></div></div>`}
+function chgEdit(fin){S.chgEdit=fin;S.chgDate=TD();render();setTimeout(()=>{const i=$('chgd');if(i)i.focus()},30)}
+function chgCancel(){S.chgEdit=null;S.chgDate='';render()}
 function handToggle(v){const d=v.hand==='done';
  return`<button class="toggle ${d?'on':''}" onclick="handModal('${v.fin}')" aria-pressed="${d}"><span class="sw-t"></span><span><b>${d?'Übergabe erledigt':v.hand==='open'?'Übergabe ausständig':'Übergabe: nicht erfasst'}</b><small>${d?`am ${fmt(v.handAt)} · zum Ändern tippen`:v.hand==='open'?'zum Erledigen tippen':'zum Festlegen tippen'}</small></span></button>`}
 function handModal(fin){const v=veh(fin);if(!v.fin)return;const T=TD(),d=v.hand==='done';
@@ -409,7 +418,7 @@ async function saveChg(fin){const v=veh(fin);if(!v.fin)return;const d=$('chgd').
  else{const l=(v.chgIv||[]).slice(-1)[0];if(l&&d<l.b)return err(`Das Datum darf nicht vor dem letzten Abstecken (${fmt(l.b)}) liegen.`);
   upd={chg:true,chgOn:d};txt=`Erhaltungsladung eingeschaltet am ${fmt(d)}: keine 12V-Ladetermine`}
  busy('chgs',true,'Speichern …');try{await db.doc('vehicles/'+fin).update(upd)}catch(e){busy('chgs',false,'Erneut versuchen');return err('Speichern nicht möglich: keine Schreibrechte.')}
- Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,txt);closeM();render();const r=await sync(v);toast(`${txt} · 12V-Termine angepasst (+${r.add} / −${r.del})`)}
+ Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,txt);S.chgEdit=null;S.chgDate='';if(!$('mod').hidden)closeM();render();const r=await sync(v);toast(`${txt} · 12V-Termine angepasst (+${r.add} / −${r.del})`)}
 function kmModal(fin){const v=veh(fin);if(!v.fin)return;
  modal(`<header><div style="flex:1"><h3>Kilometerstand</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Aktueller Kilometerstand<input id="kmv" inputmode="numeric" autocomplete="off" value="${hasKm(v)?kmFmt(v.km):''}" placeholder="z. B. 12.500" onkeydown="if(event.key==='Enter')saveKm('${fin}')"></label>

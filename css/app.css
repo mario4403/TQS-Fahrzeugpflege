@@ -771,7 +771,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
 /* ===== Handy: nichts ragt hinaus, kein unnötiges seitliches Wischen ===== */
 @media(max-width:760px){
- .vbar{grid-template-columns:minmax(0,1fr) repeat(4,44px)!important;gap:6px}
+ .vbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px}
  .vbar>.btn:first-child{padding-left:8px;padding-right:8px}
  .vbar>*{grid-column:auto!important}
  .vbar .bl{display:none}
@@ -797,7 +797,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  .histt th,.histt td{padding:8px 6px!important;font-size:13px}.histt td.num{white-space:normal}
 }
 @media(max-width:380px){
- .vbar{grid-template-columns:minmax(0,1fr) repeat(4,40px)!important;gap:5px}
+ .vbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:5px}
  .bt-tab th,.bt-tab td{padding:8px 3px!important;font-size:12.5px}.bt-tab td svg{display:none}
 }
 
@@ -823,3 +823,13 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .tfin{display:flex;justify-content:center;margin:18px 0 6px}
 .tfin .btn{min-height:48px;padding:0 26px;font-size:15px}
 @media(max-width:760px){.tfin .btn{width:100%;justify-content:center}}
+
+/* Erhaltungsladung: Datumsfeld direkt anstelle des Schalters */
+.toggle.chg-edit{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;cursor:default;animation:ceIn .18s cubic-bezier(.23,1,.32,1)}
+.chg-edit .ce-l{gap:6px;color:var(--tx);font-size:13px;font-weight:600}
+.chg-edit .ce-l input{max-width:220px}
+.chg-edit .ce-h{color:var(--mu);font-size:12px}
+.chg-edit .ce-b{display:flex;gap:8px;justify-content:flex-end}
+@keyframes ceIn{from{opacity:0;transform:scale(.98)}}
+@media(max-width:760px){.chg-edit .ce-l input{max-width:none}.chg-edit .ce-b .btn{flex:1 1 0;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.toggle.chg-edit{animation:none}}
