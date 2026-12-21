@@ -101,7 +101,7 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser. Die Vorschau ist sofort sichtbar, übernommen wird sie mit „Speichern“.</span>
  <b style="margin-top:6px">Design</b>
  <div class="th-seg" role="radiogroup" aria-label="Design" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${SKINS.map(o=>`<button role="radio" aria-checked="${getSkin()===o[0]}" class="${getSkin()===o[0]?'on':''}" onclick="setSkin('${o[0]}')">${o[1]}</button>`).join('')}</div>
- <span class="hint">„Neu“ ist das überarbeitete Design zum Testen. Die Auswahl wird sofort umgestellt und gilt nur für dieses Gerät. Mit „Klassisch“ ist alles wieder wie vorher.</span></div></section>
+ <span class="hint">„Prüfstand“ ist das neue Design zum Testen: dunkelblaues Kopfband, Navigation oben, Signalgelb für Hauptaktionen. Die Auswahl wird sofort umgestellt und gilt nur für dieses Gerät. Mit „Klassisch“ ist alles wieder wie vorher.</span></div></section>
  ${appPanel()}
  ${TEN&&canTeam()?`<section class="panel" style="max-width:640px"><div class="ph"><h3>Einrichtung</h3>${S.cfg.onboarded?'<span class="pill s-ok">abgeschlossen</span>':''}</div><div class="pb" style="display:flex;flex-direction:column;gap:10px"><p class="hint" style="margin:0">Der Assistent führt durch Standorte, Marken, Kollegen einladen und die ersten Fahrzeuge.</p><div><button class="btn" onclick="obStart()">Einrichtung starten</button></div></div></section>
  <section class="panel" style="max-width:640px"><div class="ph"><h3>Datenexport</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
@@ -184,7 +184,7 @@ function appPanel(){let body;
  else body=`<ol class="steps"><li>Diese Seite in <b>Chrome</b> (Android) oder Edge öffnen.</li><li>Oben rechts auf das <b>Drei-Punkte-Menü</b> tippen.</li><li><b>„App installieren“</b> bzw. „Zum Startbildschirm hinzufügen“ wählen.</li></ol><span class="hint">Am Computer: in Chrome/Edge rechts in der Adressleiste auf das Installieren-Symbol klicken.</span>`;
  return`<section class="panel" style="max-width:640px"><div class="ph"><h3>App auf dem Handy</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">${body}</div></section>`}
 async function installApp(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()}
-const SKINS=[['klassisch','Klassisch'],['neo','Neu (Test)']];
+const SKINS=[['klassisch','Klassisch'],['pruef','Prüfstand (Test)']];
 function getSkin(){try{const k=localStorage.getItem('tqs_skin')||'klassisch';return SKINS.some(o=>o[0]===k)?k:'klassisch'}catch(e){return'klassisch'}}
 function setSkin(k){if(!SKINS.some(o=>o[0]===k))k='klassisch';try{localStorage.setItem('tqs_skin',k)}catch(e){}const r=document.documentElement;
  if(k==='klassisch')r.removeAttribute('data-skin');else r.setAttribute('data-skin',k);
