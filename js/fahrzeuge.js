@@ -387,7 +387,7 @@ function chgInline(v,wk){const T=TD(),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0]
  <p class="msg err" id="chge"></p>
  <div class="ce-b"><button class="btn sm" onclick="chgCancel()">Abbrechen</button><button class="btn sm p" id="chgs" onclick="saveChg('${v.fin}')">${on?'Beenden':'Einschalten'}</button></div></div>`}
 /* Übergang Schalter → Datumsfeld:
-   1. der Punkt fährt hinüber (wie beim Einschalten), 2. er zieht sich zu einer Linie auseinander, Text blendet aus,
+   1.+2. der Punkt fährt hinüber und geht dabei fließend in eine Linie über, Text blendet aus,
    3. die Linie wandert an die Unterkante des Datumsfelds, 4. das Feld baut sich von der Linie nach oben auf, Rest blendet ein.
    „Bewegung reduzieren“: sofort das Datumsfeld. */
 let chgAnim=false;
@@ -397,29 +397,31 @@ async function chgEdit(fin,btn){
  chgAnim=true;const E2='cubic-bezier(.23,1,.32,1)',IO='cubic-bezier(.65,0,.35,1)',wait=ms=>new Promise(r=>setTimeout(r,ms));
  const tr=btn.querySelector('.sw-t');let dot=null;
  try{
-  /* 1. Punkt fährt hinüber */
-  btn.classList.toggle('on');btn.classList.add('ce-run');await wait(170);
-  const t=tr.getBoundingClientRect(),b=btn.getBoundingClientRect(),on=btn.classList.contains('on');
-  const k={x:on?t.right-21:t.left+3,y:t.top+3,w:18,h:18},col=getComputedStyle(tr).backgroundColor;
-  dot=document.createElement('div');dot.className='ce-dot';Object.assign(dot.style,{left:k.x+'px',top:k.y+'px',width:k.w+'px',height:k.h+'px'});document.body.appendChild(dot);
-  btn.classList.add('ce-hide','ce-fade');
-  /* 2. Punkt wird zur Linie */
+  /* 1+2. Punkt fährt hinüber und geht dabei fließend in eine Linie über (eine durchgehende Bewegung) */
+  const t=tr.getBoundingClientRect(),b=btn.getBoundingClientRect(),was=btn.classList.contains('on');
+  const sx=was?t.right-21:t.left+3,ex=was?t.left+3:t.right-21,ky=t.top+3,knob=getComputedStyle(tr,'::after').backgroundColor||'#fff';
+  btn.classList.add('ce-hide');const tt=tr.style.transition;tr.style.transition='none';btn.classList.toggle('on');const col=getComputedStyle(tr).backgroundColor;tr.offsetWidth;tr.style.transition=tt;
+  dot=document.createElement('div');dot.className='ce-dot';Object.assign(dot.style,{left:sx+'px',top:ky+'px',width:'18px',height:'18px',background:knob});document.body.appendChild(dot);
+  btn.classList.add('ce-fade');
   const L={x:b.left+14,y:b.top+b.height/2-1,w:b.width-28,h:2};
-  await dot.animate([{left:k.x+'px',top:k.y+'px',width:k.w+'px',height:k.h+'px',borderRadius:'9px',background:getComputedStyle(dot).backgroundColor},
-   {left:L.x+'px',top:L.y+'px',width:L.w+'px',height:L.h+'px',borderRadius:'1px',background:col}],{duration:220,easing:IO,fill:'forwards'}).finished;
+  await dot.animate([
+   {left:sx+'px',top:ky+'px',width:'18px',height:'18px',borderRadius:'9px',background:knob},
+   {offset:.38,left:ex+'px',top:ky+'px',width:'18px',height:'18px',borderRadius:'9px',background:knob},
+   {offset:.62,left:Math.min(ex,L.x+L.w*.35)+'px',top:(ky+5)+'px',width:Math.max(18,L.w*.45)+'px',height:'8px',borderRadius:'4px',background:col},
+   {left:L.x+'px',top:L.y+'px',width:L.w+'px',height:L.h+'px',borderRadius:'1px',background:col}],{duration:340,easing:IO,fill:'forwards'}).finished;
   Object.assign(dot.style,{left:L.x+'px',top:L.y+'px',width:L.w+'px',height:L.h+'px',borderRadius:'1px',background:col});
   /* Datumsfeld vorbereiten (unsichtbar), Höhe weich vom Schalter auf das Feld */
   S.chgEdit=fin;S.chgDate=TD();render();
   const ed=document.querySelector('.chg-edit'),inp=$('chgd');if(!ed||!inp)throw 0;
   ed.classList.add('ce-enter');const h1=ed.offsetHeight;
-  ed.animate([{height:b.height+'px'},{height:h1+'px'}],{duration:240,easing:E2});
+  ed.animate([{height:b.height+'px'},{height:h1+'px'}],{duration:200,easing:E2});
   const ir=inp.getBoundingClientRect(),T2={x:ir.left,y:ir.bottom-2,w:ir.width,h:2};
   /* 3. Linie an die Unterkante des Feldes */
-  await dot.animate([{left:L.x+'px',top:L.y+'px',width:L.w+'px'},{left:T2.x+'px',top:T2.y+'px',width:T2.w+'px'}],{duration:220,easing:IO,fill:'forwards'}).finished;
+  await dot.animate([{left:L.x+'px',top:L.y+'px',width:L.w+'px'},{left:T2.x+'px',top:T2.y+'px',width:T2.w+'px'}],{duration:180,easing:IO,fill:'forwards'}).finished;
   /* 4. Feld baut sich von der Linie nach oben auf, Rest blendet ein */
   ed.classList.remove('ce-enter');ed.classList.add('ce-build');inp.focus({preventScroll:true});
-  await dot.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).finished;dot.remove();dot=null;
-  await wait(120);ed.classList.remove('ce-build');
+  await dot.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).finished;dot.remove();dot=null;
+  await wait(100);ed.classList.remove('ce-build');
  }catch(e){if(dot)dot.remove();if(S.chgEdit!==fin)show()}
  finally{chgAnim=false;if(dot)dot.remove()}}
 function chgCancel(){S.chgEdit=null;S.chgDate='';render()}

@@ -846,12 +846,12 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .ce-dot{position:fixed;z-index:60;pointer-events:none;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .toggle.ce-run .sw-t::after{transition:left 160ms cubic-bezier(.23,1,.32,1)}
 .toggle.ce-hide .sw-t::after{opacity:0}
-.toggle.ce-fade>*{opacity:0;transition:opacity 180ms ease}
+.toggle.ce-fade>:not(.sw-t){opacity:0;transition:opacity 200ms ease}.toggle.ce-fade .sw-t{opacity:0;transition:opacity 200ms ease 120ms}
 .toggle.chg-edit.ce-enter,.toggle.chg-edit.ce-build{animation:none;overflow:hidden}
 .chg-edit.ce-enter .ce-t,.chg-edit.ce-enter .ce-h,.chg-edit.ce-enter .ce-b,.chg-edit.ce-enter #chgd{opacity:0}
-.chg-edit.ce-build #chgd{animation:ceBuild 240ms cubic-bezier(.23,1,.32,1) both}
-.chg-edit.ce-build .ce-t{animation:ceFade 200ms cubic-bezier(.23,1,.32,1) 60ms both}
-.chg-edit.ce-build .ce-h{animation:ceFade 200ms cubic-bezier(.23,1,.32,1) 120ms both}
-.chg-edit.ce-build .ce-b{animation:ceFade 200ms cubic-bezier(.23,1,.32,1) 170ms both}
+.chg-edit.ce-build #chgd{animation:ceBuild 200ms cubic-bezier(.23,1,.32,1) both}
+.chg-edit.ce-build .ce-t{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 40ms both}
+.chg-edit.ce-build .ce-h{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 80ms both}
+.chg-edit.ce-build .ce-b{animation:ceFade 160ms cubic-bezier(.23,1,.32,1) 110ms both}
 @keyframes ceBuild{from{clip-path:inset(calc(100% - 2px) 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes ceFade{from{opacity:0;transform:translateY(4px)}}
