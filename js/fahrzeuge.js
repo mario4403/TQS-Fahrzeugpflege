@@ -508,3 +508,23 @@ async function archive(fin){const v=veh(fin);if(v.archived&&vFree()<1)return lim
 function roleOne(el){if(el.checked)document.querySelectorAll('input[name="vrole"]').forEach(x=>{if(x!==el)x.checked=false})}
 async function pauseOff(fin){const v=veh(fin);try{await db.doc('vehicles/'+fin).update({pause:false})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}v.pause=false;log(fin,'Wartung wieder aufgenommen');render();toast('Wartung wieder aufgenommen.')}
 async function pauseOn(fin){const v=veh(fin);try{await db.doc('vehicles/'+fin).update({pause:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}v.pause=true;log(fin,'Wartung ausgesetzt');render();toast('Wartung ausgesetzt – die Termine zählen jetzt nirgends.',()=>pauseOff(fin))}
+
+/* Fahrzeug an einen anderen Standort verschieben (Fahrzeug > Mehr) */
+function vehSiteModal(fin){const v=veh(fin);if(!v.fin)return;const cur=siteOf(v),other=SITES().filter(x=>x!==cur);
+ if(!other.length)return modal(`<header><div style="flex:1"><h3>Standort wechseln</h3></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
+ <div class="sb"><p style="margin:0">Es gibt bisher nur den Standort <b>${E(cur)}</b>. Lege zuerst unter Einstellungen → Standorte einen weiteren an.</p></div>
+ <footer><button class="btn" onclick="closeM()">Schließen</button>${canCfg()?`<button class="btn p" onclick="closeM();go('set')">Zu den Einstellungen</button>`:''}</footer>`);
+ const pl=x=>uniq(RAW.veh.filter(y=>!y.archived&&siteOf(y)===x).map(place)).sort(NAT.compare);
+ modal(`<header><div style="flex:1"><h3>Standort wechseln</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
+ <div class="sb"><div class="f"><span>Neuer Standort <small class="muted">bisher ${E(cur)}</small></span><div class="site-pick" role="radiogroup" aria-label="Neuer Standort">${other.map((x,i)=>`<label class="so"><input type="radio" name="nsite" value="${E(x)}" ${i?'':'checked'} onchange="sitePl()"><span>${IC.pin} ${E(x)}</span></label>`).join('')}</div></div>
+ <label class="f">Stellplatz am neuen Standort <small class="muted">optional</small><input id="nsp" list="nspl" placeholder="z. B. GW Platz"><datalist id="nspl"></datalist></label>
+ <span class="hint">Pflegeplan, Historie, Notizen und Probleme ziehen mit um.</span></div>
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="nsv" onclick="vehSiteSave('${fin}')">Verschieben</button></footer>`);
+ window.sitePl=()=>{const t=(document.querySelector('input[name="nsite"]:checked')||{}).value;$('nspl').innerHTML=pl(t).map(x=>`<option value="${E(x)}">`).join('')};sitePl();
+ $('nsp').addEventListener('keydown',e=>{if(e.key==='Enter')vehSiteSave(fin)})}
+async function vehSiteSave(fin){const v=veh(fin),to=(document.querySelector('input[name="nsite"]:checked')||{}).value,spot=$('nsp').value.trim();if(!to||!v.fin)return;
+ const from=siteOf(v),old={site:v.site||from,loc:v.loc||'',spot:v.spot||'',ord:typeof v.ord==='number'?v.ord:null};busy('nsv',true,'Verschieben …');
+ try{await db.doc('vehicles/'+fin).update({site:to,loc:'',spot,ord:null})}catch(e){busy('nsv',false,'Verschieben');return toast('Speichern nicht möglich: keine Schreibrechte.')}
+ Object.assign(v,{site:to,loc:'',spot,ord:null});log(fin,`Standort gewechselt: ${from} → ${to}${spot?` (Stellplatz ${spot})`:''}`);closeM();applySite();
+ if(S.site!=='*'&&S.site!==to){S.view='veh_l';S.sel=null}render();
+ toast(`${vname(v).replace(/&amp;/g,'&')} ist jetzt in ${to}.`,async()=>{await db.doc('vehicles/'+fin).update(old);Object.assign(v,old);log(fin,`Standortwechsel rückgängig: zurück nach ${from}`);applySite();render()})}

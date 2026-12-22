@@ -1,6 +1,6 @@
 /* TQS Fahrzeugpflege: Offline-Zwischenspeicher für die App selbst.
    Die Daten (Fahrzeuge, Maßnahmen) speichert Firebase offline selbst. */
-const N='49',V='tqs-shell-v'+N;
+const N='50',V='tqs-shell-v'+N;
 const SHELL=['./','./css/schriften.css?v='+N,'./css/app.css?v='+N,'./css/pruef.css?v='+N,'./js/basis.js?v='+N,'./js/konto.js?v='+N,'./js/verwaltung.js?v='+N,'./js/fahrzeuge.js?v='+N,'./js/import.js?v='+N,'./js/pdf.js?v='+N,'./js/ansichten.js?v='+N,'./js/einstellungen.js?v='+N,'./js/scan.js?v='+N,'./js/hofplan.js?v='+N,'./js/start.js?v='+N,'./index.html','./favicon-32.png','./favicon-192.png','./apple-touch-icon.png','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./fonts/inter-v21-latin_latin-ext-regular.woff2','./fonts/inter-v21-latin_latin-ext-500.woff2','./fonts/inter-v21-latin_latin-ext-600.woff2','./fonts/barlow-semi-condensed-v16-latin_latin-ext-500.woff2','./fonts/barlow-semi-condensed-v16-latin_latin-ext-600.woff2','./fonts/barlow-semi-condensed-v16-latin_latin-ext-700.woff2','./fonts/jetbrains-mono-v24-latin_latin-ext-500.woff2','./fonts/fira-sans-Regular.woff','./fonts/fira-sans-Medium.woff','./fonts/fira-sans-SemiBold.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
