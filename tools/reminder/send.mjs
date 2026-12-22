@@ -54,7 +54,7 @@ export function listFor(person, vehicles, tasks, today, sites = ['Mondsee']) {
   return tasks
     .filter(t => vm.has(t.fin) && t.status !== 'Erledigt' && !t.removed && (t.due === today || (overdue && t.due < today)))
     .map(t => ({ t, v: vm.get(t.fin) }))
-    .sort((a, b) => NAT.compare(a.v._site, b.v._site) || NAT.compare(place(a.v) || '~', place(b.v) || '~') || NAT.compare(a.v.fin, b.v.fin) || (a.t.due < b.t.due ? -1 : 1));
+    .sort((a, b) => NAT.compare(a.v._site, b.v._site) || NAT.compare(place(a.v) || '~', place(b.v) || '~') || ((typeof a.v.ord === 'number' ? a.v.ord : 1e9) - (typeof b.v.ord === 'number' ? b.v.ord : 1e9)) || NAT.compare(a.v.fin, b.v.fin) || (a.t.due < b.t.due ? -1 : 1));
 }
 
 /* Kategorie-Farben wie in der App */

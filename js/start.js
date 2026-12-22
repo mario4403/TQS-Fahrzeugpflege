@@ -4,7 +4,7 @@ const NAT=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
 function tour(){const T=TD(),end=S.tourR==='week'?addD(T,7):T,ts=activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<=end);
  const by={};ts.forEach(t=>{(by[t.fin]=by[t.fin]||[]).push(t)});
  const allLocs=uniq(S.veh.filter(v=>!v.archived).map(placeZone));if(S.tourL&&!allLocs.includes(S.tourL))S.tourL='';
- const vs=Object.keys(by).map(veh).filter(v=>v.fin&&(!S.tourL||placeZone(v)===S.tourL)).sort((a,b)=>NAT.compare(placeZone(a)||'~',placeZone(b)||'~')||NAT.compare(place(a)||'~',place(b)||'~')||NAT.compare(a.fin,b.fin));
+ const vs=Object.keys(by).map(veh).filter(v=>v.fin&&(!S.tourL||placeZone(v)===S.tourL)).sort((a,b)=>NAT.compare(placeZone(a)||'~',placeZone(b)||'~')||NAT.compare(place(a)||'~',place(b)||'~')||hofOrd(a,b));
  const n=vs.reduce((s,v)=>s+by[v.fin].length,0);let last=null,out='';
  vs.forEach(v=>{const l=placeZone(v);if(l!==last){if(last!==null)out+='</div>';last=l;out+=`<h3 class="tloc">${IC.pin} ${E(l)||'Ohne Stellplatz'}<span class="muted">${vs.filter(x=>placeZone(x)===l).length} Fahrzeuge</span></h3><div class="tgrid">`}
   const tl=by[v.fin].sort((a,b)=>a.due<b.due?-1:1);
