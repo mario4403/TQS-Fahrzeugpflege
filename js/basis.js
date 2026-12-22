@@ -233,8 +233,10 @@ const veh=f=>RAW.veh.find(v=>v.fin===f)||{};
 /* Stellplatz: ein Feld (spot). Ältere Fahrzeuge haben evtl. noch einen Bereich (loc) – dann „Bereich · Stellplatz“ */
 const place=v=>{if(!v)return'';const l=String(v.loc||'').trim(),s=String(v.spot||'').trim(),lk=l.toLowerCase();
  /* alter Bereich zählt nicht, wenn er nur der Standortname ist (früherer Import: Spalte „Standort“) oder schon im Stellplatz steht */
- const skip=!l||[...SITES(),siteOf(v),v.site].some(x=>String(x||'').trim().toLowerCase()===lk)||s.toLowerCase().startsWith(lk);
- return skip?s:[l,s].filter(Boolean).join(' · ')};
+ const skip=!l||isRoleWord(l)||[...SITES(),siteOf(v),v.site].some(x=>String(x||'').trim().toLowerCase()===lk)||s.toLowerCase().startsWith(lk);
+ const sp=isRoleWord(s)?'':s;return skip?sp:[l,sp].filter(Boolean).join(' · ')};
+/* „VFW“, „SEF“, „Vorführwagen“ … ist eine Verwendung, kein Stellplatz (alte Einträge im Feld Bereich/Stellplatz) */
+const isRoleWord=x=>{x=String(x||'').trim().toLowerCase().replace(/[\s.\-]+/g,'');return!!x&&Object.values(ROLES).some(r=>r.some(n=>n.toLowerCase().replace(/[\s.\-]+/g,'')===x))};
 /* Gruppe eines Stellplatzes für Rundgang und Hofplan: „Halle 2 · 14“ → Halle 2, „GW Platz 3“ → GW Platz, „A04“ → A, „GW Platz“ → GW Platz */
 function placeSplit(s){s=String(s||'').trim();if(!s)return{z:'',r:'',dot:0};const i=s.lastIndexOf('·');if(i>0)return{z:s.slice(0,i).trim(),r:s.slice(i+1).trim(),dot:1};
  const m=s.match(/^(.*?)(\d{1,3})$/);if(m)return{z:m[1].replace(/[\s\-–,:/#]+$/,'').trim(),r:s,dot:0};return{z:s,r:'',dot:0}}
