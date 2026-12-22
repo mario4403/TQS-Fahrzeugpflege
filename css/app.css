@@ -951,3 +951,9 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .hl-grid span.was:not(.h){border-color:var(--ac);border-style:dashed}
 .hl-in{width:100%}
 @media(max-width:760px){.hl-grid{grid-template-columns:repeat(var(--w),minmax(0,1fr));width:100%}.hl-grid span{width:auto;aspect-ratio:1}.hgrid.fix{grid-template-columns:repeat(var(--hc),minmax(32px,1fr));gap:5px}}
+.hs.off{border:0!important;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,currentColor 9%,transparent) 6px 8px)!important;border-radius:6px;cursor:default;pointer-events:none}
+.hl-x{display:flex;flex-direction:column;gap:6px;width:100%}.hl-x .muted{font-size:13px}
+.hl-xg{display:grid;grid-template-columns:repeat(var(--c),26px);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px 0}
+.hl-xg i{height:40px;border:1.5px solid var(--bd);border-radius:5px;background:var(--sf);cursor:pointer}
+.hl-xg i.off{border-style:dashed;background:repeating-linear-gradient(135deg,var(--sf) 0 5px,var(--sf2) 5px 9px);border-color:var(--mu)}
+@media(max-width:760px){.hl-xg{grid-template-columns:repeat(var(--c),minmax(22px,1fr))}}
