@@ -263,8 +263,8 @@
 :root[data-skin="pruef"] .fleet-p td.f-go svg{width:15px;height:15px;opacity:0;transform:translateX(-3px);transition:opacity var(--t1) ease,transform var(--t2) var(--ease)}
 :root[data-skin="pruef"] .fleet-p tr.cl:hover td.f-go svg{opacity:1;transform:none}
 :root[data-skin="pruef"] .ftp .tfoot{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid var(--bd);background:var(--sf2);font-size:12px;color:var(--mu)}
-@media(min-width:761px) and (max-width:1360px){:root[data-skin="pruef"] .fleet-p .h-nt,:root[data-skin="pruef"] .fleet-p td.f-nt{display:none}}
-@media(min-width:761px) and (max-width:1120px){:root[data-skin="pruef"] .fleet-p tr.fgrp{display:none}:root[data-skin="pruef"] .fleet-p td.f-in,:root[data-skin="pruef"] .fleet-p tr.fh th:nth-child(7){display:none}:root[data-skin="pruef"] .fleet-p .vsp{display:none}:root[data-skin="pruef"] .fleet-p td.f-name{min-width:170px}:root[data-skin="pruef"] .fleet-p td,:root[data-skin="pruef"] .fleet-p tr.fh th{padding-left:8px;padding-right:8px}.nxt .tt{max-width:190px}.kbar{grid-template-columns:1fr 1fr}.kbar .k:nth-child(3){border-left:0}.kbar .k:nth-child(n+3){border-top:1px solid var(--bd)}}
+@media(min-width:761px) and (max-width:1500px){:root[data-skin="pruef"] .fleet-p .h-nt,:root[data-skin="pruef"] .fleet-p td.f-nt{display:none}}
+@media(min-width:761px) and (max-width:1300px){:root[data-skin="pruef"] .fleet-p tr.fgrp{display:none}:root[data-skin="pruef"] .fleet-p td.f-in,:root[data-skin="pruef"] .fleet-p tr.fh th:nth-child(7){display:none}:root[data-skin="pruef"] .fleet-p .vsp{display:none}:root[data-skin="pruef"] .fleet-p td.f-name{min-width:170px}:root[data-skin="pruef"] .fleet-p td,:root[data-skin="pruef"] .fleet-p tr.fh th{padding-left:8px;padding-right:8px}.nxt .tt{max-width:190px}.kbar{grid-template-columns:1fr 1fr}.kbar .k:nth-child(3){border-left:0}.kbar .k:nth-child(n+3){border-top:1px solid var(--bd)}}
 
 /* ===== Handy ===== */
 @media(max-width:760px){
@@ -308,6 +308,10 @@
  :root[data-skin="pruef"] .fbar .tools{flex:1 1 100%;flex-wrap:nowrap}
  :root[data-skin="pruef"] .fbar .tools input{height:44px;min-width:0;flex:1 1 auto}
  :root[data-skin="pruef"] .fbar .tools select{height:44px;max-width:38%}
+}
+
+/* ===== Fahrzeugliste als Karten: Handy und halbe Fenster (bis 1060 px) ===== */
+@media(max-width:1060px){
  :root[data-skin="pruef"] .fleet-p thead{display:none}
  :root[data-skin="pruef"] .ftp{border-radius:var(--r2)}
  :root[data-skin="pruef"] .fleet-p tr.cl{display:grid;grid-template-columns:64px minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--row)}
@@ -346,6 +350,13 @@
  :root[data-skin="pruef"] .fleet-p td.f-nt .f-ns{display:none}:root[data-skin="pruef"] .fleet-p td.f-nt .ntag{margin:0}
  :root[data-skin="pruef"] .fleet-p td.f-nt:not(:has(.ntag)){display:none!important}
  :root[data-skin="pruef"] .ftp .tfoot{font-size:11.5px}
+}
+@media(min-width:761px) and (max-width:1060px){
+ :root[data-skin="pruef"] .fleet-p,:root[data-skin="pruef"] .fleet-p tbody{display:block}
+ :root[data-skin="pruef"] .fleet-p tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-skin="pruef"] .fleet-p tr.cl:nth-child(odd){border-right:1px solid var(--row)}
+ :root[data-skin="pruef"] .fleet-p tr.cl:nth-last-child(2):nth-child(odd){border-bottom:0}
+ :root[data-skin="pruef"] .fleet-p tr.fgrp,:root[data-skin="pruef"] .fleet-p tr.fh{display:none}
 }
 
 /* ===== Startseite ===== */
