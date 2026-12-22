@@ -164,7 +164,7 @@ function render(){if(!db||!S.acct||$('app').hidden)return;navSave();if(Date.now(
  if(S.view==='hof')requestAnimationFrame(hofDraw);
  if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='hq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}else if(e.target.id==='nq'){S.nq=e.target.value;render()}else if(e.target.id==='pkq'){S.pkQ=e.target.value;render()}else if(e.target.id==='hq'){S.hofQ=e.target.value;render()}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
-document.addEventListener('change',e=>{if(e.target.id==='fl'){S.fl=e.target.value;render()}else if(e.target.id==='nF'){S.nF=e.target.value;render()}else if(e.target.id==='nfin')S.nFin=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='fl'){S.fl=e.target.value==='all'?'':e.target.value;render()}else if(e.target.id==='nF'){S.nF=e.target.value;render()}else if(e.target.id==='nfin')S.nFin=e.target.value});
 
 let subscribed=false,unsubs=[];
 /* Aktualität: Beim Öffnen zeigt Firebase sofort den gespeicherten Stand und holt dann den neuen vom Server.
