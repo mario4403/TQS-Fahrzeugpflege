@@ -23,7 +23,7 @@ document.addEventListener('change',e=>{if(e.target.id==='tourL'){S.tourL=e.targe
 /* ---------- Rahmen ---------- */
 const NAV=[['dash','Dashboard',IC.dash],['tour','Rundgang',IC.route],['hof','Hofplan',IC.hof],['cal','Kalender',IC.cal],['veh_l','Fahrzeuge',IC.car],['pk','§57a-Pickerl',IC.pk],['prob','Probleme',IC.warn],['notes','Notizen',IC.note],['set','Einstellungen',IC.set]];
 /* Seitenleiste: Gruppen mit Unterpunkten (am Handy nur die Hauptpunkte) */
-function navHtml(late,pr){const pkc=pkCount();const A=S.veh.filter(v=>!v.archived),cnt={'':A.length,new:A.filter(v=>!v.used).length,used:A.filter(v=>v.used).length,chg:A.filter(v=>v.chg).length,sef:A.filter(v=>v.role==='sef').length,vfw:A.filter(v=>v.role==='vfw').length,miss:A.filter(v=>missingOf(v).length).length,arch:S.veh.length-A.length};
+function navHtml(late,pr){const pkc=pkCount();const A=S.veh.filter(v=>!v.archived),cnt={'':A.length,new:A.filter(v=>!v.used).length,used:A.filter(v=>v.used).length,chg:A.filter(v=>v.chg).length,sef:A.filter(v=>v.role==='sef').length,vfw:A.filter(v=>v.role==='vfw').length,lzm:A.filter(v=>v.role==='lzm').length,sonst:A.filter(v=>v.role==='sonst').length,miss:A.filter(v=>missingOf(v).length).length,arch:S.veh.length-A.length};
  const a=n=>`<a data-v="${n[0]}" class="${(S.view===n[0]||(S.view==='veh'&&n[0]==='veh_l'))&&!(n[0]==='veh_l'&&S.view==='veh_l'&&S.fl&&VSUB.some(x=>x[0]===S.fl))?'on':''}" onclick="${n[0]==='veh_l'?"goVeh('')":`go('${n[0]}')`}" title="${n[1]}">${n[2]}<span class="lb">${n[1]}</span>${n[0]==='dash'&&late?`<span class="cnt">${late}</span>`:n[0]==='prob'&&pr?`<span class="cnt">${pr}</span>`:n[0]==='pk'&&pkc?`<span class="cnt">${pkc}</span>`:''}</a>`;
  const sub=([f,l])=>VOPT.includes(f)&&!cnt[f]?'':`<a class="sub ${S.view==='veh_l'&&S.fl===f?'on':''}" onclick="goVeh('${f}')">${l}<span class="n${f==='miss'?' r':''}">${cnt[f]}</span></a>`;
  const N=Object.fromEntries(NAV.map(n=>[n[0],n]));
@@ -33,15 +33,15 @@ function navHtml(late,pr){const pkc=pkCount();const A=S.veh.filter(v=>!v.archive
  <div class="nsec">Bestand</div>${a(N.veh_l).replace('</a>',`<button class="ntog ${navVehOpen()?'open':''}" onclick="event.stopPropagation();navVehToggle()" title="${navVehOpen()?'Unterpunkte einklappen':'Neuwagen, Gebrauchtwagen, Schauraum, Archiv anzeigen'}" aria-label="Unterpunkte ein-/ausklappen" aria-expanded="${navVehOpen()}">${IC.chevd}</button></a>`)}${VSUB.filter(([f])=>navVehOpen()||!NVFOLD.includes(f)||(S.view==='veh_l'&&S.fl===f)).map(x=>NVFOLD.includes(x[0])?sub(x).replace('<a class="sub ',`<a data-fold="1" class="${navAnim?'nin ':''}sub `):sub(x)).join('')}${a(N.pk)}${a(N.prob)}${a(N.notes)}
  <div class="nsec">Verwaltung</div><a data-v="imp" onclick="importModal()" title="Fahrzeugliste importieren">${IC.up}<span class="lb">Liste importieren</span></a>${canTeam()?a(['stat','Auswertung',IC.stat])+a(['team','Mitarbeiter',IC.user]):''}${a(N.set)}`}
 /* Unterpunkte Neuwagen / Gebrauchtwagen / Am Ladegerät / SEF / VFW / Archiv einklappbar (pro Gerät gemerkt) */
-const NVFOLD=['new','used','chg','sef','vfw','arch'];
+const NVFOLD=['new','used','chg','sef','vfw','lzm','sonst','arch'];
 function navVehOpen(){try{return localStorage.getItem('tqsNavVeh')!=='0'}catch(e){return true}}
 let navAnim=false;
 function navVehToggle(){const open=navVehOpen(),set=()=>{try{localStorage.setItem('tqsNavVeh',open?'0':'1')}catch(e){}navAnim=!open;renderNav();navAnim=false};
  const els=[...document.querySelectorAll('nav a[data-fold]')].filter(a=>!a.classList.contains('on'));
  if(!open||RM()||!els.length)return set();
  Promise.all(els.map(a=>a.animate([{opacity:1,height:a.offsetHeight+'px'},{opacity:0,height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:180,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished)).then(set,set)}
-const VSUB=[['new','Neuwagen'],['used','Gebrauchtwagen'],['chg','Am Ladegerät'],['sef','Serviceersatz (SEF)'],['vfw','Vorführwagen (VFW)'],['miss','Fehlende Daten'],['arch','Archiv']];
-const VOPT=['chg','sef','vfw','miss'];/* nur sichtbar, wenn es solche Fahrzeuge gibt */
+const VSUB=[['new','Neuwagen'],['used','Gebrauchtwagen'],['chg','Am Ladegerät'],['sef','Serviceersatz (SEF)'],['vfw','Vorführwagen (VFW)'],['lzm','Langzeitmiete'],['sonst','Sonstiges'],['miss','Fehlende Daten'],['arch','Archiv']];
+const VOPT=['chg','sef','vfw','lzm','sonst','miss'];/* nur sichtbar, wenn es solche Fahrzeuge gibt */
 function renderNav(){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<TD()).length,pr=S.prob.filter(p=>p.status==='Offen').length;
  $('nav').innerHTML=`<div class="brand"><button class="brand-r" onclick="appReload(this)" title="Seite aktualisieren (neueste Version und Daten laden)" aria-label="Fahrzeugpflege – Seite aktualisieren">${LOGO}<div><b>Fahrzeugpflege</b>${DEMO?'<small>Demo-Version</small>':''}</div></button><button class="relb relb-n${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren (neueste Version laden)" aria-label="App aktualisieren">${IC.reload}</button></div>
  <div class="nl">${navHtml(late,pr)}</div>

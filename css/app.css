@@ -957,3 +957,6 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .hl-xg i{height:40px;border:1.5px solid var(--bd);border-radius:5px;background:var(--sf);cursor:pointer}
 .hl-xg i.off{border-style:dashed;background:repeating-linear-gradient(135deg,var(--sf) 0 5px,var(--sf2) 5px 9px);border-color:var(--mu)}
 @media(max-width:760px){.hl-xg{grid-template-columns:repeat(var(--c),minmax(22px,1fr))}}
+/* Verwendung: Wartung aussetzen bei Langzeitmiete */
+.chk.vpause{align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2)}.chk.vpause[hidden]{display:none}
+.chk.vpause input{margin-top:3px;flex:none}.chk.vpause>span{display:flex;flex-direction:column;gap:2px}.chk.vpause small{font-size:12.5px;line-height:1.35}

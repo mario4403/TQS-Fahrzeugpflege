@@ -7,7 +7,7 @@ S.hofSel=null;S.hofMove=null;S.hofZ='';S.hofQ='';S.hofRoute=false;
 const hofCar=v=>`<svg class="hcar" viewBox="0 0 40 72" aria-hidden="true"><rect x="3" y="10" width="4" height="12" rx="2" fill="#1d1f22"/><rect x="33" y="10" width="4" height="12" rx="2" fill="#1d1f22"/><rect x="3" y="50" width="4" height="12" rx="2" fill="#1d1f22"/><rect x="33" y="50" width="4" height="12" rx="2" fill="#1d1f22"/><rect x="5" y="3" width="30" height="66" rx="11" fill="${E(colHex(v))}" stroke="rgba(0,0,0,.38)"/><path d="M9 22Q20 16 31 22L29 31Q20 28 11 31Z" fill="#2c3846"/><path d="M11 52Q20 55 29 52L30 58Q20 62 10 58Z" fill="#2c3846"/><rect x="11" y="32" width="18" height="19" rx="3" fill="rgba(255,255,255,.14)"/></svg>`;
 
 /* Status je Fahrzeug: late (überfällig), soon (bis 3 Tage), ok (geplant), none */
-function hofSt(fin){const T=TD(),o=S.tasks.filter(t=>t.fin===fin&&t.status!=='Erledigt').sort((a,b)=>a.due<b.due?-1:1);
+function hofSt(fin){if(paused(veh(fin)))return{k:'none',o:[],p:1};const T=TD(),o=S.tasks.filter(t=>t.fin===fin&&t.status!=='Erledigt').sort((a,b)=>a.due<b.due?-1:1);
  if(!o.length)return{k:'none',o};if(o[0].due<T)return{k:'late',o};if(o[0].due<=addD(T,3))return{k:'soon',o};return{k:'ok',o}}
 const HOFL={late:'überfällig',soon:'in den nächsten 3 Tagen fällig',ok:'im Plan',none:'keine offene Maßnahme'};
 

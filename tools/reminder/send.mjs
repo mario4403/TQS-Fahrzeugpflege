@@ -49,7 +49,7 @@ export const siteOf = (v, sites) => (v && v.site && sites.includes(v.site) ? v.s
 /* Liste der Maßnahmen für eine Person (gleiche Regeln wie in der App: aktive Fahrzeuge, nicht erledigt, nicht gelöscht, gewählter Standort) */
 export function listFor(person, vehicles, tasks, today, sites = ['Mondsee']) {
   const site = person.site || '*';
-  const vm = new Map(vehicles.filter(v => !v.archived && (site === '*' || siteOf(v, sites) === site)).map(v => [v.fin, { ...v, _site: siteOf(v, sites) }]));
+  const vm = new Map(vehicles.filter(v => !v.archived && !(v.role === 'lzm' && v.pause) && (site === '*' || siteOf(v, sites) === site)).map(v => [v.fin, { ...v, _site: siteOf(v, sites) }]));
   const overdue = person.overdue !== false;
   return tasks
     .filter(t => vm.has(t.fin) && t.status !== 'Erledigt' && !t.removed && (t.due === today || (overdue && t.due < today)))

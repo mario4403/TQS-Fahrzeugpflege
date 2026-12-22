@@ -159,10 +159,12 @@ const planEnd=v=>{const a=addM(okDeliv(v.deliv)?v.deliv:TD(),24),b=(new Date().g
 /* Erhaltungsladung: Zeiträume, in denen die 12V-Batterie am Ladegerät hängt (beendete in chgIv, laufender ab chgOn) */
 function chgIvs(v){const d=v.deliv,BIG='9999-12-31',L=(Array.isArray(v.chgIv)?v.chgIv:[]).map(x=>[x&&x.a,x&&x.b]);if(v.chg)L.push([v.chgOn||d,BIG]);
  return L.filter(([a,b])=>a&&b).map(([a,b])=>[a<d?d:a,b]).filter(([a,b])=>b>a).sort((x,y)=>x[0]<y[0]?-1:1)}
-const ROLES={sef:['SEF','Serviceersatzfahrzeug'],vfw:['VFW','Vorführwagen']};
+const ROLES={sef:['SEF','Serviceersatzfahrzeug'],vfw:['VFW','Vorführwagen'],lzm:['LZM','Langzeitmiete'],sonst:['Sonstiges','Sonstiges']};
+/* Langzeitmiete mit „Wartung aussetzen“: Auto bleibt in der Liste, seine Termine zählen nirgends (Dashboard, Rundgang, Kalender, E-Mails) */
+const paused=v=>!!(v&&v.role==='lzm'&&v.pause);
 const vrole=v=>v&&ROLES[v.role]?`<span class="vrole" title="${ROLES[v.role][1]}">${ROLES[v.role][0]}</span>`:'';
 const vroleT=v=>v&&ROLES[v.role]?` (${ROLES[v.role][0]})`:'';
-const roleL=v=>v&&ROLES[v.role]?`${ROLES[v.role][1]} (${ROLES[v.role][0]})`:'–';
+const roleL=v=>v&&ROLES[v.role]?ROLES[v.role][1]+(ROLES[v.role][0]!==ROLES[v.role][1]?` (${ROLES[v.role][0]})`:'')+(paused(v)?' · Wartung ausgesetzt':''):'–';
 const artL=v=>v&&v.used?'Gebrauchtwagen':'Neuwagen';
 /* Übergabe (nur Neuwagen): hand 'done' | 'open' | '' (nicht erfasst), handAt = Datum der Übergabe */
 const handTxt=v=>v.used?'–':v.hand==='done'?'erledigt'+(v.handAt?' am '+fmt(v.handAt):''):v.hand==='open'?'ausständig':'nicht erfasst';
@@ -239,7 +241,7 @@ function placeSplit(s){s=String(s||'').trim();if(!s)return{z:'',r:'',dot:0};cons
 const placeZone=v=>placeSplit(place(v)).z;
 const vname=v=>`${E(v.brand)} ${E(v.model)}`.trim()||'Fahrzeug';
 const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>SKN()==='pruef',
-activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
+activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived&&!paused(v)).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
 const log=(fin,text)=>db.collection('log').add({fin,text,by:me(),at:new Date().toISOString()}).catch(()=>{});
 /* Messwerte: 12V-Spannung, HV-Ladezustand, Reifendruck */
 const MEAS={
@@ -265,7 +267,7 @@ async function tireNoteClean(){if(DEMO||S.cfg.tireNoteMig)return;const ts=RAW.ta
 function readings(fin){return S.tasks.filter(t=>(!fin||t.fin===fin)&&t.status==='Erledigt'&&isMeas(catOf(t))&&pnum(t.val)!=null).map(t=>({t,cat:catOf(t),v:pnum(t.val),d:t.done||t.due})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 const low=r=>lowV(r.cat,r.v);
 /* Hängt die 12V-Batterie gerade am Ladegerät, zählt der letzte (ältere) 12V-Messwert nicht als „Batterie laden“ */
-function battLow(){const last={};readings().filter(r=>r.cat==='b12'||r.cat==='hv').forEach(r=>{const v=veh(r.t.fin);if(!v.archived&&!(r.cat==='b12'&&v.chg))last[r.t.fin+r.cat]=r});return[...new Set(Object.values(last).filter(low).map(r=>r.t.fin))]}
+function battLow(){const last={};readings().filter(r=>r.cat==='b12'||r.cat==='hv').forEach(r=>{const v=veh(r.t.fin);if(!v.archived&&!paused(v)&&!(r.cat==='b12'&&v.chg))last[r.t.fin+r.cat]=r});return[...new Set(Object.values(last).filter(low).map(r=>r.t.fin))]}
 
 /* ---------- Modal / Alert / Toast ---------- */
 let modalLock=false;
