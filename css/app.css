@@ -1020,3 +1020,9 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 @media(min-width:1101px){.hof-lot.one .hgrid:not(.fix){--tw:64px}}
 .hof-lot.one .hs>.dot{width:clamp(9px,calc(var(--tw) * .14),13px);height:clamp(9px,calc(var(--tw) * .14),13px)}
 .hof-lot.one .hs .lab{font-size:clamp(10px,calc(var(--tw) * .16),13px)}
+/* Modal-Formulare: kein unnötiges seitliches Wischen.
+   Ursache am iPhone: input[type=date]/number haben eine große Eigenbreite; ohne min-width:0 sprengen sie das 2-Spalten-Raster. */
+.sheet>.sb{overflow-x:hidden}
+.sb .fg,.sb .fg>*,.sb .f,.sb .g2>*,.sb .rsegs>*{min-width:0}
+.sb input,.sb select,.sb textarea{min-width:0;max-width:100%}
+.sb input[type=date],.sb input[type=number]{width:100%}
