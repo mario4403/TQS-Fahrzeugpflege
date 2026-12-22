@@ -23,7 +23,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const NAT = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
 const vname = v => [v.brand, v.model].filter(Boolean).join(' ') || 'Fahrzeug';
 /* Stellplatz wie in der App: ein Feld, ältere Fahrzeuge evtl. noch „Bereich · Stellplatz“ */
-const place = v => [v.loc, v.spot].map(s => String(s || '').trim()).filter(Boolean).join(' · ');
+const place = v => {
+  const l = String(v.loc || '').trim(), s = String(v.spot || '').trim(), lk = l.toLowerCase();
+  const skip = !l || [v._site, v.site].some(x => String(x || '').trim().toLowerCase() === lk) || s.toLowerCase().startsWith(lk);
+  return skip ? s : [l, s].filter(Boolean).join(' · ');
+};
 function placeSplit(s) {
   s = String(s || '').trim(); if (!s) return { z: '', r: '' };
   const i = s.lastIndexOf('·'); if (i > 0) return { z: s.slice(0, i).trim(), r: s.slice(i + 1).trim() };
