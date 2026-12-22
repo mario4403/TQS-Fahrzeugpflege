@@ -22,6 +22,20 @@ const days = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a +
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NAT = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
 const vname = v => [v.brand, v.model].filter(Boolean).join(' ') || 'Fahrzeug';
+/* Stellplatz wie in der App: ein Feld, ältere Fahrzeuge evtl. noch „Bereich · Stellplatz“ */
+const place = v => {
+  const l = String(v.loc || '').trim(), s = String(v.spot || '').trim(), lk = l.toLowerCase();
+  const role = x => ['sef', 'vfw', 'lzm', 'sonstiges', 'serviceersatzfahrzeug', 'vorführwagen', 'langzeitmiete'].includes(String(x || '').trim().toLowerCase().replace(/[\s.\-]+/g, ''));
+  const skip = !l || role(l) || [v._site, v.site].some(x => String(x || '').trim().toLowerCase() === lk) || s.toLowerCase().startsWith(lk);
+  const sp = role(s) ? '' : s;
+  return skip ? sp : [l, sp].filter(Boolean).join(' · ');
+};
+function placeSplit(s) {
+  s = String(s || '').trim(); if (!s) return { z: '', r: '' };
+  const i = s.lastIndexOf('·'); if (i > 0) return { z: s.slice(0, i).trim(), r: s.slice(i + 1).trim() };
+  const m = s.match(/^(.*?)(\d{1,3})$/); if (m) return { z: m[1].replace(/[\s\-–,:/#]+$/, '').trim(), r: s };
+  return { z: s, r: '' };
+}
 
 /* Wer ist jetzt dran? */
 export function due(reminders, now, force = false) {
@@ -32,17 +46,21 @@ export function due(reminders, now, force = false) {
 }
 
 /* Standort wie in der App: eingetragener Standort, sonst der erste (Standard: Mondsee) */
-export const siteOf = (v, sites) => (v && v.site && sites.includes(v.site) ? v.site : sites[0]);
+/* wie in der App: nennt der alte Bereich (loc) einen anderen Standort, gilt er – außer es wurde bewusst ein anderer gewählt */
+export const siteOf = (v, sites) => {
+  const s = v && v.site && sites.includes(v.site) ? v.site : sites[0], l = String((v && v.loc) || '').trim().toLowerCase();
+  return (s === sites[0] && l && sites.find(x => x.trim().toLowerCase() === l)) || s;
+};
 
 /* Liste der Maßnahmen für eine Person (gleiche Regeln wie in der App: aktive Fahrzeuge, nicht erledigt, nicht gelöscht, gewählter Standort) */
 export function listFor(person, vehicles, tasks, today, sites = ['Mondsee']) {
   const site = person.site || '*';
-  const vm = new Map(vehicles.filter(v => !v.archived && (site === '*' || siteOf(v, sites) === site)).map(v => [v.fin, { ...v, _site: siteOf(v, sites) }]));
+  const vm = new Map(vehicles.filter(v => !v.archived && !v.pause && (site === '*' || siteOf(v, sites) === site)).map(v => [v.fin, { ...v, _site: siteOf(v, sites) }]));
   const overdue = person.overdue !== false;
   return tasks
     .filter(t => vm.has(t.fin) && t.status !== 'Erledigt' && !t.removed && (t.due === today || (overdue && t.due < today)))
     .map(t => ({ t, v: vm.get(t.fin) }))
-    .sort((a, b) => NAT.compare(a.v._site, b.v._site) || NAT.compare(a.v.loc || '~', b.v.loc || '~') || NAT.compare(a.v.spot || '~', b.v.spot || '~') || NAT.compare(a.v.fin, b.v.fin) || (a.t.due < b.t.due ? -1 : 1));
+    .sort((a, b) => NAT.compare(a.v._site, b.v._site) || NAT.compare(place(a.v) || '~', place(b.v) || '~') || ((typeof a.v.ord === 'number' ? a.v.ord : 1e9) - (typeof b.v.ord === 'number' ? b.v.ord : 1e9)) || NAT.compare(a.v.fin, b.v.fin) || (a.t.due < b.t.due ? -1 : 1));
 }
 
 /* Kategorie-Farben wie in der App */
@@ -61,10 +79,10 @@ export function buildMail(person, list, today) {
   const off = 'Du bekommst diese E-Mail, weil du in der App unter Einstellungen → Erinnerungs-E-Mails die Erinnerung eingeschaltet hast. Dort kannst du sie auch wieder ausschalten.';
   const wd = new Intl.DateTimeFormat('de-AT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(today + 'T12:00:00Z'));
 
-  /* Nach Standort/Bereich und dann nach Fahrzeug gruppieren (Reihenfolge wie im Rundgang) */
+  /* Nach Standort/Stellplatz-Gruppe und dann nach Fahrzeug gruppieren (Reihenfolge wie im Rundgang) */
   const groups = [];
   for (const x of list) {
-    const loc = (x.v._site || '') + (x.v.loc ? ` · ${x.v.loc}` : '');
+    const z = placeSplit(place(x.v)).z, loc = (x.v._site || '') + (z ? ` · ${z}` : '');
     let g = groups[groups.length - 1];
     if (!g || g.loc !== loc) groups.push(g = { loc, cars: [] });
     let c = g.cars[g.cars.length - 1];
@@ -78,7 +96,7 @@ export function buildMail(person, list, today) {
   for (const g of groups) {
     text += `\n== ${g.loc} ==\n`;
     for (const c of g.cars) {
-      text += `\n${c.v.spot ? `[${c.v.spot}] ` : ''}${vname(c.v)}${c.v.plate ? ` · ${c.v.plate}` : ''} · ${c.v.fin}\n`;
+      text += `\n${place(c.v) ? `[${place(c.v)}] ` : ''}${vname(c.v)}${c.v.plate ? ` · ${c.v.plate}` : ''} · ${c.v.fin}\n`;
       for (const t of c.ts) text += `  - ${t.title}${t.due < today ? ` (überfällig seit ${days(t.due, today)} ${days(t.due, today) === 1 ? 'Tag' : 'Tagen'})` : ' (heute)'}\n`;
     }
   }
@@ -103,7 +121,7 @@ export function buildMail(person, list, today) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
 <td style="${F};vertical-align:top"><div style="font-size:15px;font-weight:700;color:#0f1c27">${esc(vname(c.v))}${c.v.plate ? `<span style="display:inline-block;margin-left:8px;border:1.5px solid #0f1c27;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700;vertical-align:2px">${esc(c.v.plate)}</span>` : ''}</div>
 <div style="font-family:Consolas,Menlo,monospace;font-size:12px;color:#5b6878;margin-top:2px">${esc(c.v.fin)}</div></td>
-<td align="right" style="vertical-align:top">${c.v.spot ? `<span style="display:inline-block;background:#0e1a24;color:#ffffff;border-radius:8px;padding:4px 9px;${F};font-size:12px;font-weight:700;white-space:nowrap">${esc(c.v.spot)}</span>` : ''}</td></tr></table>
+<td align="right" style="vertical-align:top">${place(c.v) ? `<span style="display:inline-block;background:#0e1a24;color:#ffffff;border-radius:8px;padding:4px 9px;${F};font-size:12px;font-weight:700;white-space:nowrap">${esc(placeSplit(place(c.v)).r || place(c.v))}</span>` : ''}</td></tr></table>
 </td></tr>
 <tr><td style="padding:4px 14px 10px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${items}</table></td></tr></table></td></tr>`;
     }

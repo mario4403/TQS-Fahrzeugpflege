@@ -220,7 +220,10 @@ const st=t=>{if(t.status==='Erledigt')return['s-ok','Erledigt'];if(t.due<TD())re
    Fahrzeuge ohne Standort gehören zum ersten Standort der Liste. */
 const RAW={veh:[],tasks:[],prob:[],log:[],notes:[]};
 const SITES=()=>{const s=((S.cfg&&S.cfg.sites)||[]).filter(Boolean);return s.length?s:[TEN&&TEN.domain&&TEN.domain!=='autohaus-reiser.at'?'Hauptstandort':'Mondsee']};
-const siteOf=v=>v&&v.site&&SITES().includes(v.site)?v.site:SITES()[0];
+/* Altes Feld „Bereich“ (loc) kann den Standort enthalten (früherer Import/alte Eingabe). Nennt es einen anderen Standort und ist
+   im Feld site nichts oder nur der erste Standort (Vorgabe) eingetragen, gilt der Bereich. Ein bewusst gewählter Standort hat Vorrang. */
+const locSite=v=>{const l=String(v&&v.loc||'').trim().toLowerCase();return l?SITES().find(x=>x.trim().toLowerCase()===l)||'':''};
+const siteOf=v=>{const L=SITES(),s=v&&v.site&&L.includes(v.site)?v.site:L[0];return s===L[0]&&locSite(v)||s};
 function applySite(){const L=SITES();if(!S.site&&!DEMO)try{S.site=localStorage.getItem('tqsSite')||''}catch(e){}if(S.site!=='*'&&!L.includes(S.site))S.site=L[0];
  const all=S.site==='*',vs=all?RAW.veh:RAW.veh.filter(v=>siteOf(v)===S.site),fins=new Set(vs.map(v=>v.fin));
  S.veh=vs;S.taskAll=all?RAW.tasks:RAW.tasks.filter(t=>fins.has(t.fin));S.tasks=S.taskAll.filter(t=>!t.removed);

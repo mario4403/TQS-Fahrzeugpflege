@@ -486,8 +486,8 @@ function spotModal(fin){const v=veh(fin);if(!v.fin)return;
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="spsv" onclick="saveSpot('${fin}')">Speichern</button></footer>`);setTimeout(()=>{const i=$('sps');if(i){i.focus();i.select()}},50);
  $('sps').addEventListener('keydown',e=>{if(e.key==='Enter')saveSpot(fin)})}
 async function saveSpot(fin){const v=veh(fin),loc='',spot=$('sps').value.trim();if(spot===place(v)&&!v.loc)return closeM();
- busy('spsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update({loc,spot})}catch(e){busy('spsv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
- log(fin,`Umgeparkt: ${place(v)||'–'} → ${spot||'–'}`);v.loc=loc;v.spot=spot;closeM();toast('Stellplatz gespeichert.')}
+ busy('spsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update({loc,spot,site:siteOf(v)})}catch(e){busy('spsv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
+ log(fin,`Umgeparkt: ${place(v)||'–'} → ${spot||'–'}`);v.site=siteOf(v);v.loc=loc;v.spot=spot;closeM();toast('Stellplatz gespeichert.')}
 function delVehModal(fin){const v=veh(fin);if(!v.fin||!v.archived)return;const key=fin.slice(-6),n=RAW.tasks.filter(t=>t.fin===fin).length,np=RAW.prob.filter(p=>p.fin===fin).length,nl=RAW.log.filter(l=>l.fin===fin).length;
  modal(`<header><div style="flex:1"><h3>Fahrzeug endgültig löschen</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><p class="msg err" style="display:block">Das kann <b>nicht rückgängig</b> gemacht werden.</p>

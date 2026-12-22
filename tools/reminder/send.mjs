@@ -46,7 +46,11 @@ export function due(reminders, now, force = false) {
 }
 
 /* Standort wie in der App: eingetragener Standort, sonst der erste (Standard: Mondsee) */
-export const siteOf = (v, sites) => (v && v.site && sites.includes(v.site) ? v.site : sites[0]);
+/* wie in der App: nennt der alte Bereich (loc) einen anderen Standort, gilt er – außer es wurde bewusst ein anderer gewählt */
+export const siteOf = (v, sites) => {
+  const s = v && v.site && sites.includes(v.site) ? v.site : sites[0], l = String((v && v.loc) || '').trim().toLowerCase();
+  return (s === sites[0] && l && sites.find(x => x.trim().toLowerCase() === l)) || s;
+};
 
 /* Liste der Maßnahmen für eine Person (gleiche Regeln wie in der App: aktive Fahrzeuge, nicht erledigt, nicht gelöscht, gewählter Standort) */
 export function listFor(person, vehicles, tasks, today, sites = ['Mondsee']) {

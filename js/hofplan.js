@@ -115,7 +115,7 @@ async function hofPut(fin,spot,ref,after,pos){const v=veh(fin);if(!v.fin||!spot)
  const tz={z:placeSplit(spot).z,site:S.site==='*'?siteOf(v):'',none:false},L=!placeSplit(spot).r&&hofLay(tz);
  if(same&&!ref&&!(L&&pos!=null))return hofMoveEnd();
  const loose=!placeSplit(spot).r,ch=[],old=new Map(),keep=x=>{if(!old.has(x.fin))old.set(x.fin,{loc:x.loc||'',spot:x.spot||'',ord:typeof x.ord==='number'?x.ord:null})};
- if(!same||v.loc){keep(v);ch.push([v,{loc:'',spot}])}
+ if(!same||v.loc){keep(v);ch.push([v,{loc:'',spot,site:siteOf(v)}])}
  if(L){const cars=S.veh.filter(x=>!x.archived&&place(x)===spot&&siteOf(x)===siteOf(v)&&(same||x.fin!==fin)),cap=L.c*L.r,P=hofGridPos(cars,cap,L.x);
   if(pos!=null&&L.x.has(pos))return;if(pos==null||pos<0){const used=new Set([...P.values(),...L.x]);pos=0;while(used.has(pos))pos++}
   const oth=cars.find(x=>x.fin!==fin&&P.get(x.fin)===pos);if(oth){if(!same)return toast('Dieser Platz ist belegt.');P.set(oth.fin,P.get(fin))}

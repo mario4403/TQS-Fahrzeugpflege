@@ -87,9 +87,9 @@ function siteRenModal(i){const L=SITES(),o=L[i];modal(`<header><div style="flex:
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="sitsv" onclick="saveSiteRen(${i})">Speichern</button></footer>`)}
 async function saveSiteRen(i){if(needAdmin())return;const L=SITES(),o=L[i],n=$('sitn').value.trim().replace(/\s+/g,' ');if(!n||n===o)return closeM();
  if(n==='*'||L.some((x,j)=>j!==i&&x.toLowerCase()===n.toLowerCase()))return $('siterr').textContent='Diesen Standort gibt es schon.';
- const nl=L.map((x,j)=>j===i?n:x),mv=RAW.veh.filter(v=>v.site===o);busy('sitsv',true,'Speichern …');
- try{await db.doc('settings/cfg').set({sites:nl},{merge:true});await pool(mv.map(v=>()=>db.doc('vehicles/'+v.fin).update({site:n})),6)}catch(e){busy('sitsv',false,'Speichern');return $('siterr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
- S.cfg={...S.cfg,sites:nl};mv.forEach(v=>v.site=n);if(S.site===o)S.site=n;try{localStorage.setItem('tqsSite',S.site)}catch(e){}log('',`Standort umbenannt: ${o} → ${n}`);closeM();render();toast('Standort umbenannt.')}
+ const nl=L.map((x,j)=>j===i?n:x),mv=RAW.veh.filter(v=>v.site===o||locSite(v)===o).map(v=>({v,u:locSite(v)===o?{site:siteOf(v)===o?n:v.site||'',loc:''}:{site:n}}));busy('sitsv',true,'Speichern …');
+ try{await db.doc('settings/cfg').set({sites:nl},{merge:true});await pool(mv.map(({v,u})=>()=>db.doc('vehicles/'+v.fin).update(u)),6)}catch(e){busy('sitsv',false,'Speichern');return $('siterr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
+ S.cfg={...S.cfg,sites:nl};mv.forEach(({v,u})=>Object.assign(v,u));if(S.site===o)S.site=n;try{localStorage.setItem('tqsSite',S.site)}catch(e){}log('',`Standort umbenannt: ${o} → ${n}`);closeM();render();toast('Standort umbenannt.')}
 async function delSite(i){if(needAdmin())return;const L=SITES(),o=L[i];if(L.length<2)return;if(RAW.veh.some(v=>siteOf(v)===o))return toast('Der Standort hat noch Fahrzeuge. Bitte zuerst verschieben oder löschen.');
  if(!confirm(`Standort „${o}“ entfernen?`))return;const nl=L.filter((x,j)=>j!==i);
  try{await db.doc('settings/cfg').set({sites:nl},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
