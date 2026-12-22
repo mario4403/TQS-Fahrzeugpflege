@@ -936,3 +936,18 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  .hpanel .tl li:nth-child(n+2){display:none}.hpanel .hp-s{margin:6px 0 4px}.hpanel .hp-b{padding:12px 14px 14px}.hpanel .hp-b h3{font-size:17px}
 }
 @media print{.hpanel,.hroute{display:none}.hof{grid-template-columns:1fr}.hof-lot .hz{display:block!important;break-inside:avoid}}
+/* Hofplan: Raster je Platz + Auswahl wie bei Word */
+#hlot .hz h3 .dd{margin:-4px -4px -4px 2px}#hlot .hz h3 .dd>.btn.hz-m{padding:4px 7px;min-height:0;border-color:transparent;background:transparent;color:inherit;box-shadow:none}#hlot .hz h3 .dd>.btn.hz-m:hover,#hlot .hz h3 .dd.open>.btn.hz-m{background:color-mix(in srgb,currentColor 14%,transparent)}#hlot .hz h3 .hz-m .ic{width:18px;height:18px}
+.hz h3 .ddm{font-size:14px;font-weight:400;color:var(--tx)}
+.hz-wide{grid-column:1/-1}
+.hscroll{overflow-x:auto;margin:0 -4px;padding:2px 4px 4px}
+.hgrid.fix{grid-template-columns:repeat(var(--hc),minmax(44px,1fr))}
+.hl-sb{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.hl-lab{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.hl-grid{display:grid;grid-template-columns:repeat(var(--w),22px);gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--sf2)}
+.hl-grid span{width:22px;height:22px;border:1px solid var(--bd);border-radius:3px;background:var(--sf);cursor:pointer;transition:background-color .08s,border-color .08s}
+.hl-grid span.on{background:var(--acs);border-color:var(--ac)}
+.hl-grid span.h{background:color-mix(in srgb,var(--ac) 30%,var(--sf));border-color:var(--ac)}
+.hl-grid span.was:not(.h){border-color:var(--ac);border-style:dashed}
+.hl-in{width:100%}
+@media(max-width:760px){.hl-grid{grid-template-columns:repeat(var(--w),minmax(0,1fr));width:100%}.hl-grid span{width:auto;aspect-ratio:1}.hgrid.fix{grid-template-columns:repeat(var(--hc),minmax(32px,1fr));gap:5px}}
