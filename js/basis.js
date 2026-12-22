@@ -160,8 +160,8 @@ const planEnd=v=>{const a=addM(okDeliv(v.deliv)?v.deliv:TD(),24),b=(new Date().g
 function chgIvs(v){const d=v.deliv,BIG='9999-12-31',L=(Array.isArray(v.chgIv)?v.chgIv:[]).map(x=>[x&&x.a,x&&x.b]);if(v.chg)L.push([v.chgOn||d,BIG]);
  return L.filter(([a,b])=>a&&b).map(([a,b])=>[a<d?d:a,b]).filter(([a,b])=>b>a).sort((x,y)=>x[0]<y[0]?-1:1)}
 const ROLES={sef:['SEF','Serviceersatzfahrzeug'],vfw:['VFW','Vorführwagen'],lzm:['LZM','Langzeitmiete'],sonst:['Sonstiges','Sonstiges']};
-/* Langzeitmiete mit „Wartung aussetzen“: Auto bleibt in der Liste, seine Termine zählen nirgends (Dashboard, Rundgang, Kalender, E-Mails) */
-const paused=v=>!!(v&&v.role==='lzm'&&v.pause);
+/* „Wartung aussetzen“ (jedes Fahrzeug, z. B. unterwegs, beim Kunden): Auto bleibt in der Liste, seine Termine zählen nirgends (Dashboard, Rundgang, Kalender, E-Mails) */
+const paused=v=>!!(v&&v.pause);
 const vrole=v=>v&&ROLES[v.role]?`<span class="vrole" title="${ROLES[v.role][1]}">${ROLES[v.role][0]}</span>`:'';
 const vroleT=v=>v&&ROLES[v.role]?` (${ROLES[v.role][0]})`:'';
 const roleL=v=>v&&ROLES[v.role]?ROLES[v.role][1]+(ROLES[v.role][0]!==ROLES[v.role][1]?` (${ROLES[v.role][0]})`:'')+(paused(v)?' · Wartung ausgesetzt':''):'–';
