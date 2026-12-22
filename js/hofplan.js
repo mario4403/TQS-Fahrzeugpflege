@@ -22,10 +22,10 @@ function hofSlots(z,vs){const G=new Map(),other=new Map(),loose=[],L=hofLay(z);
  const full=(g,r)=>g.dot?z.z+' · '+r:r;
  const rows=[...G.values()].sort((a,b)=>NAT.compare(a.p,b.p)).map(g=>{const from=g.max<=80?Math.min(1,g.min):g.min,sl=[],to=L&&G.size===1?Math.max(g.max,from+L.c*L.r-1):g.max;
   for(let n=from;n<=to;n++){if(g.max>80&&!g.by.has(n))continue;const num=g.pad?String(n).padStart(g.pad,'0'):String(n),r=g.p+num;sl.push({spot:full(g,r),lab:g.dot||g.p.length<=3?r:num,vs:g.by.get(n)||[]})}
-  const hp=g.dot?g.p.replace(/[\s·\-–,:/#]+$/,''):'';return{h:hp.length>3?hp:'',sl,c:L&&G.size===1?L.c:0}});
+  const hp=g.dot?g.p.replace(/[\s·\-–,:/#]+$/,''):'';return{h:hp.length>3?hp:'',sl,c:L&&G.size===1?L.c:0,r:L&&G.size===1?Math.ceil(sl.length/L.c):0}});
  if(other.size)rows.push({h:G.size?'Weitere Plätze':'',sl:[...other.entries()].sort((a,b)=>NAT.compare(a[0],b[0])).map(([s,l])=>({spot:s,lab:placeSplit(s).r||s,vs:l}))});
  if(L&&!G.size&&!other.size){const cap=L.c*L.r,P=hofGridPos(loose,cap,L.x),n=Math.max(cap,...[...P.values()].map(x=>x+1)),sl=[...Array(n)].map((_,i)=>({spot:z.z,lab:'',vs:[],pos:i,grid:1,off:L.x.has(i)}));
-  loose.forEach(v=>sl[P.get(v.fin)].vs=[v]);rows.push({h:'',sl,c:L.c});return rows}
+  loose.forEach(v=>sl[P.get(v.fin)].vs=[v]);rows.push({h:'',sl,c:L.c,r:Math.ceil(n/L.c)});return rows}
  if(loose.length||(!rows.length&&z.z))rows.push({h:rows.length?'Ohne Nummer':'',sl:[...loose.sort(hofOrd).map(v=>({spot:z.z,lab:'',vs:[v],loose:1})),...(z.z?[{spot:z.z,lab:'',vs:[]}]:[])]});
  return rows}
 
@@ -66,7 +66,7 @@ function hofPage(){const Z=HOFZ=hofZones(),T=TD(),stOf={},route=[];
  const zone=z=>{const rows=z.none?[{h:'',sl:z.vs.map(v=>({spot:'',lab:'',vs:[v]}))}]:hofSlots(z,z.vs),nl=z.vs.filter(v=>stOf[v.fin].k==='late').length,kind=z.none?'none':hofKind(z.z);
   const L=hofLay(z),zi=Z.indexOf(z),menu=!z.none&&z.z&&canCfg()?dd(IC.more,[[IC.edit,'Bearbeiten',`hofLayM(${zi})`]],{b:'sm hz-m',title:'Optionen für '+E(hofZName(z))}):'';
   return`<section class="hz hz-${kind}${z.k===S.hofZ?' on':''}${L&&L.c>9?' hz-wide':''}" data-z="${E(z.k)}"><h3>${E(hofZName(z))}${z.site?`<span class="tag tag-site">${E(z.site)}</span>`:''}<small>${z.vs.length} ${z.vs.length===1?'Fahrzeug':'Fahrzeuge'}${L?` · ${L.c} × ${L.r}`:''}${nl?` · <b>${nl} überfällig</b>`:''}</small>${menu}</h3>
-  ${rows.map(r=>`${r.h?`<div class="hrow-h">${E(r.h)}</div>`:''}${r.c?`<div class="hscroll"><div class="hgrid fix" style="--hc:${r.c}">`:'<div class="hgrid">'}${r.sl.map(s=>tile(s,z)).join('')}</div>${r.c?'</div>':''}`).join('')}</section>`};
+  ${rows.map(r=>`${r.h?`<div class="hrow-h">${E(r.h)}</div>`:''}${r.c?`<div class="hscroll"><div class="hgrid fix" style="--hc:${r.c};--hr:${r.r||1}">`:'<div class="hgrid">'}${r.sl.map(s=>tile(s,z)).join('')}</div>${r.c?'</div>':''}`).join('')}</section>`};
  /* Übersicht: alle Plätze als gleich große Kacheln mit Mini-Vorschau */
  const card=z=>{const L=hofLay(z),nl=z.vs.filter(v=>stOf[v.fin].k==='late').length,kind=z.none?'none':hofKind(z.z),hit=S.hofQ.trim()?z.vs.filter(hofMatch).length:-1,dot=v=>`<i class="hd st-${stOf[v.fin].k}"></i>`;
   let pv;if(L&&!z.none&&z.vs.every(v=>!placeSplit(place(v)).r)){const P=hofGridPos(z.vs,L.c*L.r,L.x),at=new Map();z.vs.forEach(v=>at.set(P.get(v.fin),v));const n=Math.max(L.c*L.r,...[...at.keys()].map(x=>x+1));

@@ -1013,3 +1013,10 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 /* Sehr schmale Fenster (≤ 400 px): Suchfeld und Auswahl untereinander, Pickerl-Tab einspaltig */
 @media(max-width:400px){.tools{flex-wrap:wrap}.tools>select{flex:1 1 100%;min-width:0;max-width:100%}.pk-tab{grid-template-columns:minmax(0,1fr)}.pk-tab>.pkpl{width:110px}.pk-tab .btn{white-space:normal}}
 .st-tbl th{white-space:normal}
+/* Hofplan, geöffneter Platz: Felder wachsen mit Fensterbreite und -höhe (max. 104 px breit) und stehen mittig */
+.hof-lot.one .hz{container-type:inline-size}
+.hof-lot.one .hgrid{justify-content:center}
+.hof-lot.one .hgrid.fix{--tw:max(32px,min(104px,calc((100cqw - (var(--hc) - 1) * 6px - 8px) / var(--hc)),calc((100vh - 380px) / (var(--hr) * 1.7))));grid-template-columns:repeat(var(--hc),var(--tw));gap:6px}
+@media(min-width:1101px){.hof-lot.one .hgrid:not(.fix){--tw:64px}}
+.hof-lot.one .hs>.dot{width:clamp(9px,calc(var(--tw) * .14),13px);height:clamp(9px,calc(var(--tw) * .14),13px)}
+.hof-lot.one .hs .lab{font-size:clamp(10px,calc(var(--tw) * .16),13px)}
