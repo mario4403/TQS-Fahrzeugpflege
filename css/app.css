@@ -1034,3 +1034,14 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;box-sizing:border-
  input[type=date][hidden],input[type=month][hidden]{display:none}
  input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em}
 }
+/* ---------- Schlüssel (Reiter in der Fahrzeugansicht) ---------- */
+.key-tab{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:24px;padding-bottom:28px;text-align:center}
+.keyb{margin:0;width:min(280px,100%);box-sizing:border-box;padding:14px 18px 18px;border:1px solid var(--bd);border-radius:14px;background:var(--sf2)}
+.keysvg{display:block;width:190px;max-width:100%;height:auto;margin:0 auto}
+.keyb figcaption{margin:12px auto 0;padding:8px 14px;width:fit-content;max-width:100%;box-sizing:border-box;border:1px solid var(--bd);border-radius:8px;background:var(--sf);font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.k-hang{transform-origin:100px 50px;animation:keySwing 900ms cubic-bezier(.3,.6,.4,1) 1}.keysvg.none .k-hang{animation:none}
+@keyframes keySwing{0%{transform:rotate(7deg)}35%{transform:rotate(-4deg)}65%{transform:rotate(2deg)}85%{transform:rotate(-.8deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.k-hang{animation:none}}
+.key-a{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.key-e h3{margin:0 0 4px}.key-e p{margin:0 0 14px}
+.key-s{display:flex;flex-wrap:wrap;gap:6px}.key-s .btn{white-space:normal;text-align:left}
+@media(min-width:761px) and (max-width:1180px){.tabs{flex-wrap:wrap;row-gap:0}}
