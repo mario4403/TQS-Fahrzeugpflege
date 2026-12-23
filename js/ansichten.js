@@ -252,10 +252,9 @@ function dashTop({T,a,op,bl,pr,late,K,greet,dstr}){
 
 /* ===== Test-Design „Prüfstand“: Fahrzeugübersicht ===== */
 const dayDiff=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);
-/* Fälligkeit nach Dringlichkeit: ab 7 Tagen überfällig kritisch (gefüllt), sonst rote Schrift; heute = gelbe Fläche; bald = gelbe Schrift; später = Datum */
-function dueCell(t){const n=dayDiff(t.due,TD()),T=n===1||n===-1?'Tag':'Tage';
- const b=n<=-7?`<span class="st st-crit">${IC.clock}${-n} ${T} überfällig</span>`:n<0?`<span class="st st-late">${IC.clock}${-n} ${T} überfällig</span>`:n===0?'<span class="st st-today">heute fällig</span>':n<=7?`<span class="st st-soon">${n===1?'morgen':'in '+n+' Tagen'}<span class="st-d"> · ${fmt(t.due).slice(0,6)}</span></span>`:`<span class="st st-later">${fmt(t.due)}<span class="st-d"> · in ${n} Tagen</span></span>`;
- return`<div class="nxt"><span class="tt">${icon(catOf(t))}<span>${E(t.title)}</span></span>${b}</div>`}
+/* Fälligkeit: immer dasselbe Etikett + Datum dahinter, nur die Farbe zeigt die Dringlichkeit (rot überfällig · gelb bis 7 Tage · grau später) */
+function dueCell(t){const n=dayDiff(t.due,TD()),k=n<0?'s-ba':n<=7?'s-wa':'s-gr',x=n<0?`${-n} ${n===-1?'Tag':'Tage'} überfällig`:n===0?'heute':n===1?'morgen':`in ${n} Tagen`;
+ return`<div class="nxt"><span class="tt">${icon(catOf(t))}<span>${E(t.title)}</span></span><span class="st"><span class="pill ${k}">${x}</span><span class="st-d">${fmt(t.due)}</span></span></div>`}
 /* Kennzahlenleiste über der Tabelle: jede Kennzahl ist zugleich Filter */
 function fleetKpis(){const A=S.veh.filter(v=>!v.archived),T=TD(),nu=A.filter(v=>!v.used).length,us=A.length-nu,vf=A.filter(v=>!v.used&&v.role==='vfw').length;
  const fins=new Set(A.filter(v=>!paused(v)).map(v=>v.fin)),late=S.tasks.filter(t=>t.status!=='Erledigt'&&!t.removed&&t.due<T&&fins.has(t.fin)),lv=new Set(late.map(t=>t.fin)),old=late.slice().sort((a,b)=>a.due<b.due?-1:1)[0],oldD=old?dayDiff(T,old.due):0;

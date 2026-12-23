@@ -231,13 +231,8 @@
 .nxt .tt{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx);max-width:230px;min-width:0}
 .nxt .tt>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nxt .tt .ic,.nxt .tt>svg{width:15px;height:15px;flex:none}
-.st{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;white-space:nowrap}
 .st .ic,.st>svg{width:13px;height:13px}
-.st-crit{background:var(--crit);color:#fff;border-radius:4px;padding:1px 7px 1px 5px;font-weight:600}
-.st-late{color:var(--crit);font-weight:600}
-.st-today{background:var(--wab);color:var(--wa);border-radius:4px;padding:1px 7px;font-weight:600}
-.st-soon{color:var(--wa);font-weight:600}
-.st-later{color:var(--tx2)}
 .st-d{color:var(--mu);font-weight:400}
 .st-none{color:var(--mu);font-weight:400}
 .vlt{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
@@ -421,3 +416,8 @@
 
 /* Übergabe-Hinweis im Fahrzeugkopf doppelt zum Schalter daneben */
 :root[data-skin="pruef"] .vhero .chips .pill.s-wa{display:none}
+/* Handy-Karten: langer Name + Verwendung (VFW, SEF …) bricht um statt unter den Stellplatz zu laufen */
+@media(max-width:1060px){:root[data-skin="pruef"] .fleet-p td.f-name{min-width:0;white-space:normal}:root[data-skin="pruef"] .fleet-p td.f-name>b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;white-space:normal;overflow:visible}:root[data-skin="pruef"] .fleet-p td.f-name>b .vrole{margin:0}}
+/* Handy: hat das Auto Notizen, ist neben der Spannung kein Platz für „laden“ (die Spannung ist schon rot); bei „lädt“ bleibt der Blitz */
+@media(max-width:480px){:root[data-skin="pruef"] .fleet-p tr:has(.ntag) .vchg.crit{display:none}:root[data-skin="pruef"] .fleet-p tr:has(.ntag) .vchg{font-size:0}:root[data-skin="pruef"] .fleet-p tr:has(.ntag) .vchg svg{width:14px;height:14px}}
+@media(max-width:375px){:root[data-skin="pruef"] .fleet-p tr:has(.ntag) td.f-v .vlt::before{display:none}}
