@@ -112,7 +112,7 @@
 
 /* ===== Kopfleiste ===== */
 :root[data-skin="pruef"] nav{background:var(--navy);border:0;box-shadow:0 1px 0 var(--navline,transparent)}
-:root[data-skin="pruef"] svg.mk>rect{fill:#1c5182}
+:root[data-skin="pruef"] svg.mk>rect,:root[data-skin="pruef"] .rlx rect{fill:#1c5182}
 @media(min-width:761px){
  :root[data-skin="pruef"] #app:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
  :root[data-skin="pruef"] nav{position:sticky;top:0;z-index:20;height:56px;flex-direction:row;align-items:center;gap:0;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px));overflow:visible}

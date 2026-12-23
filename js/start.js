@@ -49,12 +49,12 @@ function renderNav(){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t
  <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${E(x).replace(/'/g,"\\'")}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,...(canCfg()?['-',[IC.plus,'Standort hinzufügen','siteModal()']]:[])],{b:'sm sitebtn',title:'Standort wechseln'})}</div>
  <button class="relb relb-m${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren" aria-label="App aktualisieren">${IC.reload}</button>
  <div class="mnav">${dd(IC.menu+(pr?`<span class="mn-n">${pr}</span>`:''),[[IC.hof,'Hofplan',"go('hof')"],[IC.pk,'§57a-Pickerl'+(pkCount()?` <b class="mn-c">${pkCount()}</b>`:''),"go('pk')"],[IC.warn,'Probleme'+(pr?` <b class="mn-c">${pr}</b>`:''),"go('prob')"],[IC.note,'Notizen',"go('notes')"],[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()'],canTeam()?[IC.stat,'Auswertung',"go('stat')"]:null,canTeam()?[IC.user,'Mitarbeiter',"go('team')"]:null,[IC.set,'Einstellungen',"go('set')"],'-',[IC.user,E(me())+`<small>${E(S.acct.email||'')}</small>`,'profileModal()']],{b:'mnb',title:'Menü'})}</div>
- <button class="me" onclick="profileModal()" title="Profil"><span class="av">${E(initials(me()))}</span><div><b>${E(me())}</b><small>${E(S.acct.email)}</small></div></button>`;
+ <button class="me" onclick="profileModal()" title="Profil"><span class="av">${E(initials(me()))}</span><div><b>${E(me())}</b><small>${E(S.acct.email)}</small></div></button>`;rlAttach();
  const on=v=>S.view===v||(S.view==='veh'&&v==='veh_l'),TB=[['dash','Start',IC.dash,late],['tour','Rundgang',IC.route],['scan','Scannen',IC.scan],['cal','Kalender',IC.cal],['veh_l','Fahrzeuge',IC.car]];
  $('tabbar').innerHTML=TB.map(([v,l,ic,c])=>v==='scan'?`<button class="tb-scan" onclick="scanModal()" aria-label="FIN scannen"><span class="tb-c">${ic}</span><span>${l}</span></button>`:
   `<button class="${on(v)?'on':''}" aria-current="${on(v)?'page':'false'}" onclick="go('${v}')">${ic}<span>${l}</span>${c?`<span class="tb-n">${c>99?'99+':c}</span>`:''}</button>`).join('')}
 /* Neueste Version laden: Browser-Zwischenspeicher für die Seite umgehen, dann neu laden (Daten bleiben erhalten) */
-async function appReload(b){if(DEMO){render();return toast('Demo: Ansicht aktualisiert.')}if(b)b.classList.add('spin');
+async function appReload(b){if(RL)return;const lg=b&&b.classList.contains('brand-r')&&!RM();if(lg)rlStart();if(DEMO){render();rlEnd();return toast('Demo: Ansicht aktualisiert.')}if(b&&!lg)b.classList.add('spin');
  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});
   await Promise.all([fetch('./',{cache:'reload'}),fetch('./index.html',{cache:'reload'})].map(p=>p.catch(()=>{})));
   if(window.caches)for(const k of await caches.keys()){const c=await caches.open(k);await c.delete('./');await c.delete('./index.html')}}catch(e){}
@@ -62,9 +62,9 @@ async function appReload(b){if(DEMO){render();return toast('Demo: Ansicht aktual
     Vorher warten, bis alle eigenen Änderungen beim Server angekommen sind – sonst gingen sie verloren. */
  if(db){try{await Promise.race([db.waitForPendingWrites(),new Promise((_,no)=>setTimeout(()=>no(new Error('pending')),5000))]);
    await db.terminate();await db.clearPersistence()}
-  catch(e){if(e&&e.message==='pending'){if(b)b.classList.remove('spin');
+  catch(e){if(e&&e.message==='pending'){if(b)b.classList.remove('spin');rlEnd();
     toast('Es gibt noch Änderungen, die nicht beim Server angekommen sind (keine Verbindung?). Bitte Internet prüfen und erneut aktualisieren.');return}}}
- location.reload()}
+ if(lg)await rlHandover();location.reload()}
 /* ---------- Aufklapp-Menüs ---------- */
 function dd(label,items,o={}){return`<div class="dd${o.cls?' '+o.cls:''}"><button class="btn${o.b?' '+o.b:''}" onclick="ddT(event,this)" aria-haspopup="menu" aria-expanded="false"${o.title?` title="${o.title}" aria-label="${o.title}"`:''}>${label}</button><div class="ddm" role="menu">${items.filter(Boolean).map(i=>i==='-'?'<hr>':`<button role="menuitem" class="${i[3]||''}" onclick="ddClose();${i[2]}">${i[0]||''}<span>${i[1]}</span></button>`).join('')}</div></div>`}
 function ddT(e,b){e.stopPropagation();const d=b.parentNode,on=!d.classList.contains('open');ddClose();if(on){d.classList.add('open');b.setAttribute('aria-expanded','true');

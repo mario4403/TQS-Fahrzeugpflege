@@ -866,8 +866,8 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .brand-r:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .brand-r .mk{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
 .brand-r:active .mk{transform:scale(.94)}
-.brand-r.spin .mk{animation:relspin .8s linear infinite}
-@media(prefers-reduced-motion:reduce){.brand-r.spin .mk{animation:none;opacity:.6}}
+.brand-r.spin .mk{opacity:.6}/* nur bei reduzierter Bewegung; sonst js/aktualisieren.js */
+.mk.rlx{position:relative;overflow:hidden}.mk.rlx svg{display:block;width:100%;height:100%}.rla{position:absolute;inset:0;will-change:transform}.rla[hidden]{display:none}
 /* Übergang Schalter → Datumsfeld (Erhaltungsladung) */
 .ce-dot{position:fixed;z-index:60;pointer-events:none;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .toggle.ce-run .sw-t::after{transition:left 160ms cubic-bezier(.23,1,.32,1)}

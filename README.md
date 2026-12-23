@@ -23,6 +23,7 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/scan.js` | FIN scannen und suchen |
 | `js/hofplan.js` | Hofplan: Stellplätze als Karte (Gruppen aus dem Namen, z. B. „GW Platz“ oder „Halle 2 · 14“), Status je Fahrzeug, Rundgang-Route, Umparken per Antippen oder Ziehen |
 | `js/schluessel.js` | Reiter „Schlüssel“ in der Fahrzeugansicht: ein Schlüssel-Standort je Fahrzeug (Feld `keyLoc`) |
+| `js/aktualisieren.js` | Animation beim Aktualisieren über das Logo (Logo → Punkt → drehender Pfeil → Logo), läuft über das Neuladen hinweg weiter |
 | `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
 | `sw.js` | Service Worker: Offline-Betrieb und Updates |
 | `tools/reminder` | Versand der Erinnerungs-E-Mails (läuft über GitHub Actions) |
