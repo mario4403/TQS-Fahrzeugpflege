@@ -88,7 +88,7 @@
 /* --- Status (allgemein) --- */
 :root[data-skin="pruef"] .pill{border-radius:4px;font-weight:600;font-size:12px;padding:1px 7px}
 :root[data-skin="pruef"] .pill::before{width:6px;height:6px}
-:root[data-skin="pruef"] .pill.s-ba{background:var(--bab);color:var(--crit)}
+:root[data-skin="pruef"] .pill.s-ba{background:var(--bab);color:var(--ba)}
 :root[data-skin="pruef"] .pill.s-wa{background:var(--wab);color:var(--wa)}
 :root[data-skin="pruef"] .pill.s-ok{background:var(--okb);color:var(--ok)}
 :root[data-skin="pruef"] .tag{border-radius:4px;font-size:11.5px;font-weight:500;background:var(--sf3);color:var(--tx2)}
@@ -144,7 +144,7 @@
  :root[data-skin="pruef"] .me .av{width:28px;height:28px;background:#f6dfa6;color:#4d3300;font-size:11.5px}
  :root[data-skin="pruef"] main{padding-top:22px}
 }
-@media(min-width:761px) and (max-width:1200px){:root[data-skin="pruef"] .nl a span.lb{display:none}:root[data-skin="pruef"] .nl a.on span.lb{display:inline}:root[data-skin="pruef"] .sitem .sitebtn>span{display:none}:root[data-skin="pruef"] nav .brand b{display:none}:root[data-skin="pruef"] nav .brand{margin-right:10px}}
+@media(min-width:761px) and (max-width:1300px){:root[data-skin="pruef"] .nl a span.lb{display:none}:root[data-skin="pruef"] .nl a.on span.lb{display:inline}:root[data-skin="pruef"] .sitem .sitebtn>span{display:none}:root[data-skin="pruef"] nav .brand b{display:none}:root[data-skin="pruef"] nav .brand{margin-right:10px}}
 
 /* ===== Fahrzeugübersicht (Referenzseite) ===== */
 :root[data-skin="pruef"] #main[data-view="veh_l"]{gap:14px}
@@ -259,7 +259,7 @@
 :root[data-skin="pruef"] .fleet-p tr.cl:hover td.f-go svg{opacity:1;transform:none}
 :root[data-skin="pruef"] .ftp .tfoot{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid var(--bd);background:var(--sf2);font-size:12px;color:var(--mu)}
 @media(min-width:761px) and (max-width:1500px){:root[data-skin="pruef"] .fleet-p .h-nt,:root[data-skin="pruef"] .fleet-p td.f-nt{display:none}}
-@media(min-width:761px) and (max-width:1300px){:root[data-skin="pruef"] .fleet-p tr.fgrp{display:none}:root[data-skin="pruef"] .fleet-p td.f-in,:root[data-skin="pruef"] .fleet-p tr.fh th:nth-child(7){display:none}:root[data-skin="pruef"] .fleet-p .vsp{display:none}:root[data-skin="pruef"] .fleet-p td.f-name{min-width:170px}:root[data-skin="pruef"] .fleet-p td,:root[data-skin="pruef"] .fleet-p tr.fh th{padding-left:8px;padding-right:8px}.nxt .tt{max-width:190px}.kbar{grid-template-columns:1fr 1fr}.kbar .k:nth-child(3){border-left:0}.kbar .k:nth-child(n+3){border-top:1px solid var(--bd)}}
+@media(min-width:761px) and (max-width:1340px){:root[data-skin="pruef"] .fleet-p tr.fgrp{display:none}:root[data-skin="pruef"] .fleet-p td.f-in,:root[data-skin="pruef"] .fleet-p tr.fh th:nth-child(7){display:none}:root[data-skin="pruef"] .fleet-p .vsp{display:none}:root[data-skin="pruef"] .fleet-p td.f-name{min-width:170px}:root[data-skin="pruef"] .fleet-p td,:root[data-skin="pruef"] .fleet-p tr.fh th{padding-left:8px;padding-right:8px}.nxt .tt{max-width:190px}.kbar{grid-template-columns:1fr 1fr}.kbar .k:nth-child(3){border-left:0}.kbar .k:nth-child(n+3){border-top:1px solid var(--bd)}}
 
 /* ===== Handy ===== */
 @media(max-width:760px){
@@ -391,33 +391,212 @@
  .kbar.kbar-d{grid-template-columns:repeat(3,minmax(0,1fr))}
  .kbar.kbar-d .k:nth-child(n+4){display:none}
  .kbar.kbar-d .k-week{display:flex}
- .kbar.kbar-d .kd{display:flex!important;height:26px}.kbar .kd em{font-size:9px}.kbar .kd em:not(.x){display:none}
  .kbar.kbar-d .k:nth-child(2){border-left:1px solid var(--bd)}
- :root[data-skin="pruef"] .dash>section.panel:has(.vg){display:none}
- :root[data-skin="pruef"] .vgp .t2>:not(.mono),:root[data-skin="pruef"] .ngh .t2>:not(.mono),:root[data-skin="pruef"] .ngh .pill,:root[data-skin="pruef"] .tl li .t2{display:none}
- :root[data-skin="pruef"] .vgp .t2 .mono,:root[data-skin="pruef"] .ngh .t2 .mono{font-size:12px}
- :root[data-skin="pruef"] .vgp summary,:root[data-skin="pruef"] .ngh{grid-template-columns:64px minmax(0,1fr) auto;gap:10px}
- :root[data-skin="pruef"] .vgp .thumb,:root[data-skin="pruef"] .ngh .thumb,:root[data-skin="pruef"] .tl .thumb{width:64px;height:auto}
  .kbar.kbar-d .kv span{display:none}
  :root[data-skin="pruef"] #main[data-view="dash"] .head{flex-wrap:nowrap;align-items:flex-end}
  :root[data-skin="pruef"] #main[data-view="dash"] .head h2{flex:1 1 auto;font-size:21px}
  :root[data-skin="pruef"] #main[data-view="dash"] .head .split{flex:0 0 auto}
  :root[data-skin="pruef"] #main[data-view="dash"] .head .split>.btn.p{font-size:0;gap:0;width:48px;padding:0;justify-content:center}
  :root[data-skin="pruef"] #main[data-view="dash"] .head .btn svg{width:20px;height:20px}
- :root[data-skin="pruef"] .vhero .car{max-width:150px!important}
- /* Fahrzeugansicht: Info-Leiste doppelt zu Kopf und Plan */
- :root[data-skin="pruef"] .vstrip{display:none}
  /* Einstellungen: Erklärtexte kürzer */
  :root[data-skin="pruef"] #main[data-view="set"] .hint{font-size:12px}
 }
-/* Startseite: rechte Fahrzeugspalte wiederholt nur die überfälligen Fahrzeuge → weg; Überfällig und Als Nächstes nebeneinander */
-@media(min-width:1101px){:root[data-skin="pruef"] .dash{grid-template-columns:minmax(0,1fr)!important}:root[data-skin="pruef"] .dash>div:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-:root[data-skin="pruef"] .dash>section.panel:has(.vg){display:none}
 
-/* Übergabe-Hinweis im Fahrzeugkopf doppelt zum Schalter daneben */
-:root[data-skin="pruef"] .vhero .chips .pill.s-wa{display:none}
 /* Handy-Karten: langer Name + Verwendung (VFW, SEF …) bricht um statt unter den Stellplatz zu laufen */
 @media(max-width:1060px){:root[data-skin="pruef"] .fleet-p td.f-name{min-width:0;white-space:normal}:root[data-skin="pruef"] .fleet-p td.f-name>b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;white-space:normal;overflow:visible}:root[data-skin="pruef"] .fleet-p td.f-name>b .vrole{margin:0}}
 /* Handy: hat das Auto Notizen, ist neben der Spannung kein Platz für „laden“ (die Spannung ist schon rot); bei „lädt“ bleibt der Blitz */
 @media(max-width:480px){:root[data-skin="pruef"] .fleet-p tr:has(.ntag) .vchg.crit{display:none}:root[data-skin="pruef"] .fleet-p tr:has(.ntag) .vchg{font-size:0}:root[data-skin="pruef"] .fleet-p tr:has(.ntag) .vchg svg{width:14px;height:14px}}
 @media(max-width:375px){:root[data-skin="pruef"] .fleet-p tr:has(.ntag) td.f-v .vlt::before{display:none}}
+
+/* ===== Arbeitszeile: Fahrzeug links, Maßnahmen rechts – gleich auf Startseite, Rundgang und Kalender ===== */
+.l-m{display:none!important}
+:root[data-skin="pruef"] .tl li{border-left:0}
+:root[data-skin="pruef"] .tl li.cmp .due{flex-direction:row-reverse;align-items:center;gap:10px}
+:root[data-skin="pruef"] .tl li.cmp .due b{font-weight:400;font-size:13px;color:var(--mu);min-width:72px;text-align:right}
+:root[data-skin="pruef"] .tl .t1{font-weight:500}
+:root[data-skin="pruef"] .hn{font:500 13px var(--f-body);color:var(--mu);letter-spacing:0;margin-left:6px;font-variant-numeric:tabular-nums}
+:root[data-skin="pruef"] .hn.ba{color:var(--ba);font-weight:600}
+:root[data-skin="pruef"] .hst{color:var(--mu);font-weight:400}.pr-d{display:none}
+:root[data-skin="pruef"] .vt-n .vrole{margin:0 0 0 6px}:root[data-skin="pruef"] .vh-i .kz,:root[data-skin="pruef"] .vh h2 .vrole{margin:0}
+:root[data-skin="pruef"] .wl{overflow:hidden}
+:root[data-skin="pruef"] .aw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:20px;align-items:center;padding:0 14px 0 12px;border-bottom:1px solid var(--row)}
+:root[data-skin="pruef"] .aw:last-child{border-bottom:0}
+:root[data-skin="pruef"] .aw:has(li+li){align-items:start}
+:root[data-skin="pruef"] .vt-v{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;cursor:pointer;min-width:0}
+:root[data-skin="pruef"] .vt-v .thumb{width:78px;height:auto;display:block}:root[data-skin="pruef"] .vt-v img.photo{height:44px}
+:root[data-skin="pruef"] .vt-n{min-width:0}
+:root[data-skin="pruef"] .vt-b{all:unset;font:600 14.5px/1.3 var(--f-disp);letter-spacing:-.005em;color:var(--tx);cursor:pointer;border-radius:3px}
+:root[data-skin="pruef"] .vt-b:focus-visible{outline:2px solid #3d7ab3;outline-offset:2px}
+@media(hover:hover){:root[data-skin="pruef"] .vt-v:hover .vt-b{color:var(--ac);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}}
+:root[data-skin="pruef"] .vt-s{display:flex;align-items:center;gap:3px 12px;flex-wrap:wrap;margin-top:2px;font-size:12.5px;color:var(--mu)}
+:root[data-skin="pruef"] .vt-p{display:inline-flex;align-items:center;gap:4px}:root[data-skin="pruef"] .vt-p .ic,:root[data-skin="pruef"] .vt-p svg{width:13px;height:13px}
+:root[data-skin="pruef"] .vt-t{min-width:0}
+:root[data-skin="pruef"] .aw .tl li.cmp,:root[data-skin="pruef"] .aw .tl li.cmp.selm{margin:0 -6px;padding:8px 6px;gap:14px;border-bottom:1px solid var(--row);border-radius:0;min-height:56px;box-sizing:border-box}
+:root[data-skin="pruef"] .aw .tl li:last-child{border-bottom:0}
+:root[data-skin="pruef"] .aw .tl .t2:empty{display:none}
+:root[data-skin="pruef"] .vt-m{all:unset;cursor:pointer;font-size:13px;font-weight:500;color:var(--ac);padding:4px 0 12px}:root[data-skin="pruef"] .vt-m span{color:var(--mu);font-weight:400}
+:root[data-skin="pruef"] .vt-m:hover{text-decoration:underline;text-underline-offset:3px}:root[data-skin="pruef"] .vt-m:focus-visible{outline:2px solid #3d7ab3;outline-offset:2px}
+:root[data-skin="pruef"] .qchk{border-color:var(--bd2);border-width:1.5px}
+:root[data-skin="pruef"] .wl-ok{display:flex;align-items:center;gap:14px;padding:16px}
+:root[data-skin="pruef"] .wl-ok>.ic,:root[data-skin="pruef"] .wl-ok>svg{width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--okb);color:var(--ok);flex:none}
+:root[data-skin="pruef"] .wl-ok>div{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* Seitenköpfe: Titel links, Aktionen rechts, am Handy als Symbole in derselben Zeile */
+:root[data-skin="pruef"] .btn.ib0{width:36px;height:36px;padding:0;justify-content:center}
+:root[data-skin="pruef"] .btn.addb>.ic:last-child,:root[data-skin="pruef"] .btn.addb>svg:last-child{width:14px;height:14px;margin-left:-2px}
+
+/* ===== Startseite ===== */
+:root[data-skin="pruef"] .dashp{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+:root[data-skin="pruef"] .dp-m,:root[data-skin="pruef"] .dp-s{display:flex;flex-direction:column;gap:16px;min-width:0}
+:root[data-skin="pruef"] .dashp .ph{padding:10px 14px}:root[data-skin="pruef"] .dashp .ph h3{font-size:15px}
+:root[data-skin="pruef"] .zr{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:10px 14px;border-bottom:1px solid var(--row);cursor:pointer;transition:background-color var(--t1) ease}
+:root[data-skin="pruef"] .zr:last-child{border-bottom:0}:root[data-skin="pruef"] .zr:hover{background:var(--hov)}:root[data-skin="pruef"] .zr:active{background:var(--sf3)}:root[data-skin="pruef"] .zr:focus-visible{outline:2px solid #3d7ab3;outline-offset:-2px}
+:root[data-skin="pruef"] .zr-n b{font-weight:600;font-size:14px;display:block}:root[data-skin="pruef"] .zr-n small{font-size:12.5px;color:var(--mu)}
+:root[data-skin="pruef"] .zr-d{grid-column:1/-1;grid-row:2;display:flex;gap:3px}
+:root[data-skin="pruef"] .zr-d i{width:14px;height:6px;border-radius:2px;background:var(--bd2)}
+:root[data-skin="pruef"] .zr-d .st-late{background:var(--crit)}:root[data-skin="pruef"] .zr-d .st-soon{background:#d99a1e}:root[data-skin="pruef"] .zr-d .st-ok{background:#3a8f6c}
+:root[data-skin="pruef"] .zr-o{font-size:12.5px;color:var(--mu)}
+@media(min-width:1700px){:root[data-skin="pruef"] .dashp{grid-template-columns:minmax(0,1fr) 380px}:root[data-skin="pruef"] .dp-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}:root[data-skin="pruef"] .dp-m .aw{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+@media(max-width:1100px){:root[data-skin="pruef"] .dashp{grid-template-columns:minmax(0,1fr)}:root[data-skin="pruef"] .dp-s .zl{display:none}}
+
+/* ===== Rundgang ===== */
+:root[data-skin="pruef"] .tbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root[data-skin="pruef"] .tbar select{width:auto;height:38px;min-height:0;max-width:240px}
+:root[data-skin="pruef"] .tpg{flex:1 1 220px;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--tx2)}:root[data-skin="pruef"] .tpg>span{white-space:nowrap}:root[data-skin="pruef"] .tpg b{font-weight:600;color:var(--tx)}
+:root[data-skin="pruef"] .tpg-b{flex:1;display:block;height:8px;border-radius:4px;background:var(--bd);overflow:hidden}
+:root[data-skin="pruef"] .tpg-b>i{display:block;height:100%;background:var(--ok);transform-origin:0 50%;transition:transform 300ms var(--ease)}
+:root[data-skin="pruef"] .tzs{display:flex;flex-direction:column;gap:14px}
+:root[data-skin="pruef"] .tz .tloc{margin:0;padding:10px 14px;font-size:15px;border-bottom:1px solid var(--bd);gap:4px;align-items:baseline;background:var(--sf);border-radius:var(--r2) var(--r2) 0 0}
+@media(min-width:1700px){:root[data-skin="pruef"] .tzs{display:block;columns:2;column-gap:16px}:root[data-skin="pruef"] .tz{break-inside:avoid;margin-bottom:16px}}
+
+/* ===== Fahrzeugansicht ===== */
+:root[data-skin="pruef"] #main[data-view="veh"]{gap:12px}
+:root[data-skin="pruef"] .vtop{display:flex;align-items:center;gap:8px}
+:root[data-skin="pruef"] .vtop .link{display:inline-flex;align-items:center;gap:4px;font-size:14px}:root[data-skin="pruef"] .vtop .link .ic,:root[data-skin="pruef"] .vtop .link svg{transform:rotate(180deg);width:16px;height:16px}
+:root[data-skin="pruef"] .vh{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,380px);gap:24px;align-items:center;padding:18px 20px 16px}
+:root[data-skin="pruef"] .vh>.car,:root[data-skin="pruef"] .vh>svg.car{width:200px;height:auto}:root[data-skin="pruef"] .vh>img.photo{width:200px;height:116px;object-fit:cover;border-radius:8px}
+:root[data-skin="pruef"] .vh h2{font-size:26px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:root[data-skin="pruef"] .vh-i{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:7px 0 6px}
+:root[data-skin="pruef"] .vh-i .fin-p{font-size:13.5px}
+:root[data-skin="pruef"] button.plate{padding:0;font:inherit;cursor:pointer;transition:border-color var(--t1) ease,transform var(--t2) var(--ease)}:root[data-skin="pruef"] button.plate:hover{border-color:var(--ac)}:root[data-skin="pruef"] button.plate:active{transform:scale(.97)}
+:root[data-skin="pruef"] .vh p{margin:0;font-size:13.5px}:root[data-skin="pruef"] .vh .chips{margin:8px 0 0}
+:root[data-skin="pruef"] .vh .acts{display:flex;flex-direction:column;gap:8px}
+:root[data-skin="pruef"] .vh .toggle{background:var(--sf);padding:9px 12px;border-radius:8px}
+:root[data-skin="pruef"] .vh-m{display:flex;align-items:center;gap:10px;margin:0 20px 14px;padding:7px 8px 7px 12px;border-radius:8px;background:var(--wab);color:var(--wa);font-size:13px}:root[data-skin="pruef"] .vh-m>span{flex:1;min-width:0}:root[data-skin="pruef"] .vh-m>.ic,:root[data-skin="pruef"] .vh-m>svg{width:16px;height:16px;flex:none}
+:root[data-skin="pruef"] .vnx{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--sf2)}
+:root[data-skin="pruef"] .vnx-t{display:flex;align-items:center;gap:14px;padding:12px 20px;min-width:0}:root[data-skin="pruef"] .vnx-t>div{flex:1;min-width:0}
+:root[data-skin="pruef"] .vnx-i{width:38px;height:38px;border-radius:8px;background:var(--sf);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;flex:none}:root[data-skin="pruef"] .vnx-i .ic,:root[data-skin="pruef"] .vnx-i svg{width:20px;height:20px}:root[data-skin="pruef"] .vnx-i.ok{color:var(--ok)}
+:root[data-skin="pruef"] .vnx-l{display:block;font-size:12px;color:var(--mu)}
+:root[data-skin="pruef"] .vnx-t b{font:600 16px/1.3 var(--f-disp);display:block}
+:root[data-skin="pruef"] .vnx-d{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin-top:4px;font-size:13px}:root[data-skin="pruef"] .vnx-o{color:var(--ba);font-weight:500}
+:root[data-skin="pruef"] .vnx-v{all:unset;box-sizing:border-box;cursor:pointer;border-left:1px solid var(--bd);padding:12px 24px;min-width:230px;display:flex;flex-direction:column;justify-content:center;gap:4px;transition:background-color var(--t1) ease}:root[data-skin="pruef"] .vnx-v:hover{background:var(--sf3)}:root[data-skin="pruef"] .vnx-v:focus-visible{outline:2px solid #3d7ab3;outline-offset:-2px}
+:root[data-skin="pruef"] .vnx-v .vlt{justify-content:flex-start}:root[data-skin="pruef"] .vnx-v .vlt b{font-size:16px;font-weight:600;text-align:left}:root[data-skin="pruef"] .vnx-v .vsp{order:2;width:64px}:root[data-skin="pruef"] .vnx-v .vchg{justify-content:flex-start;margin:0;display:none}
+:root[data-skin="pruef"] .vp>.tabs{padding:0 12px}
+:root[data-skin="pruef"] .pl-s{font-size:13px}
+
+/* ===== Kalender ===== */
+:root[data-skin="pruef"] .cbar{display:flex;align-items:center;gap:8px}:root[data-skin="pruef"] .cbar h3{font-size:17px;margin:0 8px;flex:1}
+:root[data-skin="pruef"] .cbar .ib0:first-child .ic,:root[data-skin="pruef"] .cbar .ib0:first-child svg{transform:rotate(180deg)}
+:root[data-skin="pruef"] .cleg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}
+:root[data-skin="pruef"] .agenda.wl h4{padding:12px 14px 8px;margin:0;font-size:14px;border-bottom:1px solid var(--row);background:var(--sf2)}
+
+:root[data-skin="pruef"] .agenda .aw .tl li.cmp .due b{display:none}
+:root[data-skin="pruef"] .agenda h4.nil{color:var(--mu);font-weight:400;background:none;padding-block:9px}:root[data-skin="pruef"] .agenda h4.t{box-shadow:inset 3px 0 0 var(--yel)}
+
+/* Suchfelder überall gleich, mit Lupe */
+:root[data-skin="pruef"] #hq,:root[data-skin="pruef"] #pkq,:root[data-skin="pruef"] #nq{padding-left:36px;background:var(--sf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23627387' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") no-repeat 12px center/16px}
+/* Notizen als Liste statt Karten in einer Karte */
+:root[data-skin="pruef"] .nlist{gap:0;margin:-14px}:root[data-skin="pruef"] .nform+.nlist{margin-top:14px;border-top:1px solid var(--bd)}
+:root[data-skin="pruef"] .note{border:0;border-bottom:1px solid var(--row);border-radius:0;padding:10px 14px 12px;background:none}:root[data-skin="pruef"] .note:last-child{border-bottom:0}
+/* Reiter überall mit gelbem Strich, auch am Handy */
+@media(max-width:760px){:root[data-skin="pruef"] .tabs{gap:0 4px;padding:0}:root[data-skin="pruef"] .tabs button{background:none;border-radius:0;padding:0 10px;min-height:42px;font-size:14px;font-weight:500;color:var(--tx2)}:root[data-skin="pruef"] .tabs button.on{background:none;color:var(--tx);font-weight:600}:root[data-skin="pruef"] .tabs button.on::after{display:block;left:10px;right:10px;bottom:2px}:root[data-skin="pruef"] .set-tabs{margin:-6px 0 6px;padding:0}
+ :root[data-skin="pruef"] .nhd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}:root[data-skin="pruef"] .nhd>.muted{grid-column:1;grid-row:2}:root[data-skin="pruef"] .nhd>span[style]{display:none}:root[data-skin="pruef"] .nhd>.dd{grid-column:2;grid-row:1/span 2}:root[data-skin="pruef"] .nhd .link{min-height:28px}
+ :root[data-skin="pruef"] .dl{grid-template-columns:minmax(0,1fr);gap:0;margin:-6px 0}:root[data-skin="pruef"] .dl>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--row)}:root[data-skin="pruef"] .dl>div:last-child{border-bottom:0}:root[data-skin="pruef"] .dl div span{font-size:13px;font-weight:400}:root[data-skin="pruef"] .dl div b{text-align:right;min-width:0;overflow-wrap:anywhere}}
+/* Verlauf: nur Linie und Ladegrenze, keine doppelte Tönung */
+:root[data-skin="pruef"] .chart svg path[opacity]{display:none}
+:root[data-skin="pruef"] .dl b .sw{display:inline-block;vertical-align:-1px;margin-right:6px}
+
+/* Pickerl: Zeilen ohne Daten kompakt */
+:root[data-skin="pruef"] .pkr.nod .pk-pl svg{width:44px;height:auto}:root[data-skin="pruef"] .pkr.nod{padding-block:10px}:root[data-skin="pruef"] .pkr.nod .pk-due b{font-size:15px;font-weight:500}:root[data-skin="pruef"] .pkr.nod .pk-due .lbl{display:none}
+
+@media(max-width:1100px) and (min-width:761px){:root[data-skin="pruef"] .vh{grid-template-columns:150px minmax(0,1fr)}:root[data-skin="pruef"] .vh>.car,:root[data-skin="pruef"] .vh>svg.car,:root[data-skin="pruef"] .vh>img.photo{width:150px;height:auto}:root[data-skin="pruef"] .vh .acts{grid-column:1/-1;flex-direction:row}:root[data-skin="pruef"] .vh .acts>*{flex:1 1 0;width:auto}}
+
+@media(max-width:760px){
+ .l-d{display:none!important}.l-m{display:inline-flex!important}
+ :root[data-skin="pruef"] #main{gap:12px}
+ /* Seitenkopf */
+ :root[data-skin="pruef"] .head{flex-wrap:nowrap;align-items:center;gap:8px;min-height:44px}
+ :root[data-skin="pruef"] .head h2{flex:1 1 auto;min-width:0;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :root[data-skin="pruef"] .head .btn,:root[data-skin="pruef"] .head .dd,:root[data-skin="pruef"] .head .split{flex:0 0 auto}
+ :root[data-skin="pruef"] .btn.ib{width:44px;padding:0;justify-content:center;gap:0}:root[data-skin="pruef"] .btn.ib>span{display:none}:root[data-skin="pruef"] .btn.ib .ic,:root[data-skin="pruef"] .btn.ib svg{width:20px;height:20px}
+ :root[data-skin="pruef"] .btn.addb{width:58px;padding:0;justify-content:center;gap:2px}:root[data-skin="pruef"] .btn.addb .ic:first-child,:root[data-skin="pruef"] .btn.addb svg:first-child{width:20px;height:20px}
+ :root[data-skin="pruef"] .btn.ib0{width:44px;height:44px}
+ :root[data-skin="pruef"] .head:has(.cseg),:root[data-skin="pruef"] .head:has(.tabs){flex-wrap:wrap}
+ :root[data-skin="pruef"] .head .cseg,:root[data-skin="pruef"] .head .tabs{flex:1 1 100%}
+ :root[data-skin="pruef"] .cseg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}:root[data-skin="pruef"] .cseg button{padding:0;justify-content:center;text-align:center;min-height:40px}
+ :root[data-skin="pruef"] .wl>.ph,:root[data-skin="pruef"] .zl>.ph{flex-wrap:nowrap}
+ :root[data-skin="pruef"] .panel>.ph .btn.sm.ib{width:42px}
+ /* Kennzahlen: Zahl zuerst, ohne Diagramm */
+ .kbar.kbar-d .kd{display:none}
+ .kbar.kbar-d .k{padding:10px 12px}
+ /* Arbeitszeile */
+ :root[data-skin="pruef"] .aw{grid-template-columns:minmax(0,1fr);padding:0 12px}
+ :root[data-skin="pruef"] .vt-v{grid-template-columns:60px minmax(0,1fr);gap:12px;padding:11px 0 0}:root[data-skin="pruef"] .vt-v .thumb{width:60px}:root[data-skin="pruef"] .vt-v img.photo{height:36px}
+ :root[data-skin="pruef"] .vt-b{font-size:15px}:root[data-skin="pruef"] .vt-v{align-items:start}
+ :root[data-skin="pruef"] .aw .tl li.cmp{grid-template-columns:minmax(0,1fr) auto;margin:0;padding:4px 0 10px 72px;gap:3px 10px;min-height:0;border-bottom:0}
+ :root[data-skin="pruef"] .aw .tl li.cmp+li.cmp{padding-top:10px;position:relative}
+ :root[data-skin="pruef"] .aw .tl li.cmp+li.cmp::before{content:"";position:absolute;left:72px;right:0;top:0;height:1px;background:var(--row)}
+ :root[data-skin="pruef"] .aw .tl li.cmp.selm{grid-template-columns:32px minmax(0,1fr);padding-left:28px}:root[data-skin="pruef"] .aw .tl li.cmp .pk{width:32px}
+ :root[data-skin="pruef"] .tl li.cmp .due{justify-content:flex-start;padding-left:25px}
+ :root[data-skin="pruef"] .aw .tl li.cmp .due b{display:none}
+ :root[data-skin="pruef"] .tl li.cmp .due{flex-direction:row}:root[data-skin="pruef"] .tl li.cmp .due b{min-width:0;order:2}
+ :root[data-skin="pruef"] .vt-m{padding:4px 0 14px 72px;min-height:24px}
+ :root[data-skin="pruef"] .wl-ok{padding:14px}
+ /* Rundgang: Kopf in einer Zeile, Platzname bleibt beim Scrollen stehen */
+ :root[data-skin="pruef"] .tbar{gap:10px}:root[data-skin="pruef"] .tbar .pf-seg{flex:0 0 auto}:root[data-skin="pruef"] .tbar select{flex:1 1 0;min-width:0;max-width:none;height:46px}
+ :root[data-skin="pruef"] .tpg{flex:1 1 100%;font-size:13.5px}
+ :root[data-skin="pruef"] .wl.tz{overflow:visible}
+ :root[data-skin="pruef"] .tz .tloc{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:3;padding:9px 12px;background:var(--sf2)}
+ /* Fahrzeug: Kopf klein, damit die Arbeit im ersten Bild steht */
+ :root[data-skin="pruef"] .vtop{margin:-6px 0 -2px}
+ :root[data-skin="pruef"] .vh{grid-template-columns:92px minmax(0,1fr);gap:4px 14px;padding:12px 14px 12px;align-items:start}
+ :root[data-skin="pruef"] .vh>.car,:root[data-skin="pruef"] .vh>svg.car{width:92px;margin-top:4px}:root[data-skin="pruef"] .vh>img.photo{width:92px;height:62px}
+ :root[data-skin="pruef"] .vh h2{font-size:20px}:root[data-skin="pruef"] .vh-i{margin:4px 0 4px;gap:5px 10px}:root[data-skin="pruef"] .vh-i .fin-p{font-size:13px}:root[data-skin="pruef"] .vh p{font-size:13px;line-height:1.35}
+ :root[data-skin="pruef"] .vh .acts{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+ :root[data-skin="pruef"] .vh .acts>:only-child,:root[data-skin="pruef"] .vh .acts .inl-edit{grid-column:1/-1}
+ :root[data-skin="pruef"] .vh .toggle:not(.inl-edit){padding:8px 8px;gap:7px;min-height:48px;align-items:center}:root[data-skin="pruef"] .vh .toggle:not(.inl-edit) small{display:none}:root[data-skin="pruef"] .vh .toggle:not(.inl-edit) b{font-size:12.5px;line-height:1.25;font-weight:500;letter-spacing:-.01em}:root[data-skin="pruef"] .vh .toggle:not(.inl-edit)>span:last-child{min-width:0}
+ :root[data-skin="pruef"] .vh-m{margin:0 14px 12px}
+ :root[data-skin="pruef"] .vnx{grid-template-columns:minmax(0,1fr)}:root[data-skin="pruef"] .vnx-v{display:none}
+ :root[data-skin="pruef"] .vnx-t{padding:11px 14px;gap:12px}:root[data-skin="pruef"] .vnx-i{display:none}:root[data-skin="pruef"] .vnx-t b{font-size:15.5px}:root[data-skin="pruef"] .vnx-t .btn.p{padding:0 14px}
+ :root[data-skin="pruef"] .vp>.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 4px;border-bottom:1px solid var(--bd)}
+ :root[data-skin="pruef"] .vp>.tabs button{background:none;border-radius:0;padding:0 2px;min-height:42px;justify-content:center;font-size:13px;font-weight:500;gap:4px;color:var(--tx2)}
+ :root[data-skin="pruef"] .vp>.tabs button.on{background:none;color:var(--tx);font-weight:600}
+ :root[data-skin="pruef"] .vp>.tabs button.on::after{display:block;left:12px;right:12px;bottom:3px}
+ :root[data-skin="pruef"] .pl-s{display:none}
+ :root[data-skin="pruef"] .vp .ph:has(.pf-seg){padding:10px 12px;gap:8px}:root[data-skin="pruef"] .vp .ph .pf-seg{flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}:root[data-skin="pruef"] .vp .ph .pf-seg button{justify-content:center}
+ /* Einstellungen: Speichern-Leiste nur, wenn es etwas zu speichern gibt */
+ :root[data-skin="pruef"] .sdbar:not(.dirty){display:none}
+ /* Kalender */
+ :root[data-skin="pruef"] .cbar{gap:6px}:root[data-skin="pruef"] .cbar h3{order:-1;margin:0;font-size:16px}:root[data-skin="pruef"] .cbar .btn{padding-inline:12px}:root[data-skin="pruef"] .cbar .ib0{padding:0}
+}
+@media(max-width:350px){:root[data-skin="pruef"] .vp>.tabs button{font-size:12px;letter-spacing:-.01em}:root[data-skin="pruef"] .vh{grid-template-columns:72px minmax(0,1fr)}:root[data-skin="pruef"] .vh>.car,:root[data-skin="pruef"] .vh>svg.car,:root[data-skin="pruef"] .vh>img.photo{width:72px;height:auto}}
+
+/* Fahrzeugliste am Handy: Maßnahme in voller Länge, darunter die Fälligkeit; Spannung nur, wenn sie zu niedrig ist */
+:root[data-skin="pruef"] .st-v{display:none}
+@media(max-width:1060px){
+ :root[data-skin="pruef"] .fleet-p .nxt{position:relative;flex-direction:column;align-items:flex-start;gap:5px}:root[data-skin="pruef"] .fleet-p .nxt .tt{max-width:100%}:root[data-skin="pruef"] .fleet-p .nxt:has(.st-v) .tt{max-width:calc(100% - 58px)}
+ :root[data-skin="pruef"] .fleet-p .st-v{display:block;position:absolute;top:1px;right:0;color:var(--ba);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+ :root[data-skin="pruef"] .fleet-p td.f-v{display:none!important}
+ :root[data-skin="pruef"] .fleet-p td.f-hd{grid-column:3;grid-row:3;align-self:end}:root[data-skin="pruef"] .fleet-p td.f-hd:not(:has(.hp.open)){display:none!important}
+ :root[data-skin="pruef"] .fleet-p td.f-nx{grid-column:2/-1;padding-right:0!important}
+ :root[data-skin="pruef"] .fleet-p td.f-nt{grid-column:3;grid-row:2;justify-self:end}
+}
+
+/* Tablet: Kennzahlen ohne Loch, Filter in einer Zeile */
+:root[data-skin="pruef"] .fbar .chips{flex:0 0 auto}@media(min-width:761px){:root[data-skin="pruef"] .fbar .chips button{white-space:nowrap;flex:0 0 auto}}
+@media(min-width:761px) and (max-width:1340px){.kbar.kbar-d .k:nth-child(3){border-left:1px solid var(--bd);border-top:0}}
+@media(min-width:941px) and (max-width:1200px){.kbar.kbar-d{grid-template-columns:1.2fr 1.2fr 1fr .7fr 1fr}.kbar.kbar-d .k:nth-child(n+4){border-top:0;border-left:1px solid var(--bd)}.kbar.kbar-d .k{padding-inline:12px}.kbar.kbar-d .kv{flex-wrap:wrap;gap:0 7px}}
+@media(min-width:761px) and (max-width:940px){.kbar.kbar-d .k:nth-child(5){grid-column:span 2}}
+@media(min-width:761px) and (max-width:940px){:root[data-skin="pruef"] .aw .tl li.cmp .due b{display:none}}
+
+@media print{.pr-d{display:inline!important}:root[data-skin="pruef"] .aw{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)!important;break-inside:avoid}:root[data-skin="pruef"] .vt-v{grid-template-columns:minmax(0,1fr)!important;padding:4px 0}:root[data-skin="pruef"] .vt-v .thumb{display:none}:root[data-skin="pruef"] .aw .tl li.cmp{padding:4px 0!important;min-height:0;margin:0}:root[data-skin="pruef"] .tzs{display:block;columns:1}:root[data-skin="pruef"] .tz .tloc{position:static}:root[data-skin="pruef"] .wl{overflow:visible}:root[data-skin="pruef"] .tz{margin-bottom:10px;break-inside:auto}:root[data-skin="pruef"] .aw .tl li.cmp .due b{display:block}}

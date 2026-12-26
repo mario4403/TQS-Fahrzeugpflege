@@ -212,14 +212,14 @@ function statPage(){if(!canTeam())return dash();const P=S.stP||6,T=TD(),d0=new D
  /* Monate */
  const ms=[];for(let i=0;i<P;i++){const d=new Date(d0);d.setMonth(d0.getMonth()+i);ms.push(ymd(d).slice(0,7))}
  const mon=ms.map(m=>{const x=done.filter(t=>t.done.slice(0,7)===m);return{m,ok:x.filter(onT).length,lt:x.filter(t=>!onT(t)).length,due:all.filter(t=>t.due.slice(0,7)===m&&t.due<=T).length}});
- const mx=Math.max(1,...mon.map(x=>Math.max(x.ok+x.lt,x.due))),W=720,H=230,L=34,B=28,cw=(W-L-8)/P,bw=Math.min(46,cw*.56),sy=v=>H-B-(v/mx)*(H-B-22);
+ const mx=Math.max(1,...mon.map(x=>Math.max(x.ok+x.lt,x.due))),ph=innerWidth<=560,W=ph?340:720,H=ph?210:230,L=ph?26:34,B=28,cw=(W-L-8)/P,bw=Math.min(46,cw*.56),sy=v=>H-B-(v/mx)*(H-B-22);
  const nice=mx<=5?1:mx<=10?2:mx<=25?5:mx<=50?10:mx<=100?20:mx<=250?50:100,ticks=[];for(let v=0;v<=mx;v+=nice)ticks.push(v);
  const MN=['Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
  const chart=`<svg class="st-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Erledigte Maßnahmen pro Monat, pünktlich und verspätet">
   ${ticks.map(v=>`<line x1="${L}" x2="${W-4}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--bd)" stroke-width="1"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${v}</text>`).join('')}
   ${mon.map((x,i)=>{const cx=L+cw*i+cw/2,yo=sy(x.ok),yl=sy(x.ok+x.lt);return`<rect x="${cx-bw/2}" y="${yo}" width="${bw}" height="${H-B-yo}" rx="3" fill="var(--ok)"/>${x.lt?`<rect x="${cx-bw/2}" y="${yl}" width="${bw}" height="${yo-yl}" rx="3" fill="var(--wa)"/>`:''}
    ${x.due?`<line x1="${cx-bw/2-5}" x2="${cx+bw/2+5}" y1="${sy(x.due)}" y2="${sy(x.due)}" stroke="var(--tx)" stroke-width="2" stroke-dasharray="4 3"/>`:''}
-   ${x.ok+x.lt?`<text class="v" x="${cx}" y="${yl-6}" text-anchor="middle">${x.ok+x.lt}</text>`:''}<text x="${cx}" y="${H-9}" text-anchor="middle">${MN[+x.m.slice(5)-1]} ${x.m.slice(2,4)}</text>`}).join('')}</svg>`;
+   ${x.ok+x.lt?`<text class="v" x="${cx}" y="${yl-6}" text-anchor="middle">${x.ok+x.lt}</text>`:''}<text x="${cx}" y="${H-9}" text-anchor="middle">${MN[+x.m.slice(5)-1]}${ph?'':' '+x.m.slice(2,4)}</text>`}).join('')}</svg>`;
  /* Mitarbeiter */
  const ppl={};done.forEach(t=>{const k=t.who||'unbekannt';const o=ppl[k]=ppl[k]||{n:0,ok:0,last:''};o.n++;if(onT(t))o.ok++;if(t.done>o.last)o.last=t.done});
  const pr=Object.entries(ppl).sort((a,b)=>b[1].n-a[1].n),pmax=Math.max(1,...pr.map(x=>x[1].n));

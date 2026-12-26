@@ -381,8 +381,8 @@ document.addEventListener('change',e=>{if(['vbody','vcol','c1','c3','c4','vd','v
    Ein: keine 12V-Ladetermine ab dem Tag. Aus: ab dem Tag wieder alle X Wochen. Jeder Zeitraum bleibt in chgIv erhalten. */
 function hoShow(){const n=$('vnew'),w=$('vhw'),d=$('vhd');if(w&&n)w.hidden=!n.checked;if(d)d.hidden=!($('vhdone')&&$('vhdone').checked)}
 function chgToggle(v){const wk=Math.round((+S.cfg.wk||42)/7);if(S.chgEdit===v.fin)return chgInline(v,wk);
- return v.chg?`<button class="toggle on" onclick="chgEdit('${v.fin}',this)" aria-pressed="true"><span class="sw-t"></span><span><b>Erhaltungsladung aktiv</b><small>seit ${fmt(v.chgOn||v.deliv)} · keine 12V-Ladetermine · zum Ausschalten tippen</small></span></button>`
-  :`<button class="toggle" onclick="chgEdit('${v.fin}',this)" aria-pressed="false"><span class="sw-t"></span><span><b>Erhaltungsladung aus</b><small>12V-Batterie alle ${wk} Wochen${(v.chgIv||[]).length?' · '+chgTxt(v):''} · zum Einschalten tippen</small></span></button>`}
+ return v.chg?`<button class="toggle on" onclick="chgEdit('${v.fin}',this)" aria-pressed="true"><span class="sw-t"></span><span><b>Erhaltungs&shy;ladung aktiv</b><small>seit ${fmt(v.chgOn||v.deliv)} · keine 12V-Ladetermine · zum Ausschalten tippen</small></span></button>`
+  :`<button class="toggle" onclick="chgEdit('${v.fin}',this)" aria-pressed="false"><span class="sw-t"></span><span><b>Erhaltungs&shy;ladung aus</b><small>12V-Batterie alle ${wk} Wochen${(v.chgIv||[]).length?' · '+chgTxt(v):''} · zum Einschalten tippen</small></span></button>`}
 /* Tippen auf den Schalter: an derselben Stelle erscheint das Datumsfeld (statt eines eigenen Fensters) */
 function chgInline(v,wk){const T=TD(),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0],min=on?(v.chgOn||v.deliv||''):((last&&last.b)||v.deliv||'');
  return`<div class="toggle chg-edit inl-edit ${on?'on':''}" role="group" aria-label="${on?'Erhaltungsladung beenden':'Erhaltungsladung einschalten'}">
