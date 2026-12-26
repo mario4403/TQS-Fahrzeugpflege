@@ -114,7 +114,7 @@ async function brandPick(el){if(el.value!=='__add')return;const prev=el.dataset.
  if(!BRAND_ALL.includes(b)&&!(S.cfg.brandsCustom||[]).includes(b))await brandCfg({brandsCustom:[...(S.cfg.brandsCustom||[]),b]},true);
  {const c=brandSel();if(Array.isArray(c)&&!c.includes(b))await brandCfg({brandSel:[...c,b]},true)}}
 function brandPanel(){const cf=CV(),cus=cf.brandsCustom||[],all=[...BRAND_ALL,...cus],on=BRANDS_ON(cf),cnt={};RAW.veh.forEach(v=>{const b=brandCanon(v.brand);cnt[b]=(cnt[b]||0)+1});
- const q=b=>E(b).replace(/'/g,"\\'");
+ const q=J;
  const box=b=>`<label class="chk brk"><input type="checkbox" ${on.includes(b)?'checked':''} ${DEMO?'disabled':''} onchange="brandToggle('${q(b)}',this.checked)"> <span>${E(b)}${cnt[b]?` <small class="muted">${cnt[b]}</small>`:''}</span>${cus.includes(b)&&!DEMO?`<button class="del-x" title="Eigene Marke entfernen" aria-label="${E(b)} entfernen" onclick="event.preventDefault();brandDel('${q(b)}')">×</button>`:''}</label>`;
  const grp=([g,bs],i)=>{const n=bs.filter(b=>on.includes(b)).length;return`<div class="brgrp"><label class="chk brh"><input type="checkbox" ${n===bs.length?'checked':''} ${DEMO?'disabled':''} data-mixed="${n>0&&n<bs.length}" onchange="brandGroup(${i},this.checked)"> <b>${E(g)}</b> <small class="muted">${n} von ${bs.length}</small></label><div class="brgrid">${bs.map(box).join('')}</div></div>`};
  const multi=BRAND_GROUPS.map((g,i)=>[g,i]).filter(([g])=>g[1].length>1),single=BRAND_GROUPS.filter(g=>g[1].length===1).flatMap(g=>g[1]).sort((a,b)=>a.localeCompare(b,'de'));
@@ -326,8 +326,9 @@ async function vinAuto(){const el=$('vf');if(!el||el.disabled)return;const f=el.
  /* online ergänzen (nur wenn noch etwas fehlt) */
  if(navigator.onLine&&(!$('vm').value||!$('vb').value)){try{
   /* Ergebnis je FIN merken, damit nicht bei jedem Öffnen erneut gefragt wird */
+  /* Nur die ersten 11 Stellen (Hersteller, Modell, Baujahr, Werk) – die Seriennummer verlässt die App nicht */
   vinAutoDone[f]=vinAutoDone[f]||(async()=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
-   const r=await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${f}?format=json`,{signal:ctl.signal});clearTimeout(tm);return((await r.json()).Results||[])[0]||{}})();
+   const r=await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(f.slice(0,11))}?format=json`,{signal:ctl.signal});clearTimeout(tm);return((await r.json()).Results||[])[0]||{}})();
   vinAutoDone[f].catch(()=>{delete vinAutoDone[f]});const d=await vinAutoDone[f];if(($('vf')||{}).value!==f)return;
   const tc=t=>String(t||'').toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
   if(vinFill('vb',brandCanon(IMPB[hkey(d.Make)]||tc(d.Make))))got.push('Marke');

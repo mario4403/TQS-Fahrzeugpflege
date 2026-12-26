@@ -91,7 +91,18 @@ $('fReset').addEventListener('submit',async e=>{e.preventDefault();msg('mReset',
  catch(err){msg('mReset',err.code==='auth/user-not-found'?'Falls zu dieser E-Mail ein Konto existiert, ist der Link jetzt unterwegs.':errText(err))}});
 
 const initials=n=>(n||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-function logout(){if(DEMO)return endDemo();auth.signOut()}
+/* Abmelden: Der auf diesem Gerät gespeicherte Datenstand (Offline-Speicher) wird danach gelöscht – außer es warten noch
+   eigene Änderungen auf die Übertragung, die sonst verloren gingen. */
+let wipeOut=false;
+async function logout(){if(DEMO)return endDemo();
+ try{await Promise.race([rootDb.waitForPendingWrites(),new Promise((_,no)=>setTimeout(()=>no(new Error('pending')),4000))]);wipeOut=true}catch(e){wipeOut=false}
+ return auth.signOut()}
+async function wipeLocal(txt,ok){try{sessionStorage.setItem('fzOut',JSON.stringify({t:txt,ok}))}catch(e){}
+ try{for(const k of Object.keys(localStorage))if(/^tqs(Ten|Inv|Mem):/.test(k))localStorage.removeItem(k)}catch(e){}
+ try{await rootDb.terminate();await rootDb.clearPersistence()}catch(e){console.warn('Offline-Speicher nicht gelöscht',e&&e.code)}
+ location.reload()}
+/* Hinweis nach dem Neuladen wieder anzeigen */
+function outMsg(){try{const o=JSON.parse(sessionStorage.getItem('fzOut')||'null');sessionStorage.removeItem('fzOut');if(o&&o.t){authTab('login');msg('mLogin',String(o.t),o.ok)}}catch(e){}}
 /* ---------- Demo-Version ----------
    Läuft komplett mit einer lokalen Datenbank im Browser-Speicher: keine Verbindung zu Firebase,
    kein Zugriff auf echte Autohäuser, Standorte oder Fahrzeuge. Beim Beenden/Neuladen ist alles weg. */
@@ -135,7 +146,7 @@ function demoSample(){if(!DEMO||demoFull())return;const r=a=>a[Math.floor(Math.r
 const SESS=4*3600e3;let actW=0,autoOut=false;
 function actNow(force){if(DEMO)return;const t=Date.now();if(!force&&t-actW<30e3)return;actW=t;try{localStorage.setItem('tqsAct',String(t))}catch(e){}}
 function actAge(){let t=0;try{t=+localStorage.getItem('tqsAct')||0}catch(e){}return Date.now()-t}
-function sessCheck(){if(DEMO)return;if(S.acct&&actAge()>SESS){autoOut=true;auth.signOut()}}
+function sessCheck(){if(DEMO||autoOut)return;if(S.acct&&actAge()>SESS){autoOut=true;logout()}}
 ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(S.acct&&!document.hidden)actNow()},{passive:true,capture:true}));
 setInterval(sessCheck,30e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sessCheck()});
 /* ---------- Abos (Platzhalter – Namen, Grenzen und Laufzeiten hier anpassen) ---------- */

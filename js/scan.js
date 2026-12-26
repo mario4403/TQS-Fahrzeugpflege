@@ -1,7 +1,7 @@
 /* scan.js – FIN scannen und suchen (Kamera, Barcode, Texterkennung) */
 /* ---------- FIN scannen / suchen ---------- */
 const SCANF=['code_39','code_128','data_matrix','qr_code','pdf417'];
-const SCAN_LIB='https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/es/ponyfill.min.js';
+const SCAN_LIB=LIB('barcode-3.2.3/ponyfill.js');
 let scanStream=null,scanRun=false,scanDet=null,scanTyped=false,torchOn=false;
 function scanModal(){modal(`<header><div style="flex:1"><h3>FIN scannen oder suchen</h3><span class="muted">FIN-Zeile waagrecht in den gelben Rahmen halten</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><div class="scanbox" id="scb"><video id="scv" playsinline muted></video><div class="scanframe"><div class="scanline"></div></div><div class="scanread" id="scrd" hidden></div><button class="scantorch" id="sct" hidden onclick="scanTorch()" aria-label="Licht">💡</button><button class="scantorch scansw" id="scsw" hidden onclick="scanSwitch()" aria-label="Kamera wechseln" title="Andere Kamera (falls das Bild unscharf bleibt)">🔄</button></div>
@@ -13,14 +13,14 @@ function scanModal(){modal(`<header><div style="flex:1"><h3>FIN scannen oder suc
  startScan()}
 async function scanDetector(){if(scanDet)return scanDet;
  if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats(),use=SCANF.filter(x=>f.includes(x));if(use.length)return scanDet=new BarcodeDetector({formats:use})}catch(e){}}
- const m=await import(SCAN_LIB);scanDet=new m.BarcodeDetector({formats:SCANF});scanDet.__pony=1;return scanDet}
+ const m=await import(SCAN_LIB);m.setZXingModuleOverrides({locateFile:(f,pre)=>f.endsWith('.wasm')?LIB('barcode-3.2.3/zxing_reader.wasm'):pre+f});scanDet=new m.BarcodeDetector({formats:SCANF});scanDet.__pony=1;return scanDet}
 /* Texterkennung (OCR) direkt im Browser, kostenlos: Tesseract.js lädt beim ersten Scannen einmalig einige MB und merkt sie sich.
    Ablauf je Bild: FIN-Zeile im Rahmen finden → nur diese Zeile in optimaler Schriftgröße ausschneiden → als einzelne Zeile lesen.
    Das ist ein Vielfaches schneller als das ganze Rahmenbild zu lesen. */
-const OCR_LIB='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',VINCH='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+const OCR_DIR=LIB('tesseract-5.1.1'),OCR_LIB=OCR_DIR+'/tesseract.min.js',VINCH='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
 let ocrWs=[],ocrP=null,ocr2=false;
 function loadScript(src){return new Promise((ok,no)=>{if([...document.scripts].some(s=>s.src===src))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function ocrMake(onPct){const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status&&/load|initializ/.test(m.status)&&onPct)onPct(m.progress)}},{load_system_dawg:'0',load_freq_dawg:'0',load_number_dawg:'0',load_punc_dawg:'0',load_unambig_dawg:'0',load_bigram_dawg:'0'});
+async function ocrMake(onPct){const w=await Tesseract.createWorker('eng',1,{workerPath:OCR_DIR+'/worker.min.js',corePath:OCR_DIR,langPath:OCR_DIR,workerBlobURL:false,logger:m=>{if(m.status&&/load|initializ/.test(m.status)&&onPct)onPct(m.progress)}},{load_system_dawg:'0',load_freq_dawg:'0',load_number_dawg:'0',load_punc_dawg:'0',load_unambig_dawg:'0',load_bigram_dawg:'0'});
  await w.setParameters({tessedit_char_whitelist:VINCH,tessedit_pageseg_mode:'7',user_defined_dpi:'300'});w._psm='7';return w}
 function ocrWorker(onPct){if(ocrWs.length)return Promise.resolve(ocrWs[0]);if(ocrP)return ocrP;
  ocrP=(async()=>{await loadScript(OCR_LIB);const w=await ocrMake(onPct);ocrWs.push(w);try{localStorage.setItem('tqsOcr','1')}catch(e){}return w})();ocrP.catch(()=>{ocrP=null});return ocrP}

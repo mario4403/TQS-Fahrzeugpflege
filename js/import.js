@@ -1,6 +1,6 @@
 /* import.js – Import von Fahrzeuglisten (Excel, CSV, PDF) inklusive früherer Maßnahmen */
 /* ---------- Fahrzeugliste importieren (Excel .xlsx, CSV oder PDF-Tabelle) ---------- */
-const PDFJS_V='6.2.108',PDFJS=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/legacy/build/pdf.min.mjs`,PDFJS_W=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/legacy/build/pdf.worker.min.mjs`;
+const PDFJS=LIB('pdfjs-6.2.108/pdf.min.js'),PDFJS_W=LIB('pdfjs-6.2.108/pdf.worker.min.js');
 /* Spaltenüberschriften → Felder (Überschrift klein, ohne Leer-/Sonderzeichen) */
 const IMPF=[['fin',/fahrgestell|^fin|^vin|identifizierungsnummer/],['brand',/^marke|hersteller|fabrikat/],['model',/modell|bezeichnung|^typ$/],['variant',/variante|ausstattung/],
  ['color',/farbe|lackierung/],['plate',/kennzeichen/],['km',/kilomet|kmstand|laufleistung|^km$/],['ez',/erstzul|^ez$/],['bj',/baujahr|modelljahr|^bj$/],['deliv',/eingang|anliefer|zugang|lagerdatum/],

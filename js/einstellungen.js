@@ -40,7 +40,7 @@ ${h('4. Empfänger und Dienstleister')}
 <li><b>Google (Firebase Authentication, Cloud Firestore):</b> Anmeldung und Datenbank. Die Datenbank liegt in der Region europe-west3 (Frankfurt am Main, Deutschland). Für die Anmeldung können Daten auch in den USA verarbeitet werden.</li>
 <li><b>Google (Gmail):</b> Versand der Erinnerungs-E-Mails und Aktivierungscodes.</li>
 <li><b>GitHub (GitHub Pages, GitHub Actions):</b> Auslieferung der App-Dateien und zeitgesteuerter Versand der Erinnerungen. Beim Laden der App wird Ihre IP-Adresse verarbeitet.</li>
-<li><b>jsDelivr (Content Delivery Network):</b> Nur wenn Sie den FIN-Scan oder den Import von PDF-Dateien verwenden, werden dafür benötigte Programmteile geladen; dabei wird Ihre IP-Adresse verarbeitet.</li>
+<li><b>NHTSA (US-Verkehrssicherheitsbehörde, Dienst vPIC):</b> Beim Anlegen eines Fahrzeugs werden, wenn Marke oder Modell noch fehlen, die ersten 11 Stellen der FIN (ohne die Seriennummer) abgefragt, um Marke und Modell vorzuschlagen; dabei wird Ihre IP-Adresse übermittelt.</li>
 </ul>
 <p>Mit diesen Dienstleistern bestehen Verträge zur Auftragsverarbeitung. Soweit Daten in die USA übermittelt werden, stützt sich dies auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework bzw. auf Standardvertragsklauseln. Eine Weitergabe an sonstige Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet.</p>
 ${h('5. Speicherdauer')}
@@ -77,7 +77,8 @@ function sdTheme(t){S.sd=S.sd||{};S.sd.theme=t;applyTheme(t);sdClean();render()}
 function sdReset(){if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;render();toast('Änderungen verworfen.')}
 async function sdSave(){const d=S.sd;if(!d)return;if(d.cfg&&Object.keys(d.cfg).length&&needAdmin())return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8]};
  for(const k in nums)if(k in cfg){const n=+cfg[k];if(!isFinite(n)||n<nums[k][0]||n>nums[k][1])return toast('Bitte einen gültigen Wert eintragen ('+({wk:'Intervall',v12:'12V-Grenze',hv:'HV-Grenze',tire:'Reifendruck'})[k]+').');cfg[k]=n}
- if(d.rem){const r={...myRem(),...d.rem};if(r.on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email||''))return toast('Bitte eine gültige E-Mail-Adresse für die Erinnerungen eintragen.')}
+ if(d.rem){const r={...myRem(),...d.rem};if(r.on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email||''))return toast('Bitte eine gültige E-Mail-Adresse für die Erinnerungen eintragen.');
+  if(r.on&&!remOk(r.email))return toast('Erinnerungen gehen nur an deine eigene oder eine Adresse deines Autohauses.')}
  busy('sdsave',true,'Speichern …');
  if(Object.keys(cfg).length){try{await db.doc('settings/cfg').set(cfg,{merge:true})}catch(e){busy('sdsave',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
   const was=S.cfg;S.cfg={...S.cfg,...cfg};
@@ -137,6 +138,8 @@ async function setUsedDef(on){if(needAdmin())return;try{await db.doc('settings/c
 /* ---------- Erinnerungs-E-Mails ----------
    Gespeichert in settings/reminders → r.<Benutzer-ID>. Verschickt werden sie von einem GitHub-Actions-Zeitplan
    (tools/reminder), der stündlich prüft, wem heute noch keine E-Mail geschickt wurde. Standard: aus. */
+/* Wie in tools/reminder/send.mjs (allowed): eigene Konto-Adresse oder Adresse der Autohaus-Domain */
+const remOk=m=>{m=String(m||'').trim().toLowerCase();return!TEN||S.dev||m===String(S.acct&&S.acct.email||'').toLowerCase()||(!!TEN.domain&&domOf(m)===domOf('x@'+(S.ten&&S.ten.domain||TEN.domain)))};
 const myRem=()=>{const u=S.acct&&S.acct.uid,r=(S.rem&&S.rem.r&&u&&S.rem.r[u])||{};return{on:!!r.on,email:r.email||(S.acct&&S.acct.email)||'',hour:r.hour??6,site:r.site||'*',overdue:r.overdue!==false,empty:!!r.empty,last:r.last||'',lastN:r.lastN??null,err:r.err||''}};
 function mailToday(o){const T=TD(),sit=o.site||'*',vm=new Map(RAW.veh.filter(v=>!v.archived&&(sit==='*'||siteOf(v)===sit)).map(v=>[v.fin,v])),ts=RAW.tasks.filter(t=>vm.has(t.fin)&&!t.removed&&t.status!=='Erledigt'&&(t.due===T||(o.overdue&&t.due<T)));
  return ts.map(t=>({t,v:vm.get(t.fin)})).sort((a,b)=>NAT.compare(siteOf(a.v),siteOf(b.v))||NAT.compare(place(a.v)||'~',place(b.v)||'~')||NAT.compare(a.v.fin,b.v.fin)||(a.t.due<b.t.due?-1:1))}

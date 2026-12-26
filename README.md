@@ -26,10 +26,19 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/aktualisieren.js` | Animation beim Aktualisieren über das Logo (Logo → Punkt → drehender Pfeil → Logo), läuft über das Neuladen hinweg weiter |
 | `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
 | `sw.js` | Service Worker: Offline-Betrieb und Updates |
+| `lib/` | Bibliotheken für PDF-Import, Barcode- und Texterkennung, unverändert und mit fester Version (Lizenzen in `lib/LIZENZEN.txt`) |
 | `tools/reminder` | Versand der Erinnerungs-E-Mails (läuft über GitHub Actions) |
 | `functions` | Vorbereitete Firebase Cloud Functions |
 
 Die JS-Dateien sind klassische Skripte, die sich einen gemeinsamen globalen Bereich teilen. Die Reihenfolge in `index.html` ist wichtig: `start.js` muss als letzte Datei geladen werden.
+
+## Sicherheit
+
+- **Zugriffsschutz** kommt ausschließlich aus den Firestore-Regeln in der Firebase-Konsole. Alles in diesem Repository ist öffentlich; Prüfungen im Browser sind nur Komfort.
+- **Anzeigen von Daten:** Text mit `E()`, Werte innerhalb von `onclick="…('…')"` mit `J()` (nicht `E()`). Daten aus der Datenbank laufen beim Laden durch `cleanL`, `cleanCfg` oder `cleanD` (`js/basis.js`). Neues Freitextfeld → dort in `FREE` eintragen.
+- **Neuer externer Dienst** → in der Content-Security-Policy in `index.html` freigeben. **Neue Adresse der App** → in `APP_HOSTS` in `index.html` eintragen.
+- **Protokolle von GitHub Actions sind öffentlich:** nie Namen, Adressen, Codes oder Inhalte ausgeben.
+- Zugangsdaten stehen nur in den GitHub-Secrets.
 
 Daten: Firebase Authentication und Cloud Firestore (Region europe-west3, Frankfurt). Die Zugriffsregeln liegen in der Firebase-Konsole.
 
@@ -40,3 +49,7 @@ Bei jeder Änderung die Versionsnummer an drei Stellen gleich erhöhen, damit Br
 1. `index.html`: `const APPV='…'`
 2. `index.html`: alle `?v=…` hinter den CSS- und JS-Dateien
 3. `sw.js`: `const N='…'`
+
+## Rechte
+
+© 2026 Mario Huber. Alle Rechte vorbehalten, kein Open Source. Siehe [LICENSE](LICENSE).

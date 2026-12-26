@@ -1,6 +1,29 @@
 /* basis.js – Helfer, Symbole, Fahrzeugskizzen, Zustand, Pflegeplan-Berechnung, Status, Dialoge */
 /* ---------- Helfer ---------- */
 const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Text in eine JS-Zeichenkette innerhalb eines onclick="…" einsetzen. E() reicht dort nicht: Der Browser macht aus &#39; wieder ein ',
+   bevor er den Code ausführt – ein ' im Wert würde die Zeichenkette beenden. Deshalb dort immer J() statt E(). */
+const J=v=>String(v==null?'':v).replace(/[\\'"<>&`\u0000-\u001f\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+/* Daten aus der Datenbank vor der Verwendung prüfen (jeder Mitarbeiter kann dort beliebige Werte ablegen, auch an der App vorbei):
+   Freitext (FREE) bleibt unverändert und wird beim Anzeigen mit E() entschärft. Alles andere sind Kennungen, Datumswerte, Zahlen und
+   Schlüsselwörter; daraus werden alle Zeichen entfernt, mit denen sich HTML oder Skript einschleusen ließe.
+   Neues Freitextfeld in der Datenbank → hier in FREE eintragen und beim Anzeigen E() verwenden. */
+const FREE=new Set(['brand','model','variant','color','loc','spot','site','plate','nr','keyLoc','title','note','note0','who','when','by','text','type','place','desc','name','person','email','err','removedBy','upd','stock','fuel']);
+const BADC=/['"<>&`\\\u0000-\u001f\u2028\u2029]/g,okId=x=>typeof x==='string'&&x.length>0&&x.length<=200&&!/['"<>&`\\/\u0000-\u001f\u2028\u2029]/.test(x);
+function cleanV(v,k,lv){if(v==null||typeof v==='number'||typeof v==='boolean')return v;if(typeof v==='string')return FREE.has(k)?v:v.replace(BADC,'');
+ if(typeof v!=='object'||typeof v.toDate==='function')return FREE.has(k)?'':v;if(FREE.has(k)||lv>4)return'';
+ if(Array.isArray(v))return v.map(x=>cleanV(x,'',lv+1));const o={};for(const n of Object.keys(v))if(okId(n)||lv)o[n]=cleanV(v[n],n,lv+1);return o}
+const cleanD=d=>{const o=cleanV(d||{},'',0);if('colorHex'in o&&!/^#[0-9a-fA-F]{3,8}$/.test(o.colorHex))o.colorHex='';return o};
+/* Liste von Dokumenten: Einträge mit ungültiger Kennung oder FIN kann nur jemand an der App vorbei angelegt haben → nicht verwenden */
+const cleanL=(docs,veh)=>docs.filter(d=>okId(d.id)).map(d=>({...cleanD(d.data()),_id:d.id})).filter(x=>x.fin==null||x.fin===''?!veh:okId(x.fin));
+/* Einstellungen: Grenzwerte müssen Zahlen sein, Namenslisten Texte */
+function cleanCfg(c){c=c||{};const o=cleanD(c),T=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).slice(0,300):undefined;
+ for(const k of['wk','v12','hv','tire'])if(k in o){const n=typeof o[k]==='number'?o[k]:parseFloat(String(o[k]).replace(',','.'));if(isFinite(n))o[k]=n;else delete o[k]}
+ for(const k of['sites','brandsCustom','brandSel'])if(k in o){const a=T(c[k]);if(a)o[k]=a;else delete o[k]}
+ if('hofLay'in o){const m={};for(const[k,l]of Object.entries(c.hofLay&&typeof c.hofLay==='object'?c.hofLay:{}))if(l&&typeof l==='object')m[k]={c:+l.c||0,r:+l.r||0,x:Array.isArray(l.x)?l.x.map(Number).filter(Number.isFinite):[]};o.hofLay=m}
+ return o}
+/* Bibliotheken liegen im eigenen Ordner lib/ (nicht auf einem fremden Server) und werden erst bei Bedarf geladen */
+const LIB=p=>new URL('lib/'+p,document.baseURI).href;
 const iso=d=>String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TD=()=>iso(new Date());
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
