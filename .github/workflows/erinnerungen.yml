@@ -2,13 +2,18 @@ name: Erinnerungs-E-Mails
 
 # Läuft stündlich. Das Skript entscheidet selbst, wer gerade (Uhrzeit erreicht, heute noch keine E-Mail) dran ist.
 # Ohne eingerichtete Secrets passiert nichts. Anleitung: tools/reminder/README.md
+#
+# Sicherheit (öffentliches Repository, Protokolle sind für alle lesbar):
+# - send.mjs schreibt nur Zahlen ins Protokoll, nie Namen, Adressen, Codes oder E-Mail-Texte.
+# - Die Secrets bekommt nur der letzte Schritt, nicht die Installation der Pakete.
+# - Pakete kommen exakt aus package-lock.json (npm ci, ohne Installationsskripte), Actions sind auf den Commit festgelegt.
 on:
   schedule:
     - cron: '7 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Nur testen (nichts verschicken, Inhalt im Protokoll anzeigen)'
+        description: 'Nur testen (nichts verschicken, im Protokoll steht nur die Anzahl)'
         type: boolean
         default: false
       force:
@@ -27,38 +32,40 @@ jobs:
   senden:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-      SMTP_HOST: ${{ secrets.SMTP_HOST }}
-      SMTP_PORT: ${{ secrets.SMTP_PORT }}
-      SMTP_USER: ${{ secrets.SMTP_USER }}
-      SMTP_PASS: ${{ secrets.SMTP_PASS }}
-      MAIL_FROM: ${{ secrets.MAIL_FROM }}
-      DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
-      FORCE: ${{ inputs.force && '1' || '' }}
     steps:
       - name: Prüfen, ob eingerichtet
         id: cfg
+        env:
+          DA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+          if [ "$DA" != "true" ]; then
             echo "FIREBASE_SERVICE_ACCOUNT fehlt – Versand ist noch nicht eingerichtet (siehe tools/reminder/README.md)."
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+          echo "ok=$DA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.cfg.outputs.ok == 'true'
         with:
           sparse-checkout: tools/reminder
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.cfg.outputs.ok == 'true'
         with:
-          node-version: 20
+          node-version: 22
+          package-manager-cache: false
       - name: Abhängigkeiten installieren
         if: steps.cfg.outputs.ok == 'true'
         working-directory: tools/reminder
-        run: npm install --no-audit --no-fund --loglevel=error
+        run: npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
       - name: E-Mails verschicken
         if: steps.cfg.outputs.ok == 'true'
         working-directory: tools/reminder
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          FORCE: ${{ inputs.force && '1' || '' }}
         run: node send.mjs

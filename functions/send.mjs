@@ -5,12 +5,16 @@
    1. settings/reminders lesen (1 Lesezugriff). Wer hat E-Mails an, ist seine Uhrzeit erreicht, und hat heute noch keine bekommen?
    2. Nur wenn jemand dran ist: Fahrzeuge und offene Maßnahmen lesen, je Person die Liste bauen und per SMTP verschicken.
    3. Pro Person wird "heute verschickt" vermerkt – es gibt also höchstens eine E-Mail pro Tag.
-   Ohne eingerichtete Geheimnisse (Secrets) passiert nichts. Mit DRY_RUN=1 wird nur ins Protokoll geschrieben. */
+   Ohne eingerichtete Geheimnisse (Secrets) passiert nichts. Mit DRY_RUN=1 wird nichts verschickt, nur gezählt.
+
+   WICHTIG: Das Repository ist öffentlich, also kann jeder die Protokolle der Läufe lesen. Deshalb hier nie Namen, E-Mail-Adressen,
+   Fahrzeugdaten, Codes oder E-Mail-Texte ausgeben – nur Zahlen (safe() entfernt Adressen aus Fehlermeldungen). */
 
 export const TZ = 'Europe/Vienna';
 const SENDER = 'Fahrzeugpflege · Mario Huber · Sommeregg 46, 5301 Eugendorf, Österreich · support.fahrzeugpflege@gmail.com';
 const APP_URL = process.env.APP_URL || 'https://mario4403.github.io/TQS-Fahrzeugpflege/'; // Firebase: functions/.env
-const MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAILRE = /^[^\s@<>(),;:"\\[\]]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+const safe = e => String((e && (e.code || e.message)) || e || '').replace(/[^\s<>"']+@[^\s<>"']+/g, '***').slice(0, 120);
 
 export function viennaNow(d = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
@@ -43,6 +47,14 @@ export function due(reminders, now, force = false) {
   return Object.entries(r)
     .filter(([, p]) => p && p.on && MAILRE.test(p.email || '') && (force || (now.hour >= Number(p.hour ?? 6) && p.last !== now.day)))
     .map(([uid, p]) => ({ uid, ...p }));
+}
+
+/* An wen darf verschickt werden? Nur an freigeschaltete Mitarbeiter: an die eigene Konto-Adresse oder eine Adresse der Autohaus-Domain.
+   Sonst könnte ein Konto über settings/reminders beliebige fremde Leute mit unserem Absender anschreiben lassen. */
+export function allowed(p, members, domain) {
+  const own = members.get(p.uid); if (!own) return false;
+  const to = String(p.email || '').trim().toLowerCase(), d = String(domain || '').trim().toLowerCase();
+  return to === own || (!!d && to.split('@')[1] === d);
 }
 
 /* Standort wie in der App: eingetragener Standort, sonst der erste (Standard: Mondsee) */
@@ -193,52 +205,67 @@ export function makeMailer(env = process.env, dry = false) {
 export async function sendCode(ref, data, mailer) {
   const m = codeMail(data);
   if (!m.to || data.sent) return false;
-  if (!mailer.canSend) { console.log(`--- ${m.to}: ${m.subject}`); return false; }
-  try { await mailer.send(m); await ref.update({ sent: true, sentAt: new Date().toISOString() }); console.log(`Aktivierungscode ${ref.id}: verschickt.`); return true; }
-  catch (e) { await ref.update({ err: String(e && e.message || e).slice(0, 200) }); console.error(`Aktivierungscode ${ref.id}: Fehler – ${e && e.message}`); return false; }
+  if (!mailer.canSend) { console.log('Aktivierungscode: wartet (Versand ist aus).'); return false; }
+  try { await mailer.send(m); await ref.update({ sent: true, sentAt: new Date().toISOString() }); console.log('Aktivierungscode: verschickt.'); return true; }
+  catch (e) { await ref.update({ err: String(e && e.message || e).slice(0, 200) }); console.error(`Aktivierungscode: Fehler – ${safe(e)}`); return false; }
 }
 
 export async function run(db, FieldValue, mailer, { force = false, now = viennaNow(), codes = true } = {}) {
   if (force) console.log('Testlauf: E-Mail wird an alle Empfänger geschickt, auch wenn sie heute schon eine bekommen haben.');
-  if (!mailer.canSend) console.log('Versand aus (DRY_RUN oder SMTP nicht eingerichtet) – es wird nur protokolliert.');
+  if (!mailer.canSend) console.log('Versand aus (DRY_RUN oder SMTP nicht eingerichtet) – es wird nur gezählt.');
 
   if (codes) for (const d of (await db.collection('devmail').where('sent', '==', false).get()).docs) await sendCode(d.ref, d.data(), mailer);
 
-  const scopes = (await db.collection('autohaeuser').get()).docs.map(d => ({ pre: `autohaeuser/${d.id}/`, name: d.data().name || d.id }));
-  if (!(await db.doc(`domains/${LEGACY_DOM}`).get()).exists) scopes.push({ pre: '', name: 'Bestand vor der Aufteilung' });
+  const scopes = (await db.collection('autohaeuser').get()).docs.map(d => ({ pre: `autohaeuser/${d.id}/`, domain: d.data().domain || '' }));
+  if (!(await db.doc(`domains/${LEGACY_DOM}`).get()).exists) scopes.push({ pre: '', domain: LEGACY_DOM, legacy: true });
 
+  let no = 0;
   for (const sc of scopes) {
-    const ref = db.doc(`${sc.pre}settings/reminders`);
-    const rem = (await ref.get()).data() || {};
-    const people = due(rem, now, force);
-    console.log(`[${sc.name}] Wien ${now.day} ${now.hour}:xx – fällige Empfänger: ${people.length}`);
-    if (!people.length) { await ref.set({ run: { at: new Date().toISOString(), sent: 0 } }, { merge: true }); continue; }
-
-    const [cf, vs, ts] = await Promise.all([
-      db.doc(`${sc.pre}settings/cfg`).get(),
-      db.collection(`${sc.pre}vehicles`).get(),
-      db.collection(`${sc.pre}tasks`).where('status', 'in', ['Offen', 'In Bearbeitung']).get(),
-    ]);
-    const sites = ((cf.data() || {}).sites || []).filter(Boolean), vehicles = vs.docs.map(d => d.data()), tasks = ts.docs.map(d => d.data());
-    if (!sites.length) sites.push('Mondsee');
-    let sent = 0;
-    for (const p of people) {
-      const list = listFor(p, vehicles, tasks, now.day, sites), upd = {};
-      if (!list.length && !p.empty) { upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = 0; await ref.update(upd); console.log(`${p.email}: nichts fällig, keine E-Mail.`); continue; }
-      const m = buildMail(p, list, now.day);
-      if (!mailer.canSend) { console.log(`--- ${m.to}: ${m.subject}\n${m.text}`); continue; }
-      try {
-        await mailer.send(m);
-        sent++; upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = m.count; upd[`r.${p.uid}.err`] = FieldValue.delete();
-        console.log(`${m.to}: verschickt (${m.count}).`);
-      } catch (e) {
-        upd[`r.${p.uid}.err`] = String(e && e.message || e).slice(0, 200);
-        console.error(`${m.to}: Fehler – ${upd[`r.${p.uid}.err`]}`);
-      }
-      await ref.update(upd);
-    }
-    await ref.set({ run: { at: new Date().toISOString(), sent } }, { merge: true });
+    /* Fehler bei einem Autohaus (z. B. kaputte Daten) darf den Versand der anderen nicht verhindern */
+    const label = `[Autohaus ${++no}]`;
+    try { await runScope(db, FieldValue, mailer, sc, label, { force, now }); }
+    catch (e) { console.error(`${label} übersprungen: ${safe(e)}`); process.exitCode = 1; }
   }
+}
+
+async function runScope(db, FieldValue, mailer, sc, label, { force, now }) {
+  const ref = db.doc(`${sc.pre}settings/reminders`);
+  const rem = (await ref.get()).data() || {};
+  let people = due(rem, now, force);
+  if (people.length && !sc.legacy) {
+    const members = new Map((await db.collection(`${sc.pre}members`).get()).docs.map(d => [d.id, String(d.data().email || '').toLowerCase()]));
+    const bad = people.filter(p => !allowed(p, members, sc.domain));
+    people = people.filter(p => allowed(p, members, sc.domain));
+    for (const p of bad) await ref.set({ r: { [p.uid]: { err: 'Diese E-Mail-Adresse ist nicht erlaubt. Bitte die eigene Firmenadresse eintragen.' } } }, { merge: true });
+    if (bad.length) console.log(`${label} ${bad.length} Eintrag/Einträge mit nicht erlaubter Adresse übersprungen.`);
+  }
+  console.log(`${label} Wien ${now.day} ${now.hour}:xx – fällige Empfänger: ${people.length}`);
+  if (!people.length) { await ref.set({ run: { at: new Date().toISOString(), sent: 0 } }, { merge: true }); return; }
+
+  const [cf, vs, ts] = await Promise.all([
+    db.doc(`${sc.pre}settings/cfg`).get(),
+    db.collection(`${sc.pre}vehicles`).get(),
+    db.collection(`${sc.pre}tasks`).where('status', 'in', ['Offen', 'In Bearbeitung']).get(),
+  ]);
+  const sites = ((cf.data() || {}).sites || []).filter(Boolean), vehicles = vs.docs.map(d => d.data()), tasks = ts.docs.map(d => d.data());
+  if (!sites.length) sites.push('Mondsee');
+  let sent = 0;
+  for (const p of people) {
+    const list = listFor(p, vehicles, tasks, now.day, sites), upd = {};
+    if (!list.length && !p.empty) { upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = 0; await ref.update(upd); console.log(`${label} nichts fällig, keine E-Mail.`); continue; }
+    const m = buildMail(p, list, now.day);
+    if (!mailer.canSend) { console.log(`${label} Test: E-Mail mit ${m.count} Maßnahme(n) wäre verschickt worden.`); continue; }
+    try {
+      await mailer.send(m);
+      sent++; upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = m.count; upd[`r.${p.uid}.err`] = FieldValue.delete();
+      console.log(`${label} verschickt (${m.count}).`);
+    } catch (e) {
+      upd[`r.${p.uid}.err`] = String(e && e.message || e).slice(0, 200);
+      console.error(`${label} Fehler – ${safe(e)}`);
+    }
+    await ref.update(upd);
+  }
+  await ref.set({ run: { at: new Date().toISOString(), sent } }, { merge: true });
 }
 
 /* Aufruf über GitHub Actions */
@@ -247,8 +274,9 @@ async function main() {
   if (!sa) { console.log('FIREBASE_SERVICE_ACCOUNT ist nicht eingerichtet – nichts zu tun (siehe tools/reminder/README.md).'); return; }
   const { initializeApp, cert } = await import('firebase-admin/app');
   const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
-  initializeApp({ credential: cert(JSON.parse(sa)) });
+  let key; try { key = JSON.parse(sa); } catch { throw new Error('FIREBASE_SERVICE_ACCOUNT ist kein gültiges JSON.'); } // Inhalt nie ausgeben
+  initializeApp({ credential: cert(key) });
   await run(getFirestore(), FieldValue, makeMailer(process.env, process.env.DRY_RUN === '1'), { force: process.env.FORCE === '1' });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
+if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error('Abbruch:', safe(e)); process.exit(1); });

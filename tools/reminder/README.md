@@ -35,7 +35,8 @@ GitHub → Repository **TQS-Fahrzeugpflege** → **Settings** → **Secrets and 
 ## 3. Testen
 
 GitHub → **Actions** → **Erinnerungs-E-Mails** → **Run workflow**.
-- Mit Haken bei **„Nur testen“** wird nichts verschickt; der Inhalt steht im Protokoll des Laufs.
+- Mit Haken bei **„Nur testen“** wird nichts verschickt; im Protokoll steht nur, wie viele E-Mails es wären.
+- Die Protokolle sind bei einem öffentlichen Repository für alle lesbar. Das Skript schreibt deshalb nie Namen, Adressen, Codes oder E-Mail-Texte hinein.
 - Ohne Haken werden echte E-Mails an alle verschickt, deren Uhrzeit erreicht ist und die heute noch keine bekommen haben.
 
 In der App erscheint unter **Einstellungen → Erinnerungs-E-Mails**, wann die letzte E-Mail verschickt wurde, oder eine Fehlermeldung.
@@ -46,3 +47,5 @@ In der App erscheint unter **Einstellungen → Erinnerungs-E-Mails**, wann die l
 - **Pause nach 60 Tagen:** Bei öffentlichen Repositorys schaltet GitHub geplante Abläufe ab, wenn 60 Tage lang nichts im Repository geändert wurde. Dann unter **Actions** wieder **Enable workflow** klicken.
 - **Kosten:** keine. Pro Stunde wird 1 Dokument gelesen; nur wenn jemand dran ist, zusätzlich Fahrzeuge und offene Maßnahmen.
 - Inhalt der E-Mail: alle Maßnahmen, die heute fällig sind (wahlweise inkl. überfälliger), sortiert nach Standort, Bereich und Stellplatz. Jede Person wählt in der App, ob sie alle Standorte oder nur einen bekommt.
+- **Empfänger:** Verschickt wird nur an freigeschaltete Mitarbeiter, und nur an die eigene Konto-Adresse oder eine Adresse der Autohaus-Domain.
+- **Pakete aktualisieren:** in `tools/reminder` `npm install <paket>@<version>` ausführen und `package-lock.json` mit hochladen; der Lauf installiert genau diese Versionen.
