@@ -1046,3 +1046,5 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;box-sizing:border-
 .key-a{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.key-e h3{margin:0 0 4px}.key-e p{margin:0 0 14px}
 .key-s{display:flex;flex-wrap:wrap;gap:6px}.key-s .btn{white-space:normal;text-align:left}
 @media(min-width:761px) and (max-width:1180px){.tabs{flex-wrap:wrap;row-gap:0}}
+/* Design-Auswahl in den Einstellungen (alle Designs) */
+#main .th-seg.skseg{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));max-width:none}#main .skseg button{flex-direction:column;gap:8px;padding:10px 6px;white-space:normal}.skseg button svg{display:block;width:100%;max-width:110px;height:auto;border:1px solid rgba(20,35,45,.25)}@media(max-width:760px){#main .th-seg.skseg{grid-template-columns:repeat(3,minmax(0,1fr))}.skseg button svg{max-width:84px}}

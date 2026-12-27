@@ -10,7 +10,7 @@ const plateP=(v,click)=>{const p=place(v),c=`class="plate${p?'':' none'}"`,i=`<i
 const byVeh=l=>{const m=new Map();l.forEach(t=>{m.has(t.fin)?m.get(t.fin).push(t):m.set(t.fin,[t])});return[...m]};
 
 /* Arbeitszeile. o.max: höchstens so viele Maßnahmen zeigen (Rest aufklappbar) · o.spot: Text beim Fahrzeug statt des Stellplatzes ('' = keiner) */
-function vtRow(v,tl,o){o=o||{};const cut=o.max&&!S.selMode&&!S.openG.has(v.fin)&&tl.length>o.max+1,sh=cut?tl.slice(0,o.max):tl,sp=o.spot!==undefined?o.spot:place(v),od=cut?tl.slice(o.max).filter(t=>t.due<TD()).length:0;
+function vtRow(v,tl,o){o=o||{};if(sk('row'))return sk('row')(v,tl,o);const cut=o.max&&!S.selMode&&!S.openG.has(v.fin)&&tl.length>o.max+1,sh=cut?tl.slice(0,o.max):tl,sp=o.spot!==undefined?o.spot:place(v),od=cut?tl.slice(o.max).filter(t=>t.due<TD()).length:0;
  return`<div class="aw" style="--carbg:var(--sf)"><div class="vt-v" onclick="openVeh('${v.fin}')">${carSVG(v,'thumb')}<div class="vt-n"><button class="vt-b" title="Fahrzeug öffnen">${vname(v)}</button>${vrole(v)}<div class="vt-s">${finP(v.fin)}${sp?`<span class="vt-p">${IC.pin}${E(sp)}</span>`:''}</div></div></div>
  <div class="vt-t"><ul class="tl">${sh.map(t=>taskLi(t,{cmp:1,vt:1})).join('')}</ul>${cut?`<button class="vt-m" onclick="S.openG.add('${v.fin}');render()">${tl.length-sh.length} weitere${od===tl.length-sh.length?' überfällige':''} anzeigen</button>`:''}</div></div>`}
 
@@ -35,7 +35,8 @@ function zonesP(){const Z=hofZones();if(!Z.length)return'';const st_={};S.veh.fo
  ${sh.map(({z,l,s})=>`<button class="zr" data-k="${E(z.k)}" onclick="S.hofZ=this.dataset.k;S.hofSel=null;go('hof')"><span class="zr-n"><b>${E(hofZName(z))}</b>${z.site?`<span class="tag tag-site">${E(z.site)}</span>`:''}<small>${z.vs.length} ${z.vs.length===1?'Fahrzeug':'Fahrzeuge'}</small></span><span class="zr-d" aria-hidden="true">${['late','soon','ok','none'].flatMap(k=>z.vs.filter(v=>st_[v.fin]===k).map(()=>`<i class="st-${k}"></i>`)).slice(0,12).join('')}</span>${l?`<span class="pill s-ba">${l} überfällig</span>`:s?`<span class="pill s-wa">${s} bald</span>`:'<span class="zr-o">im Plan</span>'}</button>`).join('')}</section>`}
 
 /* ---------- Rundgang ---------- */
-function tourP({n,vs,by,dn,tot,pc,allLocs,end}){const T=TD(),week=S.tourR==='week',Z=new Map();vs.forEach(v=>{const z=placeZone(v);Z.has(z)?Z.get(z).push(v):Z.set(z,[v])});
+function tourP(d){return(sk('tour')||tourBase)(d)}
+function tourBase({n,vs,by,dn,tot,pc,allLocs,end}){const T=TD(),week=S.tourR==='week',Z=new Map();vs.forEach(v=>{const z=placeZone(v);Z.has(z)?Z.get(z).push(v):Z.set(z,[v])});
  return`<div class="head"><h2>Rundgang${S.site&&S.site!=='*'?` <span class="hst">${E(S.site)}</span>`:''}<span class="hst pr-d"> ${fmt(T)}</span></h2><button class="btn np ib" onclick="go('hof')" aria-label="Hofplan">${IC.hof}<span>Hofplan</span></button><button class="btn np" onclick="scanModal()">${IC.scan} FIN scannen</button>${n&&!S.selMode?`<button class="btn np ib" onclick="selStart()" aria-label="Mehrere auswählen">${IC.sel}<span>Auswählen</span></button>`:''}<button class="btn np ib" onclick="window.print()" aria-label="Drucken">${IC.print}<span>Drucken</span></button></div>
  <div class="tbar np"><div class="pf-seg" role="radiogroup" aria-label="Zeitraum">${[['due','Fällig'],['week','7 Tage']].map(o=>`<button role="radio" aria-checked="${S.tourR===o[0]}" class="${S.tourR===o[0]?'on':''}" onclick="S.tourR='${o[0]}';render()">${o[1]}</button>`).join('')}</div>
  <select id="tourL" aria-label="Stellplatz"><option value="">Alle Stellplätze</option>${allLocs.map(l=>`<option ${S.tourL===l?'selected':''}>${E(l)}</option>`).join('')}</select>

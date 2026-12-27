@@ -1,8 +1,6 @@
 /* heft.js – Design „Serviceheft“ (data-skin="heft"): Navigation, Startseite mit Wochenleiste, Fahrzeugtabelle mit Sortierung,
    Fahrzeugakte mit Liste daneben, Stempelfelder. Farben, Schrift und Abstände stehen in css/heft.css.
    Rundgang, Kalender und Hofplan verwenden denselben Aufbau wie „Prüfstand“ (js/arbeitsliste.js, js/hofplan.js). */
-const pl=(n,one,many)=>`${n} ${n===1?one:many}`;
-
 /* ---------- Navigation: links am Computer, oben/unten am Handy ---------- */
 function navH(late,pr){const on=v=>S.view===v||(v==='veh_l'&&S.view==='veh'),pkc=pkCount(),n=S.veh.filter(v=>!v.archived).length;
  const b=(v,l,ic,c,k,act)=>`<button class="nv${on(v)?' on':''}"${on(v)?' aria-current="page"':''} onclick="${act||`go('${v}')`}" title="${l}">${ic}<span class="lb">${l}</span>${c?`<span class="nv-c${k?' '+k:''}">${c}</span>`:''}</button>`;
@@ -35,29 +33,19 @@ function dashH({T,a,op,bl,pr,late,nxA,glA,greet,dstr}){const nv=glA.length,td=op
  ${nx.length?nx.map(([f,l])=>vtRow(veh(f),l)).join(''):`<p class="empty">${a.length?'Keine anstehenden Maßnahmen.':`Lege das erste Fahrzeug an, dann entsteht sein Pflegeplan automatisch.<br><button class="btn p" style="margin-top:12px" onclick="vehModal()">${IC.plus} Erstes Fahrzeug anlegen</button>`}</p>`}</section></div>
  <aside class="dp-s">${pkDash()}${a.length?`<section class="panel ql"><div class="ph"><h3>Bestand</h3></div>${q('Batterie laden',`unter ${thr} V`,bl.length,"goVeh('low')",1)}${q('Am Ladegerät','',chg,"goVeh('chg')")}${q('Übergabe ausständig','',ho,"goVeh('hopen')")}${q('Offene Probleme','',pr.length,"go('prob')",1)}${q('Fahrzeuge',`${ne} neu, ${a.length-ne} gebraucht`,a.length,"goVeh('')")}</section>`:''}${zonesP()}</aside></div>`}
 
-/* ---------- Fahrzeuge: Schnellfilter und sortierbare Tabelle ---------- */
-function facH(){const A=S.veh.filter(v=>!v.archived),T=TD(),lt=new Set(activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<T).map(t=>t.fin)),c=f=>A.filter(f).length;
- const F=[['late','Überfällig',c(v=>lt.has(v.fin))],['low','Batterie laden',battLow().length],['hopen','Übergabe ausständig',c(v=>!v.used&&v.hand==='open')],['chg','Am Ladegerät',c(v=>v.chg)],['prob','Offenes Problem',new Set(S.prob.filter(p=>p.status==='Offen'&&!veh(p.fin).archived).map(p=>p.fin)).size],['notes','Mit Notiz',new Set(S.notes.filter(n=>n.fin).map(n=>n.fin)).size]].filter(x=>x[2]||S.fl===x[0]);
- return F.length?`<div class="fac" role="group" aria-label="Schnellfilter">${F.map(([k,l,n])=>`<button aria-pressed="${S.fl===k}" class="${S.fl===k?'on':''}" onclick="S.fl='${S.fl===k?'':k}';render()">${l} <b class="num">${n}</b></button>`).join('')}</div>`:''}
-S.hSort=['',1];
-function hSort(k){S.hSort=S.hSort[0]===k?(S.hSort[1]>0?[k,-1]:['',1]):[k,1];render()}
-function hIdx(){const OT={},RB={};S.tasks.forEach(t=>{if(t.status!=='Erledigt'&&!t.removed&&(!OT[t.fin]||t.due<OT[t.fin].due))OT[t.fin]=t});readings().forEach(r=>{if(r.cat==='b12')(RB[r.t.fin]=RB[r.t.fin]||[]).push(r)});return{OT,RB}}
-function hOrder(l,{OT,RB}){const[k,d]=S.hSort;if(!k)return l;const g={name:v=>`${v.brand} ${v.model}`,place:v=>place(v),due:v=>paused(v)||!OT[v.fin]?'':OT[v.fin].due,v12:v=>RB[v.fin]?RB[v.fin][RB[v.fin].length-1].v:'',deliv:v=>v.deliv||''}[k];
- return l.slice().sort((a,b)=>{const x=g(a),y=g(b);if(x===''||y==='')return(x==='')-(y==='');return(typeof x==='number'?x-y:NAT.compare(x,y))*d})}
+/* ---------- Fahrzeuge: sortierbare Tabelle ---------- */
 function fleetTableH(l,NT){const X=hIdx(),T=TD(),L=hOrder(l,X);
- const th=(k,n,c)=>`<th scope="col" class="${c||''}" aria-sort="${S.hSort[0]===k?(S.hSort[1]>0?'ascending':'descending'):'none'}"><button onclick="hSort('${k}')" title="Sortieren">${n}${IC.chevd}</button></th>`;
  const rows=L.map(v=>{const nx=X.OT[v.fin],d=v.deliv?dayDiff(T,v.deliv):null,[k,x]=nx?dueLbl(nx.due):[];
   return`<tr class="cl" onclick="openVeh('${v.fin}')"><td class="f-name"><div class="fn">${carSVG(v,'thumb')}<div><button class="fn-b">${vname(v)}</button>${vrole(v)}${missTag(v)}${S.site==='*'?`<span class="tag tag-site">${E(siteOf(v))}</span>`:''}<small>${[v.variant,v.color].filter(Boolean).map(E).join(', ')}</small></div></div></td>
 <td class="f-fin">${finP(v.fin)}</td><td class="f-loc">${E(place(v))||'<span class="muted">kein Platz</span>'}</td>
 ${paused(v)?'<td class="f-nx muted">Wartung ausgesetzt</td><td class="f-due"></td>':nx?`<td class="f-nx"><span class="tt">${icon(catOf(nx))}<span>${E(nx.title)}</span></span></td><td class="f-due"><span class="pill ${k}">${x}</span><small class="num">${fmt(nx.due)}</small></td>`:'<td class="f-nx muted">keine offene Maßnahme</td><td class="f-due"></td>'}
 <td class="f-v">${voltCell(v,X.RB[v.fin])}</td><td class="f-in"><span class="num">${v.deliv?fmt(v.deliv):'–'}</span><small>${artL(v)}${d!=null&&d>=0?`, ${pl(d,'Tag','Tage')}`:''}</small></td><td class="f-hd">${handP(v)}</td><td class="f-nt">${NT[v.fin]?noteTag(v.fin,NT[v.fin]):''}</td></tr>`}).join('');
- return`<section class="panel ftp"><div class="scroll"><table class="ftab"><thead><tr>${th('name','Fahrzeug')}<th scope="col">FIN</th>${th('place','Stellplatz')}<th scope="col">Nächste Maßnahme</th>${th('due','Fällig')}${th('v12','12V','r')}${th('deliv','Eingang')}<th scope="col">Übergabe</th><th scope="col"><span class="sr">Notizen</span></th></tr></thead>
+ return`<section class="panel ftp"><div class="scroll"><table class="ftab"><thead><tr>${sortTh('name','Fahrzeug')}<th scope="col">FIN</th>${sortTh('place','Stellplatz')}<th scope="col">Nächste Maßnahme</th>${sortTh('due','Fällig')}${sortTh('v12','12V','r')}${sortTh('deliv','Eingang')}<th scope="col">Übergabe</th><th scope="col"><span class="sr">Notizen</span></th></tr></thead>
 <tbody>${rows||`<tr><td colspan="9" class="empty">${S.q||S.fl?`Kein Fahrzeug passt zu dieser Auswahl. <button class="link" onclick="S.q='';S.fl='';render()">Filter zurücksetzen</button>`:'Noch keine Fahrzeuge.'}</td></tr>`}</tbody></table></div>
 <p class="tfoot">${pl(l.length,'Fahrzeug','Fahrzeuge')}${S.fl||S.q?' in dieser Auswahl':''}</p></section>`}
 
 /* ---------- Fahrzeugakte: am breiten Bildschirm mit der Fahrzeugliste daneben ---------- */
-const hWide=()=>innerWidth>=1360,hAside=()=>innerWidth>=1900;let hW=hWide()+'|'+hAside(),hIxY=0;
-addEventListener('resize',()=>{const k=hWide()+'|'+hAside();if(k!==hW){hW=k;if(HSK()&&S.view==='veh')soon()}});
+const hWide=()=>innerWidth>=1360,hAside=()=>innerWidth>=1900;let hIxY=0;
 document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('ix'))hIxY=e.target.scrollTop},true);
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.ix-r');if(!b||(e.key!=='ArrowDown'&&e.key!=='ArrowUp'))return;const li=b.parentNode[e.key==='ArrowDown'?'nextElementSibling':'previousElementSibling'];if(li){e.preventDefault();li.firstElementChild.focus()}});
 function vidxH(cur){const X=hIdx();let l=hOrder(vsel().filter(v=>v.fin!==cur.fin||1),X);if(!l.some(v=>v.fin===cur.fin))l=[cur,...l];
@@ -84,8 +72,6 @@ function vdetH(v,{op,rs,tabH,body,more}){const wide=hWide(),T=TD(),nx=paused(v)?
 /* ---------- Ladezustand: Gerüst der Seite statt leerer Fläche ---------- */
 const skelH=()=>`<div class="skel" role="status"><span class="sr">Daten werden geladen</span><i class="s-h"></i><i class="s-w"></i>${'<div><i></i><i></i><i></i></div>'.repeat(6)}</div>`;
 
-/* Vorschau in den Einstellungen: So sieht das jeweilige Design aus */
-const skinPic=k=>{const r=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`,L=(x,w,c,y0,n,g)=>[...Array(n)].map((_,i)=>r(x,y0+i*g,w,2,c)).join('');
- return`<svg viewBox="0 0 96 56" aria-hidden="true">${k==='klassisch'?r(0,0,96,56,'#f2f5f8')+r(0,0,22,56,'#0e1a24')+L(4,14,'#5d7080',8,5,7)+r(27,6,20,9,'#fff','rx="2"')+r(50,6,20,9,'#fff','rx="2"')+r(73,6,19,9,'#0c6fa4','rx="2"')+r(27,19,65,32,'#fff','rx="3"')+L(31,40,'#c7d1da',25,4,7)
- :k==='pruef'?r(0,0,96,56,'#f3f5f8')+r(0,0,96,9,'#0f2236')+r(6,7.5,12,1.5,'#f9c23c')+r(5,14,86,10,'#fff','rx="2"')+r(5,28,60,24,'#fff','rx="2"')+r(69,28,22,24,'#fff','rx="2"')+L(9,34,'#c3ccd6',33,3,7)+r(74,16.5,14,5,'#f9c23c','rx="1"')
- :r(0,0,96,56,'#fff')+r(0,0,20,56,'#083829')+L(4,12,'#7fa393',10,5,7)+r(26,7,34,4,'#12211a')+[...Array(8)].map((_,i)=>r(26+i*8.2,15,7,7,i?'#e7ecea':'#b3221b')).join('')+r(26,27,64,1,'#12211a')+[0,1,2].map(i=>r(26,32+i*8,30,2,'#8d9c94')+r(84,30.5+i*8,5,5,'none','stroke="#0b4a36" stroke-width="1"')+r(26,37.5+i*8,64,.5,'#d9e0dc')).join('')}</svg>`};
+
+/* Anmelden: welche Ansichten dieses Design selbst zeichnet (siehe js/designs.js) */
+SK.heft={nav:navH,navFix,dash:dashH,fleet:fleetTableH,facets:facH,vdet:vdetH,after:heftAfter,skel:skelH,chartW:hCW,meta:()=>'#083829',width:()=>S.view==='veh'?hWide()+'|'+hAside():''};

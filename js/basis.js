@@ -268,7 +268,7 @@ function placeSplit(s){s=String(s||'').trim();if(!s)return{z:'',r:'',dot:0};cons
  const m=s.match(/^(.*?)(\d{1,3})$/);if(m)return{z:m[1].replace(/[\s\-–,:/#]+$/,'').trim(),r:s,dot:0};return{z:s,r:'',dot:0}}
 const placeZone=v=>placeSplit(place(v)).z;
 const vname=v=>`${E(v.brand)} ${E(v.model)}`.trim()||'Fahrzeug';
-const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>SKN()==='pruef'||SKN()==='heft',HSK=()=>SKN()==='heft',
+const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>!!SKN(),HSK=()=>['heft','tafel','fahrplan'].includes(SKN()),
 activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived&&!paused(v)).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
 const log=(fin,text)=>db.collection('log').add({fin,text,by:me(),at:new Date().toISOString()}).catch(()=>{});
 /* Messwerte: 12V-Spannung, HV-Ladezustand, Reifendruck */
