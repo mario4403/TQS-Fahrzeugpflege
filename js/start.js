@@ -43,12 +43,12 @@ const VSUB=[['new','Neuwagen'],['used','Gebrauchtwagen'],['chg','Am Ladegerät']
 const VOPT=['chg','sef','vfw','lzm','sonst','miss'];/* nur sichtbar, wenn es solche Fahrzeuge gibt */
 function renderNav(){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<TD()).length,pr=S.prob.filter(p=>p.status==='Offen').length;
  $('nav').innerHTML=`<div class="brand"><button class="brand-r" onclick="appReload(this)" title="Seite aktualisieren (neueste Version und Daten laden)" aria-label="Fahrzeugpflege – Seite aktualisieren">${LOGO}<div><b>Fahrzeugpflege</b>${DEMO?'<small>Demo-Version</small>':''}</div></button><button class="relb relb-n${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren (neueste Version laden)" aria-label="App aktualisieren">${IC.reload}</button></div>
- <div class="nl">${navHtml(late,pr)}</div>
+ <div class="nl">${HSK()?navH(late,pr):navHtml(late,pr)}</div>
  <button class="scanb" onclick="scanModal()" title="FIN scannen oder suchen">${IC.scan}<span class="lb">FIN scannen</span></button>
- <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${J(x)}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,...(canCfg()?['-',[IC.plus,'Standort hinzufügen','siteModal()']]:[])],{b:'sm sitebtn',title:'Standort wechseln'})}</div>
+ <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${J(x)}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,...(canCfg()?['-',[IC.plus,'Standort hinzufügen','siteModal()']]:[])],{b:'sm sitebtn',title:'Standort '+E(siteLbl())+', wechseln'})}</div>
  <button class="relb relb-m${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren" aria-label="App aktualisieren">${IC.reload}</button>
  <div class="mnav">${dd(IC.menu+(pr?`<span class="mn-n">${pr}</span>`:''),[[IC.hof,'Hofplan',"go('hof')"],[IC.pk,'§57a-Pickerl'+(pkCount()?` <b class="mn-c">${pkCount()}</b>`:''),"go('pk')"],[IC.warn,'Probleme'+(pr?` <b class="mn-c">${pr}</b>`:''),"go('prob')"],[IC.note,'Notizen',"go('notes')"],[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()'],canTeam()?[IC.stat,'Auswertung',"go('stat')"]:null,canTeam()?[IC.user,'Mitarbeiter',"go('team')"]:null,[IC.set,'Einstellungen',"go('set')"],'-',[IC.user,E(me())+`<small>${E(S.acct.email||'')}</small>`,'profileModal()']],{b:'mnb',title:'Menü'})}</div>
- <button class="me" onclick="profileModal()" title="Profil"><span class="av">${E(initials(me()))}</span><div><b>${E(me())}</b><small>${E(S.acct.email)}</small></div></button>`;rlAttach();
+ <button class="me" onclick="profileModal()" title="Profil"><span class="av">${E(initials(me()))}</span><div><b>${E(me())}</b><small>${E(S.acct.email)}</small></div></button>`;if(HSK())navFix();rlAttach();
  const on=v=>S.view===v||(S.view==='veh'&&v==='veh_l'),TB=[['dash','Start',IC.dash,late],['tour','Rundgang',IC.route],['scan','Scannen',IC.scan],['cal','Kalender',IC.cal],['veh_l','Fahrzeuge',IC.car]];
  $('tabbar').innerHTML=TB.map(([v,l,ic,c])=>v==='scan'?`<button class="tb-scan" onclick="scanModal()" aria-label="FIN scannen"><span class="tb-c">${ic}</span><span>${l}</span></button>`:
   `<button class="${on(v)?'on':''}" aria-current="${on(v)?'page':'false'}" onclick="go('${v}')">${ic}<span>${l}</span>${c?`<span class="tb-n">${c>99?'99+':c}</span>`:''}</button>`).join('')}
@@ -152,16 +152,17 @@ function render(){if(!db||!S.acct||$('app').hidden)return;navSave();if(Date.now(
  if(sdWasSet&&S.view!=='set'&&sdDirty()){if(confirm('Es gibt ungespeicherte Änderungen in den Einstellungen. Verwerfen?')){if(S.sd.theme)applyTheme(getTheme());S.sd=null}else S.view='set'}sdWasSet=S.view==='set';applySite();
  if(S.pickSite){$('sitepick').hidden=false;$('sitepick').innerHTML=sitePickHtml();return}if(!$('mod').hidden||!$('alrt').hidden){blocked=true;return}
  S.vis=[];if(S.selMode&&S.selKey!==S.view+'|'+S.sel+'|'+S.tab){S.selMode=false;S.pick=new Set()}
- renderNav();
+ const fm=fMark();renderNav();
  /* Noch keine Daten (z. B. direkt nach „Aktualisieren“, Zwischenspeicher leer): Ladeanzeige statt lauter Nullen */
- if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){$('main').innerHTML='<div style="display:grid;place-items:center;min-height:50vh;color:var(--mu)"><p>Wird geladen …</p></div>';return}
+ if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){$('main').innerHTML=HSK()?skelH():'<div style="display:grid;place-items:center;min-height:50vh;color:var(--mu)"><p>Wird geladen …</p></div>';return}
  if(S.view==='veh'&&S.ready.veh&&!RAW.veh.some(v=>v.fin===S.sel)){S.view='veh_l';S.sel=null}
  const f={dash,tour,hof:hofPage,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p ib" onclick="probModal()" aria-label="Problem melden">${IC.plus}<span>Problem melden</span></button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage,stat:statPage}[S.view]||dash;
  const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');if(navScroll&&S.ready.veh&&S.ready.tasks){const y=navScroll;navScroll=0;setTimeout(()=>window.scrollTo(0,y),60)}
  $('main').dataset.view=S.view;$('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
  if(pv!==lastView){const m=$('main');m.classList.remove('pg-in');if(lastView&&!RM()){void m.offsetWidth;m.classList.add('pg-in');clearTimeout(m._pg);m._pg=setTimeout(()=>m.classList.remove('pg-in'),600)}lastView=pv}document.body.classList.toggle('has-sel',S.selMode);
- if(S.view==='hof')requestAnimationFrame(hofDraw);
- if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='hq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
+ if(S.view==='hof')requestAnimationFrame(hofDraw);if(HSK())heftAfter();
+ if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='hq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
+ fBack(fm)}
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}else if(e.target.id==='nq'){S.nq=e.target.value;render()}else if(e.target.id==='pkq'){S.pkQ=e.target.value;render()}else if(e.target.id==='hq'){S.hofQ=e.target.value;render()}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fl'){S.fl=e.target.value==='all'?'':e.target.value;render()}else if(e.target.id==='nF'){S.nF=e.target.value;render()}else if(e.target.id==='nfin')S.nFin=e.target.value});
 

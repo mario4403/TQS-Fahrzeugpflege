@@ -88,7 +88,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .nl a.sub{padding:6px 10px 6px 38px;font-size:13px;font-weight:400}.nl a.sub.on::before{display:none}.nl a.sub.on{background:rgba(255,255,255,.06)}
 .nl a.sub .n{margin-left:auto;font-size:11px;opacity:.7}.nl a.sub .n.r{background:var(--ba);color:#fff;opacity:1;border-radius:999px;padding:0 6px;font-weight:600}
 /* Standorte */
-.siterow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px}.siterow .ic{width:16px;height:16px;color:var(--mu)}
+.siterow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px}.siterow .ic{width:16px;height:16px;color:var(--mu)}@media(max-width:760px){.siterow{flex-wrap:wrap}}
 .ntog{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:6px;background:none;color:var(--navtx);opacity:.6;cursor:pointer;padding:0}
 .ntog:hover{opacity:1;background:rgba(255,255,255,.1)}.ntog .ic{width:16px;height:16px;transition:transform .15s;transform:rotate(-90deg)}.ntog.open .ic{transform:none}
 .nl a.sub.site{padding-left:14px;gap:10px}.nl a.sub.site .ic{width:16px;height:16px;opacity:.75}.nl a.sub.site.on{background:rgba(255,255,255,.1);font-weight:600}
@@ -643,6 +643,7 @@ td .car{width:84px;height:38px;display:block}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,summary,[onclick],label,input,select,textarea{touch-action:manipulation}
 body.mopen{overflow:hidden}
+#mb:focus,#ab:focus{outline:0}
 #tabbar{display:none}
 /* iPhone/iPad zoomen bei Eingabefeldern unter 16 px automatisch heran: auf Touch-Geräten daher immer 16 px */
 @media(pointer:coarse),(max-width:760px){input,select,textarea{font-size:16px!important}}

@@ -21,9 +21,9 @@ if(self!==top){document.documentElement.style.display='none';try{top.location.hr
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* Erscheinungsbild vor dem ersten Zeichnen setzen (kein Aufflackern) */
 (function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}})();
-/* Design-Variante: klassisch (Standard) oder „pruef“ (Test). Umschalten in Einstellungen → Allgemein oder per ?design=pruef / ?design=klassisch */
-(function(){var k='klassisch',ok=['klassisch','pruef'];try{var q=new URLSearchParams(location.search).get('design');if(ok.indexOf(q)>=0)localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
- if(k!=='klassisch'&&ok.indexOf(k)>=0){document.documentElement.setAttribute('data-skin',k)}})();</script>
+/* Design-Variante: klassisch (Standard), „pruef“ (Prüfstand) oder „heft“ (Serviceheft). Umschalten in Einstellungen → Allgemein oder per ?design=heft */
+(function(){var k='klassisch',ok=['klassisch','pruef','heft'];try{var q=new URLSearchParams(location.search).get('design');if(ok.indexOf(q)>=0)localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
+ if(k!=='klassisch'&&ok.indexOf(k)>=0){document.documentElement.setAttribute('data-skin',k);if(k==='heft'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#083829'}}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -51,9 +51,10 @@ const APP_HOSTS=['mario4403.github.io','tqs-fahrzeugpflege.web.app','tqs-fahrzeu
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="de_AT">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/schriften.css?v=63">
-<link rel="stylesheet" href="css/app.css?v=63">
-<link rel="stylesheet" href="css/pruef.css?v=63">
+<link rel="stylesheet" href="css/schriften.css?v=64">
+<link rel="stylesheet" href="css/app.css?v=64">
+<link rel="stylesheet" href="css/pruef.css?v=64">
+<link rel="stylesheet" href="css/heft.css?v=64">
 
 </head>
 <body>
@@ -122,25 +123,26 @@ const APP_HOSTS=['mario4403.github.io','tqs-fahrzeugpflege.web.app','tqs-fahrzeu
 </div>
 
 <div id="app" hidden><nav id="nav"></nav><main id="main"></main><div id="tabbar" role="navigation" aria-label="Hauptnavigation"></div></div>
-<div id="mod" hidden><div class="sheet" id="mb"></div></div>
-<div id="alrt" hidden><div class="alert-box" id="ab"></div></div>
+<div id="mod" hidden><div class="sheet" id="mb" role="dialog" aria-modal="true" aria-label="Fenster" tabindex="-1"></div></div>
+<div id="alrt" hidden><div class="alert-box" id="ab" role="alertdialog" aria-modal="true" aria-label="Warnung" tabindex="-1"></div></div>
 <div id="toast" hidden></div>
 <div id="offl" hidden><span class="dot"></span><span>Offline: Änderungen werden gespeichert und übertragen, sobald wieder Netz da ist.</span></div>
 
-<script>const APPV='63'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
-<script src="js/basis.js?v=63"></script>
-<script src="js/konto.js?v=63"></script>
-<script src="js/verwaltung.js?v=63"></script>
-<script src="js/fahrzeuge.js?v=63"></script>
-<script src="js/import.js?v=63"></script>
-<script src="js/pdf.js?v=63"></script>
-<script src="js/ansichten.js?v=63"></script>
-<script src="js/einstellungen.js?v=63"></script>
-<script src="js/scan.js?v=63"></script>
-<script src="js/hofplan.js?v=63"></script>
-<script src="js/schluessel.js?v=63"></script>
-<script src="js/arbeitsliste.js?v=63"></script>
-<script src="js/aktualisieren.js?v=63"></script>
-<script src="js/start.js?v=63"></script>
+<script>const APPV='64'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
+<script src="js/basis.js?v=64"></script>
+<script src="js/konto.js?v=64"></script>
+<script src="js/verwaltung.js?v=64"></script>
+<script src="js/fahrzeuge.js?v=64"></script>
+<script src="js/import.js?v=64"></script>
+<script src="js/pdf.js?v=64"></script>
+<script src="js/ansichten.js?v=64"></script>
+<script src="js/einstellungen.js?v=64"></script>
+<script src="js/scan.js?v=64"></script>
+<script src="js/hofplan.js?v=64"></script>
+<script src="js/schluessel.js?v=64"></script>
+<script src="js/arbeitsliste.js?v=64"></script>
+<script src="js/heft.js?v=64"></script>
+<script src="js/aktualisieren.js?v=64"></script>
+<script src="js/start.js?v=64"></script>
 </body>
 </html>

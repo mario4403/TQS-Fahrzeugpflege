@@ -268,7 +268,7 @@ function placeSplit(s){s=String(s||'').trim();if(!s)return{z:'',r:'',dot:0};cons
  const m=s.match(/^(.*?)(\d{1,3})$/);if(m)return{z:m[1].replace(/[\s\-–,:/#]+$/,'').trim(),r:s,dot:0};return{z:s,r:'',dot:0}}
 const placeZone=v=>placeSplit(place(v)).z;
 const vname=v=>`${E(v.brand)} ${E(v.model)}`.trim()||'Fahrzeug';
-const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>SKN()==='pruef',
+const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>SKN()==='pruef'||SKN()==='heft',HSK=()=>SKN()==='heft',
 activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived&&!paused(v)).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
 const log=(fin,text)=>db.collection('log').add({fin,text,by:me(),at:new Date().toISOString()}).catch(()=>{});
 /* Messwerte: 12V-Spannung, HV-Ladezustand, Reifendruck */
@@ -299,9 +299,20 @@ function battLow(){const last={};readings().filter(r=>r.cat==='b12'||r.cat==='hv
 
 /* ---------- Modal / Alert / Toast ---------- */
 let modalLock=false;
-function modal(h){modalLock=false;$('mb').classList.remove('wide');$('mb').innerHTML=h;$('mod').hidden=false;$('mb').scrollTop=0;const s=$('mb').querySelector('.sb');if(s)s.scrollTop=0}
+/* Tastatur: Beim Öffnen springt der Fokus ins Fenster, Tab bleibt darin, beim Schließen geht er zurück zur Stelle davor.
+   Die Seite wird bei jeder Änderung neu gezeichnet, deshalb wird das Element über seinen onclick-Text wiedergefunden. */
+let mBack=null;
+const fList=(r,k)=>[...document.querySelectorAll(r+' [onclick]')].filter(e=>e.getAttribute('onclick')===k);
+function fMark(){const a=document.activeElement,o=a&&a.matches('button,a,[tabindex]')&&a.closest('#nav,#main,#tabbar')&&a.closest('[onclick]');if(!o)return null;const r='#'+a.closest('#nav,#main,#tabbar').id,k=o.getAttribute('onclick');return{r,k,i:fList(r,k).indexOf(o),me:o===a}}
+function fBack(m){const a=document.activeElement;if(!m)return;if(a&&a.closest('#mod[hidden],#alrt[hidden]'))a.blur();if(document.activeElement!==document.body)return;const l=fList(m.r,m.k),o=l[m.i]||l[0],f=o&&(m.me?o:o.querySelector('button'));if(f&&f.offsetParent)f.focus({preventScroll:true})}
+function mFocus(el){const m=fMark();if(m)mBack=m;const h=el.querySelector('h3');if(h)el.setAttribute('aria-label',h.textContent.trim());el.focus({preventScroll:true})}
+function mReturn(){const m=mBack;mBack=null;fBack(m)}
+document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=!$('alrt').hidden?$('ab'):!$('mod').hidden?$('mb'):null;if(!m)return;
+ const l=[...m.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent);if(!l.length)return e.preventDefault();
+ const a=document.activeElement,i=l.indexOf(a);if(e.shiftKey?i<=0:i===l.length-1||!m.contains(a)){e.preventDefault();l[e.shiftKey?l.length-1:0].focus()}});
+function modal(h){modalLock=false;$('mb').classList.remove('wide');$('mb').innerHTML=h;$('mod').hidden=false;$('mb').scrollTop=0;const s=$('mb').querySelector('.sb');if(s)s.scrollTop=0;mFocus($('mb'))}
 ['mod','alrt'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(()=>document.body.classList.toggle('mopen',['mod','alrt'].some(i=>{const x=document.getElementById(i);return x&&!x.hidden}))).observe(el,{attributes:true,attributeFilter:['hidden']})});
-function closeM(){modalLock=false;if(typeof stopScan==='function')stopScan();$('mod').hidden=true;$('mb').innerHTML='';render()}
+function closeM(){modalLock=false;if(typeof stopScan==='function')stopScan();$('mod').hidden=true;$('mb').innerHTML='';render();mReturn()}
 /* Gesperrte Fenster (Fahrzeug anlegen/bearbeiten) schließen nur über „Abbrechen“ – Klick daneben oder Esc wackelt nur kurz */
 function modalNudge(){const b=$('mb');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}
 $('mod').addEventListener('click',e=>{if(e.target.id==='mod'){if(modalLock)modalNudge();else closeM()}});
@@ -309,7 +320,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('alrt').hidde
 function chargeAlert(cat,v,fin){const x=veh(fin),tr=cat==='reifen';$('ab').innerHTML=`<div class="top">${IC.warn}<h3>${tr?'Bitte Reifendruck erhöhen!':'Bitte Laden!'}</h3></div><div class="bd">
  <div class="val num">${valTxt(cat,v)}</div>
  <p style="margin:0">${cat==='b12'?`Die 12V-Batterie liegt unter <b>${nf(S.cfg.v12,1)} V</b>.`:tr?`Der Reifendruck liegt unter <b>${nf(MEAS.reifen.thr(),1)} bar</b>.`:`Die HV-Batterie liegt unter <b>${nf(S.cfg.hv)} %</b>.`}<br>${vname(x)}${vrole(x)} · <span class="mono">${E(fin)}</span></p>
- <button class="btn p" style="justify-content:center" onclick="closeA()">Verstanden</button></div>`;$('alrt').hidden=false}
+ <button class="btn p" style="justify-content:center" onclick="closeA()">Verstanden</button></div>`;$('alrt').hidden=false;mFocus($('ab'));$('ab').querySelector('button').focus()}
 function closeA(){$('alrt').hidden=true;render()}
 let tT;function toast(m,undo){const t=$('toast');t.innerHTML='';const s=document.createElement('span');s.textContent=m;t.appendChild(s);
  if(undo){const b=document.createElement('button');b.className='undo';b.textContent='Rückgängig';b.onclick=async()=>{t.hidden=true;clearTimeout(tT);try{await undo()}catch(e){toast('Rückgängig nicht möglich.')}};t.appendChild(b)}

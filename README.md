@@ -12,6 +12,7 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `css/schriften.css` | Schriften, lokal ausgeliefert aus `fonts/` |
 | `css/app.css` | Gestaltung: Farben (hell/dunkel), Layout, Handy-Ansicht – Design „Klassisch“ |
 | `css/pruef.css` | Test-Design „Prüfstand“: Navigation oben, Signalgelb, Schrift Fira Sans (`fonts/fira-sans-*.woff`, SIL OFL), Kennzahlenleiste und Fahrzeugtabelle; nur aktiv mit `data-skin="pruef"` |
+| `css/heft.css` | Test-Design „Serviceheft“: linierte Blätter statt Karten, Registerzungen, Stempelfeld für „erledigt“, Schrift Atkinson Hyperlegible Next (`fonts/atkinson-hyperlegible-next*.woff2`, SIL OFL); nur aktiv mit `data-skin="heft"`. Farben, Größen und Regeln stehen oben in der Datei |
 | `js/basis.js` | Helfer, Symbole, Fahrzeugskizzen, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
 | `js/konto.js` | Anmeldung, Autohäuser, Demo, Sitzung, Abos, Fehlerberichte, Auswertung, Ersteinrichtung |
 | `js/verwaltung.js` | Mitarbeiterverwaltung, Entwickler-Bereich, Excel-Export, Kundenübersicht |
@@ -23,7 +24,8 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/scan.js` | FIN scannen und suchen |
 | `js/hofplan.js` | Hofplan: Stellplätze als Karte (Gruppen aus dem Namen, z. B. „GW Platz“ oder „Halle 2 · 14“), Status je Fahrzeug, Rundgang-Route, Umparken per Antippen oder Ziehen |
 | `js/schluessel.js` | Reiter „Schlüssel“ in der Fahrzeugansicht: ein Schlüssel-Standort je Fahrzeug (Feld `keyLoc`) |
-| `js/arbeitsliste.js` | Design „Prüfstand“: einheitliche Arbeitszeile, Startseite, Rundgang, Fahrzeugkopf |
+| `js/arbeitsliste.js` | Designs „Prüfstand“ und „Serviceheft“: einheitliche Arbeitszeile, Startseite, Rundgang, Fahrzeugkopf |
+| `js/heft.js` | Design „Serviceheft“: seitliche Navigation, Startseite mit Wochenleiste, sortierbare Fahrzeugtabelle, Fahrzeugakte mit Liste daneben |
 | `js/aktualisieren.js` | Animation beim Aktualisieren über das Logo (Logo → Punkt → drehender Pfeil → Logo), läuft über das Neuladen hinweg weiter |
 | `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
 | `sw.js` | Service Worker: Offline-Betrieb und Updates |
