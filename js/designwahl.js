@@ -2,7 +2,7 @@
    Erscheint nur auf Geräten, auf denen er unter Einstellungen → Allgemein → Design eingeschaltet wurde (oder mit ?vergleich=1 in der Adresse).
    Seite, Fahrzeug, Reiter, Filter, Entwürfe und offene Fenster bleiben beim Wechseln erhalten.
    Entfernen: diese Datei, ihre Zeilen in index.html und sw.js und den Schalter dswOpt() in js/einstellungen.js löschen. */
-const DSW=[['heft','A','Serviceheft'],['tafel','B','Stecktafel'],['fahrplan','C','Fahrplan']];
+const DSW=[['vitrine','A','Vitrine'],['wegweiser','B','Wegweiser'],['armatur','C','Armaturenbrett']];
 const dswOn=()=>{try{return localStorage.getItem('tqs_dsw')==='1'}catch(e){return false}};
 if(/[?&]vergleich=1/.test(location.search))try{localStorage.setItem('tqs_dsw','1')}catch(e){}
 function dswSet(on){try{localStorage.setItem('tqs_dsw',on?'1':'0')}catch(e){}dswDraw();if(S.view==='set')render()}

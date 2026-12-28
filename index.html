@@ -21,9 +21,9 @@ if(self!==top){document.documentElement.style.display='none';try{top.location.hr
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* Erscheinungsbild vor dem ersten Zeichnen setzen (kein Aufflackern) */
 (function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#ffffff'}})();
-/* Design-Variante: klassisch (Standard), „pruef“ (Prüfstand) „heft“ (Serviceheft), „tafel“ (Stecktafel) oder „fahrplan“ (Fahrplan). Umschalten in Einstellungen → Allgemein oder per ?design=heft */
-(function(){var k='klassisch',ok=['klassisch','pruef','heft','tafel','fahrplan'];try{var q=new URLSearchParams(location.search).get('design');if(ok.indexOf(q)>=0)localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
- if(k!=='klassisch'&&ok.indexOf(k)>=0){document.documentElement.setAttribute('data-skin',k);var c={heft:'#083829',tafel:'#20272a',fahrplan:'#ffd400'}[k];if(c){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}}})();</script>
+/* Design-Variante: klassisch (Standard), „pruef“ (Prüfstand), „vitrine“, „wegweiser“ oder „armatur“ (Armaturenbrett). Umschalten in Einstellungen → Allgemein oder per ?design=vitrine */
+(function(){var k='klassisch',ok=['klassisch','pruef','vitrine','wegweiser','armatur'];try{var q=new URLSearchParams(location.search).get('design');if(ok.indexOf(q)>=0)localStorage.setItem('tqs_skin',q);k=localStorage.getItem('tqs_skin')||'klassisch'}catch(e){}
+ if(k!=='klassisch'&&ok.indexOf(k)>=0){document.documentElement.setAttribute('data-skin',k);var c={vitrine:'#3d1b3a',wegweiser:'#0b4ea2',armatur:'#86c9c1'}[k];if(c){document.documentElement.setAttribute('data-n','');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}}})();</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -51,14 +51,15 @@ const APP_HOSTS=['mario4403.github.io','tqs-fahrzeugpflege.web.app','tqs-fahrzeu
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="de_AT">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/schriften.css?v=65">
-<link rel="stylesheet" href="css/app.css?v=65">
-<link rel="stylesheet" href="css/pruef.css?v=65">
-<link rel="stylesheet" href="css/heft.css?v=65" data-sk="heft">
-<link rel="stylesheet" href="css/tafel.css?v=65" data-sk="tafel">
-<link rel="stylesheet" href="css/fahrplan.css?v=65" data-sk="fahrplan">
+<link rel="stylesheet" href="css/schriften.css?v=66">
+<link rel="stylesheet" href="css/app.css?v=66">
+<link rel="stylesheet" href="css/pruef.css?v=66">
+<link rel="stylesheet" href="css/neu.css?v=66" data-sk="neu">
+<link rel="stylesheet" href="css/vitrine.css?v=66" data-sk="vitrine">
+<link rel="stylesheet" href="css/wegweiser.css?v=66" data-sk="wegweiser">
+<link rel="stylesheet" href="css/armatur.css?v=66" data-sk="armatur">
 <script>/* Nur das Stylesheet des aktiven Designs anwenden, die anderen laden still nach */
-function skCss(){var k=document.documentElement.getAttribute('data-skin');document.querySelectorAll('link[data-sk]').forEach(function(l){l.media=l.getAttribute('data-sk')===k?'all':'not all'})}skCss();</script>
+function skCss(){var r=document.documentElement,k=r.getAttribute('data-skin');document.querySelectorAll('link[data-sk]').forEach(function(l){var s=l.getAttribute('data-sk');l.media=s===k||(s==='neu'&&r.hasAttribute('data-n'))?'all':'not all'})}skCss();</script>
 
 </head>
 <body>
@@ -132,25 +133,25 @@ function skCss(){var k=document.documentElement.getAttribute('data-skin');docume
 <div id="toast" hidden></div>
 <div id="offl" hidden><span class="dot"></span><span>Offline: Änderungen werden gespeichert und übertragen, sobald wieder Netz da ist.</span></div>
 
-<script>const APPV='65'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
-<script src="js/basis.js?v=65"></script>
-<script src="js/konto.js?v=65"></script>
-<script src="js/verwaltung.js?v=65"></script>
-<script src="js/fahrzeuge.js?v=65"></script>
-<script src="js/import.js?v=65"></script>
-<script src="js/pdf.js?v=65"></script>
-<script src="js/ansichten.js?v=65"></script>
-<script src="js/einstellungen.js?v=65"></script>
-<script src="js/scan.js?v=65"></script>
-<script src="js/hofplan.js?v=65"></script>
-<script src="js/schluessel.js?v=65"></script>
-<script src="js/arbeitsliste.js?v=65"></script>
-<script src="js/designs.js?v=65"></script>
-<script src="js/heft.js?v=65"></script>
-<script src="js/tafel.js?v=65"></script>
-<script src="js/fahrplan.js?v=65"></script>
-<script src="js/designwahl.js?v=65"></script>
-<script src="js/aktualisieren.js?v=65"></script>
-<script src="js/start.js?v=65"></script>
+<script>const APPV='66'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
+<script src="js/basis.js?v=66"></script>
+<script src="js/konto.js?v=66"></script>
+<script src="js/verwaltung.js?v=66"></script>
+<script src="js/fahrzeuge.js?v=66"></script>
+<script src="js/import.js?v=66"></script>
+<script src="js/pdf.js?v=66"></script>
+<script src="js/ansichten.js?v=66"></script>
+<script src="js/einstellungen.js?v=66"></script>
+<script src="js/scan.js?v=66"></script>
+<script src="js/hofplan.js?v=66"></script>
+<script src="js/schluessel.js?v=66"></script>
+<script src="js/arbeitsliste.js?v=66"></script>
+<script src="js/designs.js?v=66"></script>
+<script src="js/vitrine.js?v=66"></script>
+<script src="js/wegweiser.js?v=66"></script>
+<script src="js/armatur.js?v=66"></script>
+<script src="js/designwahl.js?v=66"></script>
+<script src="js/aktualisieren.js?v=66"></script>
+<script src="js/start.js?v=66"></script>
 </body>
 </html>

@@ -266,7 +266,7 @@ function dataReset(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];subscribe
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
 function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S.dev=false;S.role=null;useTenant(null);DEVL=null;DEVT=null;$('devhome').hidden=true;$('devhome').innerHTML='';
- const was=!!S.acct||autoOut;S.acct=null;try{localStorage.removeItem('tqsAct')}catch(e){}$('boot').hidden=true;$('auth').hidden=false;if(was){const tx=kicked?'Dein Zugang zu diesem Autohaus wurde entfernt. Bitte wende dich an den Admin deines Autohauses.':autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',ok=kicked?0:1,w=wipeOut||kicked;wipeOut=false;authTab('login');msg('mLogin',tx,ok);if(w)wipeLocal(tx,ok)}else outMsg();autoOut=false;kicked=false}
+ const was=!!S.acct||autoOut;S.acct=null;try{localStorage.removeItem('tqsAct')}catch(e){}$('boot').hidden=true;loginPic();$('auth').hidden=false;if(was){const tx=kicked?'Dein Zugang zu diesem Autohaus wurde entfernt. Bitte wende dich an den Admin deines Autohauses.':autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',ok=kicked?0:1,w=wipeOut||kicked;wipeOut=false;authTab('login');msg('mLogin',tx,ok);if(w)wipeLocal(tx,ok)}else outMsg();autoOut=false;kicked=false}
 
 /* ---------- Offline ---------- */
 /* Firebase hält Änderungen ohne Netz zurück und überträgt sie später. Damit die Knöpfe dabei nicht "hängen",

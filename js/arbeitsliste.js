@@ -1,4 +1,4 @@
-/* arbeitsliste.js – Designs „Prüfstand“ und „Serviceheft“: eine einheitliche Arbeitszeile (Fahrzeug links, seine Maßnahmen rechts) für
+/* arbeitsliste.js – Design „Prüfstand“ und die drei neuen Designs: eine einheitliche Arbeitszeile (Fahrzeug links, seine Maßnahmen rechts) für
    Startseite, Rundgang und Kalender, dazu Startseite, Rundgang und Fahrzeugkopf in diesem Design.
    Das klassische Design verwendet diese Datei nicht. */
 

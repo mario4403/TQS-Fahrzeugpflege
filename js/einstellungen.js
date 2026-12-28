@@ -187,15 +187,15 @@ function appPanel(){let body;
  else body=`<ol class="steps"><li>Diese Seite in <b>Chrome</b> (Android) oder Edge öffnen.</li><li>Oben rechts auf das <b>Drei-Punkte-Menü</b> tippen.</li><li><b>„App installieren“</b> bzw. „Zum Startbildschirm hinzufügen“ wählen.</li></ol><span class="hint">Am Computer: in Chrome/Edge rechts in der Adressleiste auf das Installieren-Symbol klicken.</span>`;
  return`<section class="panel" style="max-width:640px"><div class="ph"><h3>App auf dem Handy</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">${body}</div></section>`}
 async function installApp(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()}
-const SKINS=[['klassisch','Klassisch'],['pruef','Prüfstand (Test)'],['heft','Serviceheft (Test)'],['tafel','Stecktafel (Test)'],['fahrplan','Fahrplan (Test)']];
+const SKINS=[['klassisch','Klassisch'],['pruef','Prüfstand (Test)'],['vitrine','Vitrine (Test)'],['wegweiser','Wegweiser (Test)'],['armatur','Armaturen&shy;brett (Test)']];
 /* Farbe der Statusleiste am Handy, passend zu Design und Erscheinungsbild */
 function metaCol(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=sk('meta')?sk('meta')():getTheme()==='light'?'#ffffff':'#132029'}
 function getSkin(){try{const k=localStorage.getItem('tqs_skin')||'klassisch';return SKINS.some(o=>o[0]===k)?k:'klassisch'}catch(e){return'klassisch'}}
 /* Umschalter zum Vergleichen (js/designwahl.js) ein- und ausblenden */
 const dswOpt=()=>`<button class="toggle ${dswOn()?'on':''}" onclick="dswSet(${dswOn()?0:1})" aria-pressed="${dswOn()}"><span class="sw-t"></span><span><b>Designs A, B, C vergleichen ${dswOn()?'an':'aus'}</b><small>Zeigt unten rechts auf jeder Seite einen kleinen Umschalter, nur auf diesem Gerät</small></span></button>`;
 function setSkin(k,quiet){if(!SKINS.some(o=>o[0]===k))k='klassisch';try{localStorage.setItem('tqs_skin',k)}catch(e){}const r=document.documentElement;
- if(k==='klassisch')r.removeAttribute('data-skin');else r.setAttribute('data-skin',k);skCss();metaCol();
- skForce=true;try{render()}finally{skForce=false}if(!quiet)toast(k==='klassisch'?'Klassisches Design aktiv.':`Design „${SKINS.find(o=>o[0]===k)[1]}“ aktiv. Zurück mit „Klassisch“.`)}
+ if(k==='klassisch')r.removeAttribute('data-skin');else r.setAttribute('data-skin',k);r.toggleAttribute('data-n',HSK());skCss();metaCol();
+ skForce=true;try{render()}finally{skForce=false}if(!quiet)toast(k==='klassisch'?'Klassisches Design aktiv.':`Design „${SKINS.find(o=>o[0]===k)[1].replace('&shy;','')}“ aktiv. Zurück mit „Klassisch“.`)}
 function getTheme(){try{return localStorage.getItem('tqs_theme')||'auto'}catch(e){return'auto'}}
 function setTheme(t){try{localStorage.setItem('tqs_theme',t)}catch(e){}
  if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);metaCol();render()}

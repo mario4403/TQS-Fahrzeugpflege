@@ -12,9 +12,10 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `css/schriften.css` | Schriften, lokal ausgeliefert aus `fonts/` |
 | `css/app.css` | Gestaltung: Farben (hell/dunkel), Layout, Handy-Ansicht – Design „Klassisch“ |
 | `css/pruef.css` | Test-Design „Prüfstand“: Navigation oben, Signalgelb, Schrift Fira Sans (`fonts/fira-sans-*.woff`, SIL OFL), Kennzahlenleiste und Fahrzeugtabelle; nur aktiv mit `data-skin="pruef"` |
-| `css/heft.css` | Test-Design „Serviceheft“: linierte Blätter statt Karten, Registerzungen, Stempelfeld für „erledigt“, Schrift Atkinson Hyperlegible Next (`fonts/atkinson-hyperlegible-next*.woff2`, SIL OFL); nur aktiv mit `data-skin="heft"`. Farben, Größen und Regeln stehen oben in der Datei |
-| `css/tafel.css` | Test-Design „Stecktafel“, Schrift Sofia Sans Semi Condensed (`fonts/sofia-sans-semi-condensed*.woff2`, SIL OFL); nur aktiv mit `data-skin="tafel"` |
-| `css/fahrplan.css` | Test-Design „Fahrplan“, Schrift Archivo (`fonts/archivo*.woff2`, SIL OFL); nur aktiv mit `data-skin="fahrplan"` |
+| `css/neu.css` | Gemeinsames Gerüst der drei Test-Designs „Vitrine“, „Wegweiser“ und „Armaturenbrett“: Fenster, Formulare, Kalender, Hofplan, Pickerl, Auswertung, Einstellungen, Handy- und Druckregeln; nur aktiv mit `<html data-n>` |
+| `css/vitrine.css` | Test-Design „Vitrine“: jedes Fahrzeug in einem Fach, die Rückwand zeigt die Lage. Schrift Red Hat Text (`fonts/red-hat-text*.woff2`, SIL OFL); nur aktiv mit `data-skin="vitrine"`. Farben und Größen stehen oben in der Datei |
+| `css/wegweiser.css` | Test-Design „Wegweiser“: Verkehrszeichen für die Lage, Ortstafeln für Stellplätze. Schrift Overpass (`fonts/overpass*.woff2`, SIL OFL); nur aktiv mit `data-skin="wegweiser"` |
+| `css/armatur.css` | Test-Design „Armaturenbrett“: Rundinstrumente, Tankuhr je Fahrzeug, Drucktasten. Schrift Jost (`fonts/jost*.woff2`, SIL OFL); nur aktiv mit `data-skin="armatur"` |
 | `js/basis.js` | Helfer, Symbole, Fahrzeugskizzen, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
 | `js/konto.js` | Anmeldung, Autohäuser, Demo, Sitzung, Abos, Fehlerberichte, Auswertung, Ersteinrichtung |
 | `js/verwaltung.js` | Mitarbeiterverwaltung, Entwickler-Bereich, Excel-Export, Kundenübersicht |
@@ -27,10 +28,10 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/hofplan.js` | Hofplan: Stellplätze als Karte (Gruppen aus dem Namen, z. B. „GW Platz“ oder „Halle 2 · 14“), Status je Fahrzeug, Rundgang-Route, Umparken per Antippen oder Ziehen |
 | `js/schluessel.js` | Reiter „Schlüssel“ in der Fahrzeugansicht: ein Schlüssel-Standort je Fahrzeug (Feld `keyLoc`) |
 | `js/arbeitsliste.js` | Gemeinsame Arbeitszeile, Startseite, Rundgang und Fahrzeugkopf aller neueren Designs |
-| `js/designs.js` | Gerüst für mehrere Designs: Verzeichnis `SK`, in dem jedes Design seine eigenen Ansichten einträgt, dazu gemeinsame Bausteine (Filter, Sortieren, Menü, Vorschaubilder) |
-| `js/heft.js` | Design „Serviceheft“: seitliche Navigation, Startseite mit Wochenleiste, sortierbare Fahrzeugtabelle, Fahrzeugakte mit Liste daneben |
-| `js/tafel.js` | Design „Stecktafel“: Plantafel mit T-Karten (Stellplätze × Tage), Fahrzeugtabelle mit Planstreifen, Stammkarte mit Jahresplan |
-| `js/fahrplan.js` | Design „Fahrplan“: Startseite als Abfahrtsplan, gegliedertes Fahrzeugverzeichnis, Pflegeplan als Strecke |
+| `js/designs.js` | Gerüst für mehrere Designs: Verzeichnis `SK`, in dem jedes Design seine eigenen Ansichten einträgt, dazu gemeinsame Bausteine (Lage eines Fahrzeugs, Eckdaten, Sortieren, Menü, Ladegerüst, Vorschaubilder) |
+| `js/vitrine.js` | Design „Vitrine“: Fach mit Bild und Schild für Startseite, Rundgang, Liste und Fahrzeugakte |
+| `js/wegweiser.js` | Design „Wegweiser“: Schilder je Lage, Startseite in drei Spalten, Liste nach Lage gruppiert |
+| `js/armatur.js` | Design „Armaturenbrett“: Rundinstrument, Tankuhr, Kilometerzähler für die Standzeit |
 | `js/designwahl.js` | Umschalter A/B/C zum Vergleichen, nur zum Testen (Anleitung zum Entfernen steht oben in der Datei) |
 | `js/aktualisieren.js` | Animation beim Aktualisieren über das Logo (Logo → Punkt → drehender Pfeil → Logo), läuft über das Neuladen hinweg weiter |
 | `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
