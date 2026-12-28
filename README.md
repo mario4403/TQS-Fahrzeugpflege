@@ -39,6 +39,8 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `lib/` | Bibliotheken für PDF-Import, Barcode- und Texterkennung, unverändert und mit fester Version (Lizenzen in `lib/LIZENZEN.txt`) |
 | `tools/reminder` | Versand der Erinnerungs-E-Mails (läuft über GitHub Actions) |
 | `functions` | Vorbereitete Firebase Cloud Functions |
+| `regeln` | Vorschlag für die Firestore-Regeln samt Tests (Anleitung in `regeln/LIESMICH.md`) |
+| `tests/sicherheit` | Sicherheitstests: `npm ci && npm test` (braucht Google Chrome). Laufen bei jeder Änderung auch über GitHub Actions |
 
 Die JS-Dateien sind klassische Skripte, die sich einen gemeinsamen globalen Bereich teilen. Die Reihenfolge in `index.html` ist wichtig: `start.js` muss als letzte Datei geladen werden.
 
@@ -49,6 +51,9 @@ Die JS-Dateien sind klassische Skripte, die sich einen gemeinsamen globalen Bere
 - **Neuer externer Dienst** → in der Content-Security-Policy in `index.html` freigeben. **Neue Adresse der App** → in `APP_HOSTS` in `index.html` eintragen.
 - **Protokolle von GitHub Actions sind öffentlich:** nie Namen, Adressen, Codes oder Inhalte ausgeben.
 - Zugangsdaten stehen nur in den GitHub-Secrets.
+- **Neues Feld, mit dem als Text gerechnet wird** (Datum, Schlüsselwort) → in `js/basis.js` bei `TEXT` eintragen, damit ein falscher Datentyp die App nicht lahmlegt.
+- **Entwickler-Adresse ändern** → Hash an drei Stellen: `js/konto.js`, `tools/reminder/send.mjs` (Kopie in `functions/`), Firestore-Regeln.
+- **Firebase liegt in `lib/`:** Bei einem Update neuen Ordner anlegen und die Pfade in `index.html` und `sw.js` anpassen.
 
 Daten: Firebase Authentication und Cloud Firestore (Region europe-west3, Frankfurt). Die Zugriffsregeln liegen in der Firebase-Konsole.
 

@@ -17,12 +17,17 @@ async function isDevMail(e){try{return(await sha256((e||'').trim().toLowerCase()
 async function tenantOf(e){if(await isDevMail(e))return'dev';const d=domOf(e);if(!d||!rootDb)return null;const key='tqsTen:'+d;
  /* Vom Admin hinzugefügte Adresse (auch fremde Domain): invites/{email} → {tid,name} – hat Vorrang vor der Domain */
  const mail=(e||'').trim().toLowerCase(),ik='tqsInv:'+mail;
- try{const iv=await rootDb.doc('invites/'+mail).get();if(iv.exists&&iv.data().tid){const t={id:iv.data().tid,name:iv.data().name||'',domain:d,invited:true};try{localStorage.setItem(ik,JSON.stringify(t))}catch(x){}return t}try{localStorage.removeItem(ik)}catch(x){}}
+ try{const iv=await rootDb.doc('invites/'+mail).get();if(iv.exists&&iv.data().tid){const t={id:iv.data().tid,name:iv.data().name||'',domain:d,invited:true};
+  /* Gehört die Domain einem anderen Autohaus, zieht die Einladung nicht von selbst (siehe homeTenant) */
+  const dm=await rootDb.doc('domains/'+d).get();if(dm.exists&&dm.data().tid&&dm.data().tid!==t.id)t.home={id:dm.data().tid,name:dm.data().name||'',domain:d};try{localStorage.setItem(ik,JSON.stringify(t))}catch(x){}return t}try{localStorage.removeItem(ik)}catch(x){}}
  catch(err){let t=null;try{t=JSON.parse(localStorage.getItem(ik)||'null')}catch(x){}if(t)return t}
  try{const s=await rootDb.doc('domains/'+d).get();
   if(s.exists&&s.data().tid){const t={id:s.data().tid,name:s.data().name||'',domain:d};try{localStorage.setItem(key,JSON.stringify(t))}catch(x){}return t}
   try{localStorage.removeItem(key)}catch(x){}return d===LEGACY_DOM?'legacy':null}
  catch(err){console.warn('Autohaus nicht ermittelbar',err);let t=null;try{t=JSON.parse(localStorage.getItem(key)||'null')}catch(x){}return t||(d===LEGACY_DOM?'legacy':null)}}
+/* Einladungen können von jedem Autohaus-Admin kommen. Ohne diese Prüfung könnte ein Autohaus Mitarbeiter eines anderen zu sich umleiten:
+   Sie würden beim nächsten Anmelden dort Mitglied und trügen ihre Daten im fremden Bereich ein. Wer dort schon Mitglied ist, bleibt es. */
+async function homeTenant(u,t){if(!t||!t.home)return t;try{const s=await memRef(t,u.uid).get();return s.exists?t:t.home}catch(e){return e&&e.code==='permission-denied'?t.home:t}}
 /* Datenbank-Zugriff auf den Bereich eines Autohauses: db.collection('vehicles') → autohaeuser/{id}/vehicles */
 function scopedDb(base,pre){const w={collection:n=>base.collection(pre+'/'+n),doc:p=>base.doc(pre+'/'+p),__pre:pre};
  ['enablePersistence','enableNetwork','disableNetwork','waitForPendingWrites','terminate','clearPersistence'].forEach(m=>w[m]=(...a)=>base[m](...a));return w}
@@ -41,7 +46,7 @@ function msg(id,t,ok){const m=$(id);if(!m)return;m.textContent=t||'';m.className
 function authTab(t){$('fLogin').hidden=t!=='login';$('fReg').hidden=t!=='reg';$('fReset').hidden=t!=='reset';$('tbL').classList.toggle('on',t!=='reg');$('tbR').classList.toggle('on',t==='reg');['mLogin','mReg','mReset'].forEach(i=>msg(i,''))}
 function togglePw(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Zeigen':'Verbergen'}
 function busy(id,on,txt){const b=$(id);if(!b)return;b.disabled=on;if(txt)b.textContent=txt}
-const ERR={'auth/invalid-credential':'E-Mail oder Passwort ist falsch.','auth/wrong-password':'E-Mail oder Passwort ist falsch.','auth/user-not-found':'Zu dieser E-Mail gibt es kein Konto. Bitte zuerst registrieren.','auth/invalid-email':'Bitte eine gültige E-Mail-Adresse eingeben.','auth/email-already-in-use':'Für diese E-Mail gibt es bereits ein Konto. Bitte melde dich an.','auth/weak-password':'Das Passwort ist zu schwach. Mindestens 8 Zeichen, mit Buchstaben und Ziffern.','auth/too-many-requests':'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann erneut.','auth/network-request-failed':'Keine Internetverbindung. Bitte prüfen und erneut versuchen.','auth/requires-recent-login':'Aus Sicherheitsgründen bitte ab- und wieder anmelden, dann erneut versuchen.','auth/user-disabled':'Dieses Konto wurde deaktiviert.','auth/operation-not-allowed':'Die Anmeldung mit E-Mail und Passwort ist in Firebase noch nicht aktiviert.','auth/unauthorized-domain':'Diese Webadresse ist in Firebase noch nicht freigegeben (Authentication → Einstellungen → Autorisierte Domains).'};
+const ERR={'auth/invalid-credential':'E-Mail oder Passwort ist falsch.','auth/wrong-password':'E-Mail oder Passwort ist falsch.','auth/user-not-found':'E-Mail oder Passwort ist falsch.','auth/invalid-email':'Bitte eine gültige E-Mail-Adresse eingeben.','auth/email-already-in-use':'Für diese E-Mail gibt es bereits ein Konto. Bitte melde dich an.','auth/weak-password':'Das Passwort ist zu schwach. Mindestens 8 Zeichen, mit Buchstaben und Ziffern.','auth/too-many-requests':'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann erneut.','auth/network-request-failed':'Keine Internetverbindung. Bitte prüfen und erneut versuchen.','auth/requires-recent-login':'Aus Sicherheitsgründen bitte ab- und wieder anmelden, dann erneut versuchen.','auth/user-disabled':'Dieses Konto wurde deaktiviert.','auth/operation-not-allowed':'Die Anmeldung mit E-Mail und Passwort ist in Firebase noch nicht aktiviert.','auth/unauthorized-domain':'Diese Webadresse ist in Firebase noch nicht freigegeben (Authentication → Einstellungen → Autorisierte Domains).'};
 ERR['tqs/code']='Der Aktivierungscode stimmt nicht. Bitte bei deinem Autohaus nachfragen.';
 ERR['tqs/blocked']='Diese E-Mail-Adresse wurde vom Autohaus gesperrt. Bitte wende dich an den Admin deines Autohauses.';
 const errText=e=>ERR[e&&e.code]||('Das hat nicht geklappt'+(e&&e.code?' ('+e.code+')':'')+'. Bitte erneut versuchen.');
@@ -54,7 +59,7 @@ $('fReg').addEventListener('submit',async e=>{e.preventDefault();msg('mReg','');
  const first=$('rFirst').value.trim(),last=$('rLast').value.trim(),email=$('rEmail').value.trim().toLowerCase(),pw=$('rPw').value,pw2=$('rPw2').value;
  if(!first||!last)return msg('mReg','Bitte Vor- und Nachnamen eingeben.');
  if(!okMail(email))return msg('mReg','Bitte eine gültige E-Mail-Adresse eingeben.');
- const ten=await tenantOf(email);if(!ten)return msg('mReg',NOT_COMPANY);
+ let ten=await tenantOf(email);if(!ten)return msg('mReg',NOT_COMPANY);if(ten.home)ten=ten.home;
  const code=normCode($('rCode').value);if(typeof ten==='object'&&!ten.invited&&code.length<6)return msg('mReg','Bitte den Aktivierungscode deines Autohauses eingeben (6 Zeichen).');
  if(!pwOk(pw))return msg('mReg','Das Passwort braucht mindestens 8 Zeichen, mit Buchstaben und Ziffern.');
  if(pw!==pw2)return msg('mReg','Die Passwörter stimmen nicht überein.');

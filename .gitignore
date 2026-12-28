@@ -1,0 +1,13 @@
+# Zugangsdaten gehören nie ins (öffentliche) Repository
+*serviceaccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+tqs-fahrzeugpflege-*.json
+*.pem
+*.key
+.env.local
+.secret.local
+# Arbeitsdateien
+node_modules/
+.firebase/
+*-debug.log

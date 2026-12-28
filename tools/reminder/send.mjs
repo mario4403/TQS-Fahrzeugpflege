@@ -10,6 +10,8 @@
    WICHTIG: Das Repository ist öffentlich, also kann jeder die Protokolle der Läufe lesen. Deshalb hier nie Namen, E-Mail-Adressen,
    Fahrzeugdaten, Codes oder E-Mail-Texte ausgeben – nur Zahlen (safe() entfernt Adressen aus Fehlermeldungen). */
 
+import { createHash } from 'node:crypto';
+
 export const TZ = 'Europe/Vienna';
 const SENDER = 'Fahrzeugpflege · Mario Huber · Sommeregg 46, 5301 Eugendorf, Österreich · support.fahrzeugpflege@gmail.com';
 const APP_URL = process.env.APP_URL || 'https://mario4403.github.io/TQS-Fahrzeugpflege/'; // Firebase: functions/.env
@@ -46,7 +48,14 @@ export function due(reminders, now, force = false) {
   const r = (reminders && reminders.r) || {};
   return Object.entries(r)
     .filter(([, p]) => p && p.on && MAILRE.test(p.email || '') && (force || (now.hour >= Number(p.hour ?? 6) && p.last !== now.day)))
-    .map(([uid, p]) => ({ uid, ...p }));
+    .map(([uid, p]) => ({ ...p, uid })); // uid zuletzt: Ein gleichnamiges Feld im Eintrag darf die echte Kennung nicht ersetzen
+}
+
+/* Gleiche Adresse und gleicher Standort = gleicher Inhalt: nur einmal verschicken. Ein gemeinsames Postfach für zwei Standorte bekommt beide. */
+export function dropDuplicates(people) {
+  const seen = new Set(), keep = [], dup = [];
+  for (const p of people) { const k = String(p.email || '').trim().toLowerCase() + '|' + String(p.site || '*'); (seen.has(k) ? dup : keep).push(p); seen.add(k); }
+  return { keep, dup };
 }
 
 /* An wen darf verschickt werden? Nur an freigeschaltete Mitarbeiter: an die eigene Konto-Adresse oder eine Adresse der Autohaus-Domain.
@@ -86,7 +95,7 @@ export function buildMail(person, list, today) {
   const subject = n
     ? `Fahrzeugpflege: ${n} ${n === 1 ? 'Maßnahme' : 'Maßnahmen'} am ${fmt(today)}${late ? ` (davon ${late} überfällig)` : ''}`
     : `Fahrzeugpflege: heute (${fmt(today)}) nichts zu tun`;
-  const first = String(person.name || '').trim().split(/\s+/)[0];
+  const first = (String(person.name || '').trim().split(/\s+/)[0].match(/^[\p{L}\p{M}'’-]{1,40}$/u) || [''])[0]; // nur ein echter Vorname, keine Links
   const hello = first ? `Servus ${first},` : 'Servus,';
   const off = 'Du bekommst diese E-Mail, weil du in der App unter Einstellungen → Erinnerungs-E-Mails die Erinnerung eingeschaltet hast. Dort kannst du sie auch wieder ausschalten.';
   const wd = new Intl.DateTimeFormat('de-AT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(today + 'T12:00:00Z'));
@@ -201,13 +210,18 @@ export function makeMailer(env = process.env, dry = false) {
   };
 }
 
+/* Codes gehen ausschließlich an den Entwickler. Gleicher Hash wie DEV_H in js/konto.js – bei neuer Entwickler-Adresse beide ändern. */
+const DEV_H = '0dee6b94f15dfdbabe98d92b8fe7d78687859720e6af831b7a6dfab33c8d129d';
+export const isDev = to => createHash('sha256').update(String(to || '').trim().toLowerCase()).digest('hex') === DEV_H;
+
 /* Aktivierungscode eines Autohauses an den Entwickler (Auftrag devmail/{id} aus der Kundenübersicht) */
 export async function sendCode(ref, data, mailer) {
   const m = codeMail(data);
   if (!m.to || data.sent) return false;
+  if (!isDev(m.to)) { console.error('Aktivierungscode: Empfänger ist nicht der Entwickler – nicht verschickt.'); return false; }
   if (!mailer.canSend) { console.log('Aktivierungscode: wartet (Versand ist aus).'); return false; }
   try { await mailer.send(m); await ref.update({ sent: true, sentAt: new Date().toISOString() }); console.log('Aktivierungscode: verschickt.'); return true; }
-  catch (e) { await ref.update({ err: String(e && e.message || e).slice(0, 200) }); console.error(`Aktivierungscode: Fehler – ${safe(e)}`); return false; }
+  catch (e) { await ref.update({ err: safe(e) }); console.error(`Aktivierungscode: Fehler – ${safe(e)}`); return false; }
 }
 
 export async function run(db, FieldValue, mailer, { force = false, now = viennaNow(), codes = true } = {}) {
@@ -232,6 +246,7 @@ async function runScope(db, FieldValue, mailer, sc, label, { force, now }) {
   const ref = db.doc(`${sc.pre}settings/reminders`);
   const rem = (await ref.get()).data() || {};
   let people = due(rem, now, force);
+  if (people.length && sc.legacy) people = people.filter(p => String(p.email).trim().toLowerCase().split('@')[1] === sc.domain); // alter Bestand hat keine Mitgliederliste
   if (people.length && !sc.legacy) {
     const members = new Map((await db.collection(`${sc.pre}members`).get()).docs.map(d => [d.id, String(d.data().email || '').toLowerCase()]));
     const bad = people.filter(p => !allowed(p, members, sc.domain));
@@ -239,6 +254,9 @@ async function runScope(db, FieldValue, mailer, sc, label, { force, now }) {
     for (const p of bad) await ref.set({ r: { [p.uid]: { err: 'Diese E-Mail-Adresse ist nicht erlaubt. Bitte die eigene Firmenadresse eintragen.' } } }, { merge: true });
     if (bad.length) console.log(`${label} ${bad.length} Eintrag/Einträge mit nicht erlaubter Adresse übersprungen.`);
   }
+  const { keep, dup } = dropDuplicates(people);
+  people = keep;
+  for (const p of dup) await ref.set({ r: { [p.uid]: { last: now.day } } }, { merge: true }); // gilt als erledigt, sonst käme sie eine Stunde später
   console.log(`${label} Wien ${now.day} ${now.hour}:xx – fällige Empfänger: ${people.length}`);
   if (!people.length) { await ref.set({ run: { at: new Date().toISOString(), sent: 0 } }, { merge: true }); return; }
 
@@ -260,7 +278,7 @@ async function runScope(db, FieldValue, mailer, sc, label, { force, now }) {
       sent++; upd[`r.${p.uid}.last`] = now.day; upd[`r.${p.uid}.lastN`] = m.count; upd[`r.${p.uid}.err`] = FieldValue.delete();
       console.log(`${label} verschickt (${m.count}).`);
     } catch (e) {
-      upd[`r.${p.uid}.err`] = String(e && e.message || e).slice(0, 200);
+      upd[`r.${p.uid}.err`] = safe(e);
       console.error(`${label} Fehler – ${safe(e)}`);
     }
     await ref.update(upd);

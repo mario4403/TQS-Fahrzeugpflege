@@ -9,9 +9,12 @@ const J=v=>String(v==null?'':v).replace(/[\\'"<>&`\u0000-\u001f\u2028\u2029]/g,c
    Schlüsselwörter; daraus werden alle Zeichen entfernt, mit denen sich HTML oder Skript einschleusen ließe.
    Neues Freitextfeld in der Datenbank → hier in FREE eintragen und beim Anzeigen E() verwenden. */
 const FREE=new Set(['brand','model','variant','color','loc','spot','site','plate','nr','keyLoc','title','note','note0','who','when','by','text','type','place','desc','name','person','email','err','removedBy','upd','stock','fuel']);
+/* Felder, mit denen die App als Text rechnet (Datum, Kennung, Schlüsselwort). Steht dort etwas anderes (Zahl, Objekt), würde eine einzige
+   kaputte Zeile die Anzeige für das ganze Autohaus abbrechen – deshalb immer in Text umwandeln bzw. leeren. */
+const TEXT=new Set([...FREE,'fin','k','cat','due','done','status','deliv','date','fixed','at','uid','role','body','colorHex','photo','hand','handAt','chgOn','pvAt','ez','showOn','showOff','last','plan','a','b']);
 const BADC=/['"<>&`\\\u0000-\u001f\u2028\u2029]/g,okId=x=>typeof x==='string'&&x.length>0&&x.length<=200&&!/['"<>&`\\/\u0000-\u001f\u2028\u2029]/.test(x);
-function cleanV(v,k,lv){if(v==null||typeof v==='number'||typeof v==='boolean')return v;if(typeof v==='string')return FREE.has(k)?v:v.replace(BADC,'');
- if(typeof v!=='object'||typeof v.toDate==='function')return FREE.has(k)?'':v;if(FREE.has(k)||lv>4)return'';
+function cleanV(v,k,lv){if(v==null)return v;if(typeof v==='number'||typeof v==='boolean')return TEXT.has(k)?(v===false?'':String(v)):v;if(typeof v==='string')return FREE.has(k)?v:v.replace(BADC,'');
+ if(typeof v!=='object'||typeof v.toDate==='function')return TEXT.has(k)?'':v;if(TEXT.has(k)||lv>4)return'';
  if(Array.isArray(v))return v.map(x=>cleanV(x,'',lv+1));const o={};for(const n of Object.keys(v))if(okId(n)||lv)o[n]=cleanV(v[n],n,lv+1);return o}
 const cleanD=d=>{const o=cleanV(d||{},'',0);if('colorHex'in o&&!/^#[0-9a-fA-F]{3,8}$/.test(o.colorHex))o.colorHex='';return o};
 /* Liste von Dokumenten: Einträge mit ungültiger Kennung oder FIN kann nur jemand an der App vorbei angelegt haben → nicht verwenden */

@@ -1,0 +1,41 @@
+name: Sicherheitstests
+
+# Läuft bei jeder Änderung. Braucht keine Zugangsdaten und verbindet sich nicht mit der echten Datenbank.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Angriffe auf App und E-Mail-Versand, Suche nach Geheimnissen
+        working-directory: tests/sicherheit
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm test
+      - name: Bekannte Lücken in Paketen
+        run: for d in tools/reminder functions; do (cd "$d" && npm audit --package-lock-only --audit-level=high) || exit 1; done
+  regeln:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Firestore-Regeln im Emulator
+        working-directory: regeln
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm test

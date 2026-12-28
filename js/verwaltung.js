@@ -8,9 +8,9 @@ let TEAM=null;
 async function loadTeam(tid,tname,ctx){TEAM={tid,tname,ctx,list:TEAM&&TEAM.tid===tid?TEAM.list:null,inv:TEAM&&TEAM.tid===tid?TEAM.inv:[],blk:TEAM&&TEAM.tid===tid?TEAM.blk:[],err:''};teamPaint();
  try{const base='autohaeuser/'+tid;const[m,b,i]=await Promise.all([rootDb.collection(base+'/members').get(),rootDb.collection(base+'/blocked').get(),rootDb.collection('invites').where('tid','==',tid).get()]);
   if(!TEAM||TEAM.tid!==tid)return;
-  TEAM.list=m.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.role==='admin'?0:1)-(b.role==='admin'?0:1)||(a.name||a.email||'').localeCompare(b.name||b.email||'','de'));
-  TEAM.blk=b.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
-  const reg=new Set(TEAM.list.map(x=>(x.email||'').toLowerCase()));TEAM.inv=i.docs.map(d=>({email:d.id,...d.data()})).filter(x=>!reg.has(x.email)).sort((a,b)=>(b.at||'').localeCompare(a.at||''))}
+  TEAM.list=m.docs.map(d=>({...cleanD(d.data()),uid:d.id})).sort((a,b)=>(a.role==='admin'?0:1)-(b.role==='admin'?0:1)||(a.name||a.email||'').localeCompare(b.name||b.email||'','de'));
+  TEAM.blk=b.docs.map(d=>({...cleanD(d.data()),email:d.id})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  const reg=new Set(TEAM.list.map(x=>(x.email||'').toLowerCase()));TEAM.inv=i.docs.map(d=>({...cleanD(d.data()),email:d.id})).filter(x=>!reg.has(x.email)).sort((a,b)=>(b.at||'').localeCompare(a.at||''))}
  catch(e){console.error(e);if(TEAM)TEAM.err='Die Mitarbeiter konnten nicht geladen werden ('+(e.code||e.message||e)+'). Sind die neuen Firestore-Regeln eingetragen?'}
  teamPaint()}
 function teamPaint(){if(!TEAM)return;if(TEAM.ctx==='dev')devPaint();else if(S.view==='team')render()}
@@ -52,6 +52,7 @@ async function teamAdd(){const T=TEAM,mail=$('tmMail').value.trim().toLowerCase(
  if(await isDevMail(mail))return msg('mTm','Diese Adresse ist der Entwickler-Zugang und hat schon Zugriff.');
  busy('tmSave',true,'Speichern …');
  try{const iv=await rootDb.doc('invites/'+mail).get();if(iv.exists&&iv.data().tid!==T.tid){busy('tmSave',false,'Hinzufügen');return msg('mTm','Diese Adresse ist bereits einem anderen Autohaus zugeordnet.')}
+  const dm=await rootDb.doc('domains/'+domOf(mail)).get();if(dm.exists&&dm.data().tid!==T.tid){busy('tmSave',false,'Hinzufügen');return msg('mTm','Diese E-Mail-Domain gehört zu einem anderen Autohaus.')}
   await rootDb.doc('invites/'+mail).set({tid:T.tid,name:T.tname,person,by:me(),at:new Date().toISOString()});
   try{await rootDb.doc('autohaeuser/'+T.tid+'/blocked/'+mail).delete()}catch(e){}
   tLog(T.tid,'Mitarbeiter hinzugefügt: '+(person?person+' ':'')+'('+mail+')');closeM();toast(mail+' kann sich jetzt registrieren und anmelden.')}
@@ -151,9 +152,10 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 function devExport(id){const t=DEVL&&DEVL.list.find(x=>x.id===id);if(t)exportTenant(t,'dvExp',devPaint)}
 /* Admin eines Autohauses: derselbe Export für das eigene Autohaus (DSGVO: Herausgabe der Daten) */
 function adminExport(){if(!TEN||!canTeam())return;exportTenant({...(S.ten||{}),id:TEN.id,name:(S.ten&&S.ten.name)||TEN.name,domain:(S.ten&&S.ten.domain)||TEN.domain},'exExp',()=>{applySite();render()})}
-async function exportTenant(t,btn,done){const id=t.id,base='autohaeuser/'+id,g=c=>rootDb.collection(base+'/'+c).get().then(s=>s.docs.map(d=>({_id:d.id,...d.data()})));
+async function exportTenant(t,btn,done){const id=t.id,base='autohaeuser/'+id,/* geprüft wie beim normalen Laden: Die Daten landen für das PDF kurz im Zustand der App und könnten dabei angezeigt werden */
+ g=c=>rootDb.collection(base+'/'+c).get().then(s=>c==='vehicles'?cleanL(s.docs,true):s.docs.map(d=>({...cleanD(d.data()),_id:d.id})));
  busy(btn,true,'Export wird erstellt …');
- try{const[V,T,P,N,L,M,B,I,cf]=await Promise.all([g('vehicles'),g('tasks'),g('problems'),g('notes'),g('log'),g('members'),g('blocked'),rootDb.collection('invites').where('tid','==',id).get().then(s=>s.docs.map(d=>({email:d.id,...d.data()}))),rootDb.doc(base+'/settings/cfg').get().then(s=>s.data()||{})]);
+ try{const[V,T,P,N,L,M,B,I,cf]=await Promise.all([g('vehicles'),g('tasks'),g('problems'),g('notes'),g('log'),g('members'),g('blocked'),rootDb.collection('invites').where('tid','==',id).get().then(s=>s.docs.map(d=>({...cleanD(d.data()),email:d.id}))),rootDb.doc(base+'/settings/cfg').get().then(s=>cleanCfg(s.data()))]);
   const vn=Object.fromEntries(V.map(v=>[v.fin,[v.brand,v.model].filter(Boolean).join(' ')])),pl=Object.fromEntries(V.map(v=>[v.fin,v.plate||'']));
   const bySort=(a,k)=>a.slice().sort((x,y)=>String(y[k]||'').localeCompare(String(x[k]||'')));
   const pkDue=v=>{try{const r=pkCalc(v);return r&&r.due?r.due:''}catch(e){return''}};

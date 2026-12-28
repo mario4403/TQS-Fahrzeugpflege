@@ -1,0 +1,126 @@
+rules_version = '2';
+/* VORSCHLAG – nicht ungeprüft veröffentlichen! Zuerst mit den aktuellen Regeln in der Firebase-Konsole vergleichen (siehe regeln/LIESMICH.md).
+   Grundsatz: Alles ist verboten, was hier nicht ausdrücklich erlaubt ist. */
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    /* ---------- Wer fragt? ---------- */
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function mail() { return request.auth.token.email.lower(); }
+    /* Entwickler-Zugang: gleicher Hash wie DEV_H in js/konto.js */
+    function isDev() { return verified() && hashing.sha256(mail()).toHexString().lower() == '0dee6b94f15dfdbabe98d92b8fe7d78687859720e6af831b7a6dfab33c8d129d'; }
+    function tenant(tid) { return get(/databases/$(db)/documents/autohaeuser/$(tid)).data; }
+    function isMember(tid) { return verified() && exists(/databases/$(db)/documents/autohaeuser/$(tid)/members/$(request.auth.uid)); }
+    function isAdmin(tid) { return isMember(tid) && get(/databases/$(db)/documents/autohaeuser/$(tid)/members/$(request.auth.uid)).data.role == 'admin'; }
+    /* Abo: nicht gesperrt und nicht abgelaufen */
+    function paid(tid) { return tenant(tid).get('status', 'active') != 'blocked' && (tenant(tid).get('until', null) == null || tenant(tid).until > request.time); }
+    function access(tid) { return isDev() || (isMember(tid) && paid(tid)); }
+    function manage(tid) { return isDev() || (isAdmin(tid) && paid(tid)); }
+
+    /* ---------- Sind die Daten plausibel? (Feld fehlt, ist leer oder ist Text bis zur Länge n) ---------- */
+    function txt(d, k, n) { return d.get(k, null) == null || (d[k] is string && d[k].size() <= n); }
+
+    /* ---------- Zuordnung E-Mail → Autohaus ---------- */
+    match /domains/{dom} {
+      allow get: if true;           // wird vor der Anmeldung gebraucht
+      allow list, write: if isDev();
+    }
+    match /invites/{adr} {
+      function ownDomain(tid) { return !exists(/databases/$(db)/documents/domains/$(adr.split('@')[1])) || get(/databases/$(db)/documents/domains/$(adr.split('@')[1])).data.tid == tid; }
+      allow get: if true;           // wird vor der Anmeldung gebraucht
+      allow list, delete: if isDev() || manage(resource.data.tid);
+      /* nicht für Adressen, deren Domain einem anderen Autohaus gehört */
+      allow create: if isDev() || (manage(request.resource.data.tid) && ownDomain(request.resource.data.tid));
+      allow update: if isDev() || (resource.data.tid == request.resource.data.tid && manage(resource.data.tid) && ownDomain(resource.data.tid));
+    }
+
+    match /autohaeuser/{tid} {
+      allow get: if isDev() || isMember(tid);
+      allow list, write: if isDev();
+
+      /* ---------- Mitarbeiter ---------- */
+      match /members/{uid} {
+        function own() { return request.auth != null && request.auth.uid == uid; }
+        function invited() { return exists(/databases/$(db)/documents/invites/$(mail())) && get(/databases/$(db)/documents/invites/$(mail())).data.tid == tid; }
+        function codeOk() { return request.resource.data.get('code', '') == tenant(tid).code && mail().split('@')[1] == tenant(tid).domain; }
+        allow get: if isDev() || (own() && verified()) || isAdmin(tid);
+        allow list: if manage(tid);
+        /* Freischalten: nur sich selbst, nur als Mitarbeiter, nicht gesperrt, mit Code oder Einladung.
+           Passiert in der App vor der Bestätigung der E-Mail; lesen darf man erst danach (verified). */
+        allow create: if own() && request.resource.data.keys().hasOnly(['code', 'email', 'name', 'at', 'role'])
+          && request.resource.data.role == 'member' && request.resource.data.email == mail()
+          && txt(request.resource.data, 'name', 120) && txt(request.resource.data, 'at', 40)
+          && !exists(/databases/$(db)/documents/autohaeuser/$(tid)/blocked/$(mail()))
+          && (invited() || codeOk());
+        allow update: if isDev();   // Rollen vergibt nur der Entwickler
+        allow delete: if isDev() || (manage(tid) && request.auth.uid != uid);
+      }
+      match /blocked/{adr} {
+        allow get: if isDev() || (request.auth != null && mail() == adr) || manage(tid);
+        allow list, write: if manage(tid);
+      }
+
+      /* ---------- Arbeitsdaten ---------- */
+      match /vehicles/{fin} {
+        allow read, delete: if access(tid);
+        allow create, update: if access(tid) && request.resource.data.fin == fin && request.resource.data.keys().size() <= 80
+          && txt(request.resource.data, 'brand', 200) && txt(request.resource.data, 'model', 200) && txt(request.resource.data, 'plate', 60)
+          && txt(request.resource.data, 'deliv', 30) && txt(request.resource.data, 'site', 200) && txt(request.resource.data, 'photo', 400000);
+      }
+      match /tasks/{id} {
+        allow read, delete: if access(tid);
+        allow create, update: if access(tid) && request.resource.data.fin is string && request.resource.data.status in ['Offen', 'In Bearbeitung', 'Erledigt']
+          && request.resource.data.due is string && request.resource.data.due.size() <= 30
+          && txt(request.resource.data, 'title', 500) && txt(request.resource.data, 'note', 5000) && txt(request.resource.data, 'who', 200) && txt(request.resource.data, 'done', 30);
+      }
+      match /problems/{id} {
+        allow read, delete: if access(tid);
+        allow create, update: if access(tid) && request.resource.data.status in ['Offen', 'Behoben']
+          && txt(request.resource.data, 'date', 30) && txt(request.resource.data, 'fixed', 30) && txt(request.resource.data, 'desc', 5000) && txt(request.resource.data, 'by', 200);
+      }
+      match /notes/{id} {
+        allow read, delete: if access(tid);
+        allow create: if access(tid) && request.resource.data.text is string && request.resource.data.text.size() <= 4000 && (isDev() || request.resource.data.uid == request.auth.uid);
+        allow update: if access(tid) && request.resource.data.text is string && request.resource.data.text.size() <= 4000 && request.resource.data.get('uid', '') == resource.data.get('uid', '');
+      }
+      match /photos/{fin} {
+        allow read, delete: if access(tid);
+        allow create, update: if access(tid) && request.resource.data.data is string && request.resource.data.data.size() <= 1000000;
+      }
+      /* Historie: nur anhängen, nie ändern oder löschen */
+      match /log/{id} {
+        allow read: if access(tid);
+        allow create: if access(tid) && request.resource.data.text is string && request.resource.data.text.size() <= 6000 && txt(request.resource.data, 'by', 200) && txt(request.resource.data, 'at', 40);
+        allow update, delete: if false;
+      }
+
+      /* ---------- Einstellungen ---------- */
+      match /settings/cfg {
+        allow read: if access(tid);
+        allow create, update: if manage(tid);
+      }
+      /* Erinnerungen: jeder nur den eigenen Eintrag r.<Benutzer-ID> */
+      match /settings/reminders {
+        allow read: if access(tid);
+        allow create: if access(tid) && request.resource.data.keys().hasOnly(['r']) && request.resource.data.r.keys().hasOnly([request.auth.uid]);
+        allow update: if access(tid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+          && request.resource.data.r.diff(resource.data.get('r', {})).affectedKeys().hasOnly([request.auth.uid]);
+      }
+      /* Anfrage zum Abo: auch nach dem Ablauf erlaubt */
+      match /settings/upgrade {
+        allow read: if isDev() || isMember(tid);
+        allow create, update: if isDev() || (isMember(tid) && request.resource.data.email == mail() && request.resource.data.plan is string && request.resource.data.keys().size() <= 8);
+        allow delete: if isDev();
+      }
+    }
+
+    /* ---------- Nur Entwickler ---------- */
+    match /errors/{id} {
+      allow create: if verified() && request.resource.data.uid == request.auth.uid && request.resource.data.keys().size() <= 14 && txt(request.resource.data, 'msg', 400) && txt(request.resource.data, 'stack', 2000);
+      allow read, delete: if isDev();
+    }
+    match /devmail/{id} { allow read, write: if isDev(); }
+    /* alter Bestand von vor der Aufteilung: nur noch Sicherung */
+    match /{col}/{id} { allow read: if isDev() && col in ['vehicles', 'tasks', 'problems', 'log', 'notes', 'photos', 'settings']; }
+  }
+}

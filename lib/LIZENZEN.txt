@@ -1,5 +1,6 @@
 Bibliotheken in diesem Ordner (unverändert aus npm übernommen, eigene Lizenzen):
 
+firebase-10.12.2   firebase 10.12.2 (Google), Apache License 2.0; nur die Zeile sourceMappingURL entfernt
 pdfjs-6.2.108      pdfjs-dist 6.2.108 (Mozilla), Apache License 2.0
 barcode-3.2.3      barcode-detector 3.2.3 und zxing-wasm 3.1.6 (Ze-Zheng Wu), MIT; enthält zxing-cpp, Apache License 2.0
 tesseract-5.1.1    tesseract.js 5.1.1 und tesseract.js-core 5.1.1, Apache License 2.0; Sprachdaten @tesseract.js-data/eng 1.0.0 (Tesseract OCR), Apache License 2.0

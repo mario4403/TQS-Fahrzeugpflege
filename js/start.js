@@ -207,6 +207,7 @@ async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh
 function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;const nav=S.pickSite?null:navLoad(u.uid);navPending=nav;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
  if(S.dev){if(!same||!subscribed)devHome();return}
  const navOk=st=>st&&st.mode==='app'&&!st.dev&&(st.ten||null)===(t&&typeof t==='object'?t.id:null);
+ if(t&&t.home){homeTenant(u,t).then(h=>{if(auth&&auth.currentUser===u)signedIn(u,h===t?{...t,home:null}:h)});return}
  if(t&&typeof t==='object'){memberState(u,t).then(m=>{if(!auth||auth.currentUser!==u)return;if(m.state==='ok'){S.role=m.role;useTenant(t);if(navOk(navPending))navApply(navPending);navPending=null;enterApp();memberWatch(u,t)}else if(m.state==='expired')expiredScreen(t,m);else if(m.state==='blocked')blockedScreen(t);else activateScreen(u,t)});return}
  S.role=null;useTenant(t);if(navOk(navPending))navApply(navPending);navPending=null;enterApp();if(t==='legacy')legacyWatch()}
 /* Mitgliedschaft im Autohaus: ok (+ Rolle) · blocked (vom Admin entfernt) · none (Code noch nicht eingegeben). Offline: zuletzt bekannter Stand. */

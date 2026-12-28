@@ -1,0 +1,9 @@
+{
+  "name": "fahrzeugpflege-sicherheitstests",
+  "private": true,
+  "type": "module",
+  "description": "Sicherheitstests: E-Mail-Versand, Darstellung feindlicher Daten, Einladungen, Export, Geheimnisse",
+  "scripts": { "test": "node --test --test-concurrency=1" },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "playwright-core": "1.56.1" }
+}
