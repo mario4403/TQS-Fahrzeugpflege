@@ -221,7 +221,7 @@ function lbWire(){const st=$('lbst'),im=$('lbim');if(!st)return;let z=1,tx=0,ty=
  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
  st.addEventListener('wheel',e=>{e.preventDefault();zoomAt(z*Math.exp(-e.deltaY*.0018),e.clientX,e.clientY)},{passive:false})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lb')&&!$('lb').hidden)photoClose()});
-document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.vhero img.photo');if(im&&S.sel)photoBig(S.sel)});
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest(':is(.vhero,.vs-w,.ws-c,.as-c) img.photo');if(im&&S.sel)photoBig(S.sel)});
 
 /* ---------- Foto: laden, Ausschnitt wählen, verkleinern ----------
    Ausgabe 520×240 (gleiches Seitenverhältnis wie alle Anzeigen), JPEG meist 30–70 KB, direkt beim Fahrzeug gespeichert */
