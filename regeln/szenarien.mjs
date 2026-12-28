@@ -1,17 +1,19 @@
 /* Angriffe und erlaubte Abläufe. [Beschreibung, wer, Aktion, Pfad, Daten, erlaubt?] */
 export const NOW = new Date('2026-12-28T10:00:00Z');
 const u = (uid, email, ok = true) => ({ uid, token: { email, email_verified: ok } });
+export const DEV_TEST = 'dev@example.test';
 export const WER = { gast: null, anna: u('anna', 'anna@a.at'), adminA: u('adminA', 'admin@a.at'), adminB: u('adminB', 'admin@b.at'), neu: u('neu', 'neu@a.at', false), falsch: u('anna', 'anna@a.at', false),
-  fremd: u('fremd', 'x@gmail.com'), gesperrt: u('gesp', 'gesp@a.at'), extern: u('extern', 'extern@gmx.at', false), abgelaufen: u('carl', 'carl@c.at') };
+  fremd: u('fremd', 'x@gmail.com'), gesperrt: u('gesp', 'gesp@a.at'), extern: u('extern', 'extern@gmx.at', false), abgelaufen: u('carl', 'carl@c.at'), zweit: u('zweit', 'z@a2.at', false), dev: u('dev', DEV_TEST), devOffen: u('dev', DEV_TEST, false) };
 const A = 'autohaeuser/a', B = 'autohaeuser/b', C = 'autohaeuser/c';
+const X = "x');alert(1)-(1";
 export const DATEN = {
   'domains/a.at': { tid: 'a', name: 'A' }, 'domains/b.at': { tid: 'b', name: 'B' }, 'domains/c.at': { tid: 'c', name: 'C' },
-  'invites/extern@gmx.at': { tid: 'a', name: 'A' }, 'invites/z@gmx.at': { tid: 'b', name: 'B' },
+  'domains/a2.at': { tid: 'a', name: 'A' }, 'invites/extern@gmx.at': { tid: 'a', name: 'A' }, 'invites/z@gmx.at': { tid: 'b', name: 'B' },
   [A]: { name: 'A', domain: 'a.at', code: 'ABC234' }, [B]: { name: 'B', domain: 'b.at', code: 'XYZ789', status: 'active', until: null }, [C]: { name: 'C', domain: 'c.at', code: 'CCC222', until: new Date('2026-12-01T00:00:00Z') },
   [A + '/members/anna']: { email: 'anna@a.at', role: 'member' }, [A + '/members/adminA']: { email: 'admin@a.at', role: 'admin' }, [B + '/members/adminB']: { email: 'admin@b.at', role: 'admin' }, [C + '/members/carl']: { email: 'carl@c.at', role: 'admin' },
   [A + '/blocked/gesp@a.at']: { email: 'gesp@a.at' },
   [A + '/vehicles/F1']: { fin: 'F1', brand: 'VW' }, [B + '/vehicles/F2']: { fin: 'F2', brand: 'VW' }, [C + '/vehicles/F3']: { fin: 'F3' },
-  [A + '/tasks/t1']: { fin: 'F1', due: '2026-12-28', status: 'Offen', title: 'Laden' }, [A + '/notes/n1']: { text: 'x', uid: 'adminA' }, [A + '/log/l1']: { text: 'x' },
+  [A + '/tasks/t1']: { fin: 'F1', due: '2026-12-28', status: 'Offen', title: 'Laden' }, [A + '/tasks/alt']: { fin: 'F1', due: '2026-01-01', title: 'ohne Status' }, [A + '/notes/n1']: { text: 'x', uid: 'adminA' }, [A + '/log/l1']: { text: 'x' },
   [A + '/settings/cfg']: { sites: ['X'] }, [A + '/settings/reminders']: { r: { anna: { on: true, email: 'anna@a.at' }, adminA: { on: true, email: 'admin@a.at' } }, run: { at: 'x' } },
   'vehicles/ALT': { fin: 'ALT' }, 'errors/e1': { msg: 'x' }, 'devmail/a': { to: 'x' } };
 const mem = (email, x = {}) => ({ email, name: 'N', at: '2026', role: 'member', ...x });
@@ -34,4 +36,19 @@ export const FAELLE = [
   ['Notiz unter fremder Benutzer-ID', 'anna', 'create', A + '/notes/n9', { text: 'x', uid: 'adminA' }, false], ['Eigene Notiz', 'anna', 'create', A + '/notes/n9', { text: 'x', uid: 'anna' }, true],
   ['Abgelaufenes Abo liest Fahrzeuge', 'abgelaufen', 'list', C + '/vehicles/F3', , false], ['Abgelaufenes Abo fragt Verlängerung an', 'abgelaufen', 'create', C + '/settings/upgrade', { plan: 'start', email: 'carl@c.at' }, true], ['Kunde verlängert sein Abo selbst', 'abgelaufen', 'update', C, { ...DATEN[C], until: null }, false],
   ['Mitarbeiter liest Fehlerberichte', 'anna', 'list', 'errors/e1', , false], ['Mitarbeiter meldet Fehler', 'anna', 'create', 'errors/e9', { msg: 'x', uid: 'anna' }, true], ['Mitarbeiter beauftragt Code-E-Mail', 'anna', 'create', 'devmail/x', { to: 'x' }, false], ['Mitarbeiter liest alten Bestand', 'anna', 'list', 'vehicles/ALT', , false], ['Unbekannte Sammlung', 'adminA', 'create', 'neu/x', { a: 1 }, false],
+
+  /* ---------- Weitere Abläufe der App ---------- */
+  ['Notiz anderer bearbeiten', 'anna', 'update', A + '/notes/n1', { text: 'y', uid: 'adminA', upd: '2026', updBy: 'Anna' }, true], ['Problem melden', 'anna', 'create', A + '/problems/p2', { fin: 'F1', type: 'Lack', date: '2026-12-28', desc: 'y', status: 'Offen', fixed: '', by: 'Anna' }, true],
+  ['Großes Foto speichern', 'anna', 'create', A + '/photos/F1', { fin: 'F1', data: 'x'.repeat(900000), at: '1' }, true], ['Fahrzeug löschen', 'anna', 'delete', A + '/vehicles/F1', , true],
+  ['Vermerk der Datenpflege durch Mitarbeiter', 'anna', 'update', A + '/settings/cfg', { sites: ['X'], brandMig: '2026', brandMigN: 0 }, true], ['Mitarbeiter sperren', 'adminA', 'create', A + '/blocked/anna@a.at', { email: 'anna@a.at', name: 'A', by: 'x', at: '1' }, true],
+  ['Maßnahme ohne Status bearbeiten', 'anna', 'update', A + '/tasks/alt', { fin: 'F1', due: '2026-01-01', title: 'ohne Status', note: 'x' }, true], ['Registrierung mit zweiter Firmen-Domain', 'zweit', 'create', A + '/members/zweit', mem('z@a2.at', { code: 'ABC234' }), true],
+  /* ---------- Weitere Angriffe ---------- */
+  ['Skriptzeichen in der FIN', 'anna', 'create', A + '/vehicles/' + X, { fin: X, brand: 'VW' }, false], ['Skriptzeichen in Maßnahmen-Kennung', 'anna', 'create', A + '/tasks/' + X, task, false], ['Skriptzeichen in der FIN einer Maßnahme', 'anna', 'create', A + '/tasks/t9', { ...task, fin: X }, false],
+  ['Skriptzeichen in Notiz-Kennung', 'anna', 'create', A + '/notes/' + X, { text: 'x', uid: 'anna' }, false], ['Skriptzeichen in Problem-Kennung', 'anna', 'create', A + '/problems/' + X, { fin: 'F1', status: 'Offen' }, false], ['Skriptzeichen in der FIN der Historie', 'anna', 'create', A + '/log/l8', { fin: X, text: 'x' }, false],
+  ['Upgrade-Anfrage in fremdem Namen', 'anna', 'create', A + '/settings/upgrade', { plan: 'x', email: 'chef@a.at' }, false], ['Riesentext in Maßnahme', 'anna', 'create', A + '/tasks/t8', { ...task, note: 'x'.repeat(500000) }, false],
+  ['Admin legt beliebige Einstellungen an', 'adminA', 'create', A + '/settings/irgendwas', { a: 1 }, false], ['Unbestätigte Adresse liest Mitgliedseintrag', 'falsch', 'get', A + '/members/anna', , false],
+  /* ---------- Entwickler (Testadresse, siehe emulator.test.mjs) ---------- */
+  ['Entwickler sieht Kundenliste', 'dev', 'list', A, , true], ['Entwickler liest Fahrzeuge', 'dev', 'list', A + '/vehicles/F1', , true], ['Entwickler legt Autohaus an', 'dev', 'create', 'autohaeuser/neu', { name: 'N', domain: 'n.at', code: 'X' }, true], ['Entwickler ordnet Domain zu', 'dev', 'create', 'domains/n.at', { tid: 'neu' }, true],
+  ['Entwickler ändert Rolle', 'dev', 'update', A + '/members/anna', mem('anna@a.at', { role: 'admin' }), true], ['Entwickler beauftragt Code-E-Mail', 'dev', 'create', 'devmail/x', { to: 'x' }, true], ['Entwickler liest Fehlerberichte', 'dev', 'list', 'errors/e1', , true], ['Entwickler löscht Upgrade-Anfrage', 'dev', 'delete', C + '/settings/upgrade', , true],
+  ['Entwickler ohne bestätigte E-Mail', 'devOffen', 'list', A + '/vehicles/F1', , false], ['Entwicklerkonto ändert Historie', 'dev', 'update', A + '/log/l1', { text: 'y' }, false],
 ];

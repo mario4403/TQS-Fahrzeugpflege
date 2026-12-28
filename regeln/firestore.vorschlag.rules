@@ -18,6 +18,9 @@ service cloud.firestore {
     function manage(tid) { return isDev() || (isAdmin(tid) && paid(tid)); }
 
     /* ---------- Sind die Daten plausibel? (Feld fehlt, ist leer oder ist Text bis zur Länge n) ---------- */
+    /* Kennungen und FIN ohne " & ' < > \ und ` (als \x.. geschrieben): damit lässt sich kein HTML oder Skript einschleusen */
+    function okId(x) { return x is string && x.size() > 0 && x.size() <= 200 && x.matches('[^\\x22\\x26\\x27\\x3c\\x3e\\x5c\\x60]+'); }
+    function okFin(d) { return !('fin' in d) || d.fin == null || d.fin == '' || okId(d.fin); }
     function txt(d, k, n) { return d.get(k, null) == null || (d[k] is string && d[k].size() <= n); }
 
     /* ---------- Zuordnung E-Mail → Autohaus ---------- */
@@ -42,7 +45,8 @@ service cloud.firestore {
       match /members/{uid} {
         function own() { return request.auth != null && request.auth.uid == uid; }
         function invited() { return exists(/databases/$(db)/documents/invites/$(mail())) && get(/databases/$(db)/documents/invites/$(mail())).data.tid == tid; }
-        function codeOk() { return request.resource.data.get('code', '') == tenant(tid).code && mail().split('@')[1] == tenant(tid).domain; }
+        function firma() { return /databases/$(db)/documents/domains/$(mail().split('@')[1]); }
+        function codeOk() { return request.resource.data.get('code', '') == tenant(tid).code && exists(firma()) && get(firma()).data.tid == tid; }
         allow get: if isDev() || (own() && verified()) || isAdmin(tid);
         allow list: if manage(tid);
         /* Freischalten: nur sich selbst, nur als Mitarbeiter, nicht gesperrt, mit Code oder Einladung.
@@ -63,34 +67,35 @@ service cloud.firestore {
       /* ---------- Arbeitsdaten ---------- */
       match /vehicles/{fin} {
         allow read, delete: if access(tid);
-        allow create, update: if access(tid) && request.resource.data.fin == fin && request.resource.data.keys().size() <= 80
+        allow create, update: if access(tid) && okId(fin) && request.resource.data.fin == fin && request.resource.data.keys().size() <= 80
           && txt(request.resource.data, 'brand', 200) && txt(request.resource.data, 'model', 200) && txt(request.resource.data, 'plate', 60)
           && txt(request.resource.data, 'deliv', 30) && txt(request.resource.data, 'site', 200) && txt(request.resource.data, 'photo', 400000);
       }
       match /tasks/{id} {
         allow read, delete: if access(tid);
-        allow create, update: if access(tid) && request.resource.data.fin is string && request.resource.data.status in ['Offen', 'In Bearbeitung', 'Erledigt']
+        allow create, update: if access(tid) && okId(id) && okFin(request.resource.data) && request.resource.data.fin is string
+          && request.resource.data.get('status', 'Offen') in ['Offen', 'In Bearbeitung', 'Erledigt']
           && request.resource.data.due is string && request.resource.data.due.size() <= 30
           && txt(request.resource.data, 'title', 500) && txt(request.resource.data, 'note', 5000) && txt(request.resource.data, 'who', 200) && txt(request.resource.data, 'done', 30);
       }
       match /problems/{id} {
         allow read, delete: if access(tid);
-        allow create, update: if access(tid) && request.resource.data.status in ['Offen', 'Behoben']
+        allow create, update: if access(tid) && okId(id) && okFin(request.resource.data) && request.resource.data.status in ['Offen', 'Behoben']
           && txt(request.resource.data, 'date', 30) && txt(request.resource.data, 'fixed', 30) && txt(request.resource.data, 'desc', 5000) && txt(request.resource.data, 'by', 200);
       }
       match /notes/{id} {
         allow read, delete: if access(tid);
-        allow create: if access(tid) && request.resource.data.text is string && request.resource.data.text.size() <= 4000 && (isDev() || request.resource.data.uid == request.auth.uid);
-        allow update: if access(tid) && request.resource.data.text is string && request.resource.data.text.size() <= 4000 && request.resource.data.get('uid', '') == resource.data.get('uid', '');
+        allow create: if access(tid) && okId(id) && okFin(request.resource.data) && request.resource.data.text is string && request.resource.data.text.size() <= 4000 && (isDev() || request.resource.data.uid == request.auth.uid);
+        allow update: if access(tid) && okFin(request.resource.data) && request.resource.data.text is string && request.resource.data.text.size() <= 4000 && request.resource.data.get('uid', '') == resource.data.get('uid', '');
       }
       match /photos/{fin} {
         allow read, delete: if access(tid);
-        allow create, update: if access(tid) && request.resource.data.data is string && request.resource.data.data.size() <= 1000000;
+        allow create, update: if access(tid) && okId(fin) && okFin(request.resource.data) && request.resource.data.data is string && request.resource.data.data.size() <= 1000000;
       }
       /* Historie: nur anhängen, nie ändern oder löschen */
       match /log/{id} {
         allow read: if access(tid);
-        allow create: if access(tid) && request.resource.data.text is string && request.resource.data.text.size() <= 6000 && txt(request.resource.data, 'by', 200) && txt(request.resource.data, 'at', 40);
+        allow create: if access(tid) && okFin(request.resource.data) && request.resource.data.text is string && request.resource.data.text.size() <= 6000 && txt(request.resource.data, 'by', 200) && txt(request.resource.data, 'at', 40);
         allow update, delete: if false;
       }
 
@@ -98,6 +103,9 @@ service cloud.firestore {
       match /settings/cfg {
         allow read: if access(tid);
         allow create, update: if manage(tid);
+        /* Vermerke der einmaligen automatischen Datenpflege setzt die App auch bei Mitarbeitern */
+        allow update: if access(tid) && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['tireMig', 'tireMigN', 'tireNoteMig', 'tireNoteMigN', 'brandMig', 'brandMigN']);
       }
       /* Erinnerungen: jeder nur den eigenen Eintrag r.<Benutzer-ID> */
       match /settings/reminders {
