@@ -99,9 +99,11 @@ function modelField(b,cur){const L=modelList(b),c=modelCanon(b,cur);
  if(!L)return`<input id="vm" value="${E(cur||'')}" placeholder="${b?'Modell eintragen':'Zuerst die Marke wählen'}">`;
  return`<select id="vm" data-prev="${E(c)}" onchange="modelPick(this)"><option value="" ${c?'':'selected'} disabled>Modell wählen …</option>${c&&!L.includes(c)?`<option selected>${E(c)}</option>`:''}${L.map(m=>`<option ${m===c?'selected':''}>${E(m)}</option>`).join('')}<option value="__add">＋ Anderes Modell …</option></select>`}
 /* Marke gewechselt: Modellliste neu aufbauen, passendes Modell behalten */
-function modelRefresh(){const el=$('vm'),b=$('vb');if(!el||!b)return;const nb=b.value==='__add'?'':b.value,L=MODELS[nb];let cur=el.value==='__add'?'':el.value,auto=el.dataset.auto;
- /* Modell passt nicht zur neuen Marke → leeren statt falsch übernehmen */if(L&&cur&&!L.includes(modelCanon(nb,cur))){cur='';auto=''}
- const w=document.createElement('div');w.innerHTML=modelField(nb,cur);const n=w.firstElementChild;if(auto)n.dataset.auto=auto;el.replaceWith(n)}
+function modelRefresh(){const el=$('vm'),b=$('vb');if(!el||!b)return;const nb=b.value==='__add'?'':b.value,L=MODELS[nb];let cur=el.value==='__add'?'':el.value,auto=el.dataset.auto,weg=false;
+ /* Modell passt nicht zur neuen Marke → leeren statt falsch übernehmen */if(L&&cur&&!L.includes(modelCanon(nb,cur))){cur='';auto='';weg=true}
+ const w=document.createElement('div');w.innerHTML=modelField(nb,cur);const n=w.firstElementChild;if(auto)n.dataset.auto=auto;el.replaceWith(n);
+ /* Modell geleert: Hinweis „automatisch eingefügt“ und die daraus erkannte Karosserie gelten nicht mehr */
+ if(weg){const h=n.closest('label')&&n.closest('label').querySelector('.autob');if(h)h.remove();modelHook()}}
 function modelSet(val){const el=$('vm');if(!el||!val)return;const b=($('vb')||{}).value||'',m=modelCanon(b,val);
  if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===m)){const op=document.createElement('option');op.textContent=m;el.options[0].insertAdjacentElement('afterend',op)}
  el.value=m;if(el.dataset)el.dataset.prev=m}
@@ -173,13 +175,13 @@ function vehModal(fin,pre){if(!fin&&demoFull())return;if(!fin&&vFree()<1)return 
  <div class="vkind">
   <div class="f"><span>Fahrzeugart</span><div class="th-seg rsegs" role="radiogroup" aria-label="Fahrzeugart">
    <label class="rseg"><input type="radio" name="vart" id="vnew" ${v.used?'':'checked'} onchange="hoShow()"><span>Neuwagen</span></label>
-   <label class="rseg"><input type="radio" name="vart" id="vused" ${v.used?'checked':''} onchange="hoShow()"><span>Gebrauchtwagen</span></label></div></div>
+   <label class="rseg"><input type="radio" name="vart" id="vused" ${v.used?'checked':''} onchange="hoShow()"><span>Gebraucht&shy;wagen</span></label></div></div>
   <div class="f"><span>Verwendung <small class="muted">optional</small></span><div class="th-seg rsegs" role="group" aria-label="Verwendung">
    <label class="rseg"><input type="checkbox" name="vrole" id="vsef" ${v.role==='sef'?'checked':''} onchange="roleOne(this)"><span>Service&shy;ersatz&shy;fahrzeug <small>SEF</small></span></label>
    <label class="rseg"><input type="checkbox" name="vrole" id="vvfw" ${v.role==='vfw'?'checked':''} onchange="roleOne(this)"><span>Vorführ&shy;wagen <small>VFW</small></span></label>
    <label class="rseg"><input type="checkbox" name="vrole" id="vlzm" ${v.role==='lzm'?'checked':''} onchange="roleOne(this)"><span>Langzeit&shy;miete</span></label>
    <label class="rseg"><input type="checkbox" name="vrole" id="vsonst" ${v.role==='sonst'?'checked':''} onchange="roleOne(this)"><span>Sonstiges</span></label></div>
-   <label class="chk vpause" id="vpw"><input type="checkbox" id="vpause" ${v.pause?'checked':''}><span><b>Wartung aussetzen</b><small class="muted">Wenn das Auto gerade nicht bei euch steht – z. B. beim Kunden, in Langzeitmiete oder unterwegs. Es bleibt in der Liste, aber seine Termine erscheinen nicht im Dashboard, Rundgang, Kalender und in den E-Mails.</small></span></label></div>
+   <label class="chk vpause"><input type="checkbox" id="vpause" ${v.pause?'checked':''}><span><b>Wartung aussetzen</b><small class="muted">Wenn das Auto gerade nicht bei euch steht – z. B. beim Kunden, in Langzeitmiete oder unterwegs. Es bleibt in der Liste, aber seine Termine erscheinen nicht im Dashboard, Rundgang, Kalender und in den E-Mails.</small></span></label></div>
   <div class="f" id="vhw" ${v.used?'hidden':''}><span>Übergabe <small class="muted">nur Neuwagen</small></span><div class="th-seg rsegs" role="radiogroup" aria-label="Übergabe">
    <label class="rseg"><input type="radio" name="vho" id="vhdone" ${v.hand==='done'?'checked':''} onchange="hoShow()"><span>Erledigt</span></label>
    <label class="rseg"><input type="radio" name="vho" id="vhopen" ${v.hand==='open'||(!fin&&v.hand!=='done')?'checked':''} onchange="hoShow()"><span>Ausständig</span></label></div>
@@ -376,7 +378,8 @@ async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();
  $('mod').hidden=true;$('mb').innerHTML='';if(!old){S.sel=fin;S.view='veh';S.tab='plan'}render();
  toast((old?`Gespeichert · Pflegeplan aktualisiert (+${r.add} / −${r.del})`:`Fahrzeug angelegt · ${r.total} Pflegetermine bis ${fmt(planEnd(v))} eingetragen`)+(hr&&hr.old?` · ${hr.old} vergangene ${hr.old===1?'Termin':'Termine'} abgelegt${hr.catch?`, ${hr.catch} ${hr.catch===1?'Nachholtermin':'Nachholtermine'} in den nächsten 7 Tagen`:''}`:''))}
 document.addEventListener('input',e=>{if(['vb','vm','vv','vbody','vcol','vcn','vcc','vd','c1','c3','c4','vused','vnew','vsef','vvfw','vchg'].includes(e.target.id)){if(e.target.dataset.auto){delete e.target.dataset.auto;const b=e.target.closest('label')&&e.target.closest('label').querySelector('.autob');if(b)b.remove()}if(e.target.id==='vm'||e.target.id==='vv')modelHook();vPrev()}});
-document.addEventListener('change',e=>{if(['vbody','vcol','c1','c3','c4','vd','vused','vnew','vsef','vvfw','vchg'].includes(e.target.id))vPrev()});
+/* 'vb' und 'vm' auch hier: Die Marke leert erst beim change-Ereignis ein unpassendes Modell, danach muss die Vorschau neu gezeichnet werden */
+document.addEventListener('change',e=>{if(['vb','vm','vbody','vcol','c1','c3','c4','vd','vused','vnew','vsef','vvfw','vlzm','vsonst','vchg'].includes(e.target.id))vPrev()});
 /* ---------- Erhaltungsladung (12V-Batterie am Ladegerät) ----------
    Ein: keine 12V-Ladetermine ab dem Tag. Aus: ab dem Tag wieder alle X Wochen. Jeder Zeitraum bleibt in chgIv erhalten. */
 function hoShow(){const n=$('vnew'),w=$('vhw'),d=$('vhd');if(w&&n)w.hidden=!n.checked;if(d)d.hidden=!($('vhdone')&&$('vhdone').checked)}

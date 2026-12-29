@@ -51,7 +51,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fg .full{grid-column:1/-1}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx);cursor:pointer}
-.chk input{width:16px;height:16px;accent-color:var(--ac)}
+.chk input{width:16px;height:16px;flex:none;accent-color:var(--ac)}
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:500;white-space:nowrap}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .s-ok{background:var(--okb);color:var(--ok)}.s-wa{background:var(--wab);color:var(--wa)}.s-ba{background:var(--bab);color:var(--ba)}.s-gr{background:var(--grb);color:var(--gr)}
