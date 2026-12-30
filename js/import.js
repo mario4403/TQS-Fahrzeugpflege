@@ -209,16 +209,16 @@ async function applyHistory(v,ents,mode,src){const T=TD(),now=new Date().toISOSt
  for(const e of es){let best=null;
   if(e.cat!=='sonst')for(const c of cand.values()){if(used.has(c.id)||c.cat!==e.cat||c.due>addD(e.date,30))continue;const d=Math.abs(new Date(c.due)-new Date(e.date));if(!best||d<best.d)best={c,d}}
   const data={status:'Erledigt',done:e.date,who:e.who||'',val:e.val||'',note:e.note||'',imp:src||'Liste'};
-  if(best){used.add(best.c.id);res.done++;const id=best.c.id,up=best.c.rm?{...data,removed:false,removedAt:'',removedBy:''}:data;ops.push(()=>db.doc('tasks/'+id).update(up))}
+  if(best){used.add(best.c.id);res.done++;const id=best.c.id,up=best.c.rm?{...data,removed:false,removedAt:'',removedBy:''}:data;ops.push(['update','tasks/'+id,up])}
   else{res.extra++;const k='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-   ops.push(()=>db.doc('tasks/'+fin+'_'+k).set({fin,k,cat:e.cat,title:e.title||TTL[e.cat]||'Maßnahme',when:'Vor der Übernahme durchgeführt',manual:true,due:e.date,...data,by:me(),created:now}))}}
+   ops.push(['set','tasks/'+fin+'_'+k,{fin,k,cat:e.cat,title:e.title||TTL[e.cat]||'Maßnahme',when:'Vor der Übernahme durchgeführt',manual:true,due:e.date,...data,by:me(),created:now}])}}
  const miss={};
  for(const c of cand.values()){if(used.has(c.id)||c.due>=T||c.manual||c.rm)continue;const cov=last[c.cat]&&c.due<=addD(last[c.cat],30);
-  if(!cov&&mode==='over')continue;res.old++;ops.push(()=>db.doc('tasks/'+c.id).update({removed:true,removedAt:now,removedBy:'Übernahme'}));
+  if(!cov&&mode==='over')continue;res.old++;ops.push(['update','tasks/'+c.id,{removed:true,removedAt:now,removedBy:'Übernahme'}]);
   if(!cov&&mode==='catch'&&((c.cat==='b12'&&!v.chg)||c.cat==='hv')&&(!miss[c.cat]||c.due>miss[c.cat].due))miss[c.cat]=c}
  for(const c of Object.values(miss)){if([...cand.values()].some(x=>!used.has(x.id)&&x.cat===c.cat&&x.due>=T&&x.due<=addD(T,14)))continue;
-  res.catch++;const k='n'+c.cat;ops.push(()=>db.doc('tasks/'+fin+'_'+k).set({fin,k,cat:c.cat,title:c.title,when:'Nachholtermin nach der Übernahme',manual:true,catchup:true,due:addD(T,7),status:'Offen',done:'',who:'',val:'',note:'',by:me(),created:now}))}
- await pool(ops.map(f=>async()=>{try{await f()}catch(e){console.warn(e)}}),6);
+  res.catch++;const k='n'+c.cat;ops.push(['set','tasks/'+fin+'_'+k,{fin,k,cat:c.cat,title:c.title,when:'Nachholtermin nach der Übernahme',manual:true,catchup:true,due:addD(T,7),status:'Offen',done:'',who:'',val:'',note:'',by:me(),created:now}])}
+ if(ops.length)await writeAll(ops);
  const p=[];if(res.done+res.extra)p.push(`${res.done+res.extra} bisherige ${res.done+res.extra===1?'Maßnahme':'Maßnahmen'} übernommen`);if(res.old)p.push(`${res.old} ${res.old===1?'Termin':'Termine'} vor der Übernahme abgelegt`);if(res.catch)p.push(`${res.catch} ${res.catch===1?'Nachholtermin':'Nachholtermine'} eingeplant`);
  if(p.length)log(fin,'Pflegeplan an die Vorgeschichte angepasst: '+p.join(', '));return res}
 let impData=null;

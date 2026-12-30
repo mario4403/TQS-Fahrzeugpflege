@@ -55,7 +55,7 @@ function siteRenModal(i){const L=SITES(),o=L[i];modal(`<header><div style="flex:
 async function saveSiteRen(i){if(needAdmin())return;const L=SITES(),o=L[i],n=$('sitn').value.trim().replace(/\s+/g,' ');if(!n||n===o)return closeM();
  if(n==='*'||L.some((x,j)=>j!==i&&x.toLowerCase()===n.toLowerCase()))return $('siterr').textContent='Diesen Standort gibt es schon.';
  const nl=L.map((x,j)=>j===i?n:x),mv=RAW.veh.filter(v=>v.site===o||locSite(v)===o).map(v=>({v,u:locSite(v)===o?{site:siteOf(v)===o?n:v.site||'',loc:''}:{site:n}}));busy('sitsv',true,'Speichern …');
- try{await db.doc('settings/cfg').set({sites:nl},{merge:true});await pool(mv.map(({v,u})=>()=>db.doc('vehicles/'+v.fin).update(u)),6)}catch(e){busy('sitsv',false,'Speichern');return $('siterr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
+ try{await db.doc('settings/cfg').set({sites:nl},{merge:true});if((await writeAll(mv.map(({v,u})=>['update','vehicles/'+v.fin,u]))).size)throw 0}catch(e){busy('sitsv',false,'Speichern');return $('siterr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
  S.cfg={...S.cfg,sites:nl};mv.forEach(({v,u})=>Object.assign(v,u));if(S.site===o)S.site=n;try{localStorage.setItem('tqsSite',S.site)}catch(e){}log('',`Standort umbenannt: ${o} → ${n}`);closeM();render();toast('Standort umbenannt.')}
 async function delSite(i){if(needAdmin())return;const L=SITES(),o=L[i];if(L.length<2)return;if(RAW.veh.some(v=>siteOf(v)===o))return toast('Der Standort hat noch Fahrzeuge. Bitte zuerst verschieben oder löschen.');
  if(!confirm(`Standort „${o}“ entfernen?`))return;const nl=L.filter((x,j)=>j!==i);
@@ -125,6 +125,7 @@ function render(o){o=o||{};if(!db||!S.acct||$('app').hidden)return;navSave();
  if(sdWasSet&&S.view!=='set'&&sdDirty()){if(confirm('Es gibt ungespeicherte Änderungen in den Einstellungen. Verwerfen?')){if(S.sd.theme)applyTheme(getTheme());S.sd=null}else S.view='set'}sdWasSet=S.view==='set';applySite();
  if(S.pickSite){$('sitepick').hidden=false;$('sitepick').innerHTML=sitePickHtml();return}if(!$('mod').hidden||!$('alrt').hidden){blocked=true;return}
  S.vis=[];if(S.selMode&&S.selKey!==S.view+'|'+S.sel+'|'+S.tab){S.selMode=false;S.pick=new Set()}
+ if(logSub&&(S.view!=='veh'||S.sel!==logSub.fin))logEnd();
  const fm=fMark(),sg=mvOn()&&!o.still?segSnap():null;renderNav(o);
  /* Noch keine Daten (z. B. direkt nach „Aktualisieren“, Zwischenspeicher leer): Ladeanzeige statt lauter Nullen */
  if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){if(!$('main').querySelector('.skel'))$('main').innerHTML=skelH();pgPv='';return}
@@ -141,7 +142,7 @@ document.addEventListener('change',e=>{if(e.target.id==='fl'){S.fl=e.target.valu
 let subscribed=false,unsubs=[];
 /* Aktualität: Beim Öffnen zeigt Firebase sofort den gespeicherten Stand und holt dann den neuen vom Server.
    Solange der Server noch nicht geantwortet hat, dreht sich das Aktualisieren-Symbol. */
-const SYNC_K=['veh','tasks','prob','log'];let syncWait=new Set(SYNC_K),syncTO=0;
+const SYNC_K=['veh','tasks','prob'];let syncWait=new Set(SYNC_K),syncTO=0;
 function syncMark(){const on=syncWait.size>0;document.querySelectorAll('.relb').forEach(b=>b.classList.toggle('spin',on));soon()}
 function syncStart(){syncWait=new Set(SYNC_K);syncMark();clearTimeout(syncTO);syncTO=setTimeout(()=>{syncWait.clear();syncMark()},20000)}
 function syncSeen(k,s){if(!s.metadata.fromCache&&syncWait.delete(k))syncMark()}
@@ -157,9 +158,12 @@ addEventListener('pageshow',e=>{if(e.persisted){hiddenAt=hiddenAt||Date.now()-6*
 addEventListener('online',()=>{if(S.acct){syncStart();try{db.enableNetwork()}catch(e){}}});
 function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=false;
  if(!subscribed){subscribed=true;syncStart();S.ten=null;S.upg=null;
-  if(TEN){unsubs.push(rootDb.doc('autohaeuser/'+TEN.id).onSnapshot(s=>{S.ten=s.exists?s.data():null;if(!S.dev&&tenExpired(S.ten))return location.reload();soon()},()=>{}));unsubs.push(db.doc('settings/upgrade').onSnapshot(s=>{S.upg=s.exists?cleanD(s.data()):null},()=>{}))}
-  const sub=(n,k)=>{let got=false;unsubs.push(db.collection(n).onSnapshot({includeMetadataChanges:true},s=>{syncSeen(k,s);if(!s.metadata.fromCache&&k in srvOk)srvOk[k]=1;/* nur Statuswechsel (Cache → Server), keine geänderten Daten: nicht neu zeichnen */if(got&&!s.docChanges().length){migrate();return}got=true;RAW[k]=cleanL(s.docs,k==='veh');applySite();if(k in S.ready)S.ready[k]=1;migrate();soon()},e=>{console.error(n,e);if(e.code==='permission-denied')toast('Kein Zugriff auf die Datenbank. Sind die Firestore-Regeln eingetragen?')}));}
-  sub('vehicles','veh');sub('tasks','tasks');sub('problems','prob');sub('log','log');sub('notes','notes');
+  if(TEN){unsubs.push(rootDb.doc('autohaeuser/'+TEN.id).onSnapshot(s=>{S.ten=s.exists?s.data():null;if(!S.dev&&tenExpired(S.ten)&&!known&&!s.metadata.fromCache)return location.reload();soon()},()=>{}));unsubs.push(db.doc('settings/upgrade').onSnapshot(s=>{S.upg=s.exists?cleanD(s.data()):null},()=>{}))}
+  const sub=(n,k)=>{let L=null;unsubs.push(db.collection(n).onSnapshot({includeMetadataChanges:true},s=>{syncSeen(k,s);if(!s.metadata.fromCache&&k in srvOk)srvOk[k]=1;const ch=s.docChanges();/* nur Statuswechsel (Cache → Server), keine geänderten Daten: nicht neu zeichnen */if(L&&!ch.length){migrate();return}
+   /* Nur geänderte Einträge übernehmen. Alle umzuwandeln dauert bei tausenden Maßnahmen am Handy mehrere zehntel Sekunden – bei jedem Abhaken */
+   if(L&&ch.every(c=>c&&c.doc))ch.forEach(c=>{if(c.type!=='added')L.splice(c.oldIndex,1);if(c.type!=='removed')L.splice(c.newIndex,0,cleanL([c.doc],k==='veh')[0]||null)});else L=s.docs.map(d=>cleanL([d],k==='veh')[0]||null);
+   RAW[k]=L.filter(Boolean);applySite();if(k in S.ready)S.ready[k]=1;migrate();soon()},e=>{console.error(n,e);if(e.code==='permission-denied')toast('Kein Zugriff auf die Datenbank. Sind die Firestore-Regeln eingetragen?')}));}
+  sub('vehicles','veh');sub('tasks','tasks');sub('problems','prob');sub('notes','notes');
   unsubs.push(db.doc('settings/cfg').onSnapshot({includeMetadataChanges:true},s=>{S.cfg={...DEF,...cleanCfg(s.data())};S.cfgOk=1;if(S.pickSite)render();if(!s.metadata.fromCache){srvOk.cfg=1;migrate()}soon()},e=>console.error(e)),db.doc('settings/reminders').onSnapshot(s=>{S.rem=cleanD(s.data());if(S.view==='set')soon()},e=>console.warn('Erinnerungen',e)))}
  render()}
 /* Pflegeplan-Abgleich erst, wenn Fahrzeuge, Maßnahmen UND Einstellungen frisch vom Server da sind. Vorher liegt nur der
@@ -176,17 +180,28 @@ async function pv2Migrate(){const T=TD(),todo=RAW.veh.filter(v=>v.pv!==2);if(!to
   try{await db.doc('vehicles/'+v.fin).update(u);Object.assign(v,u);n++;if(sh){c++;log(v.fin,`Umstellung: Schauraummodus wird zu „Erhaltungsladung aktiv“ (seit ${fmt(u.chgOn)})`)}}catch(e){console.warn('Umstellung',v.fin,e)}}),6);
  if(n)log('',`Umstellung: Transport- und Schauraummodus entfallen bei ${n} ${n===1?'Fahrzeug':'Fahrzeugen'}${c?`, davon ${c} mit Schauraummodus → Erhaltungsladung aktiv`:''}. 12V-Batterie ab ${fmt(T)} alle ${Math.round((+S.cfg.wk||42)/7)} Wochen.`)}
 async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh||!srvOk.tasks||!srvOk.cfg)return;S.migrated=true;obCheck();S.migY=new Date().getFullYear();setTimeout(async()=>{await tireMigrate();await tireNoteClean();await brandMigrate()},2000);try{await pv2Migrate();for(const v of RAW.veh)await sync(v)}catch(e){console.warn('Plan-Abgleich übersprungen',e)}}
+/* Sofort öffnen: War das Konto beim letzten Mal Mitglied, die App gleich mit dem Stand zeigen, der auf dem Gerät liegt (wie ohne Internet),
+   und gleichzeitig den Server fragen. Sonst wartet jeder Start auf mehrere Antworten nacheinander, am Handy oft sekundenlang.
+   Was angezeigt und gespeichert werden darf, entscheiden weiterhin die Firestore-Regeln. */
+let known=null;
+function openKnown(u){if(S.pickSite||subscribed)return;const mail=(u.email||'').toLowerCase(),t=ls.get('tqsInv:'+mail)||ls.get('tqsTen:'+domOf(mail));let go='',r='';try{go=localStorage.getItem('tqsGo:'+u.uid);r=localStorage.getItem('tqsMem:'+(t&&t.id)+':'+u.uid)}catch(e){}
+ if(!t||!t.id||t.home||go!==t.id||!r)return;known=t.id;const st=navLoad(u.uid);S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=false;S.role=r==='admin'?'admin':'member';useTenant({id:t.id,name:t.name,domain:t.domain});
+ if(st&&st.mode==='app'&&!st.dev&&(st.ten||null)===t.id)navApply(st);enterApp()}
 function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;const nav=S.pickSite?null:navLoad(u.uid);navPending=nav;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
  if(S.dev){if(!same||!subscribed)devHome();return}
  const navOk=st=>st&&st.mode==='app'&&!st.dev&&(st.ten||null)===(t&&typeof t==='object'?t.id:null);
  if(t&&t.home){homeTenant(u,t).then(h=>{if(auth&&auth.currentUser===u)signedIn(u,h===t?{...t,home:null}:h)});return}
- if(t&&typeof t==='object'){memberState(u,t).then(m=>{if(!auth||auth.currentUser!==u)return;if(m.state==='ok'){S.role=m.role;useTenant(t);if(navOk(navPending))navApply(navPending);navPending=null;enterApp();memberWatch(u,t)}else if(m.state==='expired')expiredScreen(t,m);else if(m.state==='blocked')blockedScreen(t);else activateScreen(u,t)});return}
+ if(t&&typeof t==='object'){memberState(u,t).then(m=>{if(!auth||auth.currentUser!==u)return;const q=known;known=null;
+  /* Schon mit dem gespeicherten Stand geöffnet: Rolle übernehmen und weiterarbeiten. Hat sich etwas geändert: leeren und wie gewohnt weiter. */
+  if(q&&subscribed){if(m.state==='ok'&&q===t.id){if(S.role!==m.role){S.role=m.role;render()}memberWatch(u,t);return}const v=navLoad(u.uid);dataReset();if(navOk(v))navPending=v}
+  if(m.state==='ok'){S.role=m.role;useTenant(t);if(navOk(navPending))navApply(navPending);navPending=null;enterApp();memberWatch(u,t)}else if(m.state==='expired')expiredScreen(t,m);else if(m.state==='blocked')blockedScreen(t);else activateScreen(u,t)});return}
  S.role=null;useTenant(t);if(navOk(navPending))navApply(navPending);navPending=null;enterApp();if(t==='legacy')legacyWatch()}
 /* Mitgliedschaft im Autohaus: ok (+ Rolle) · blocked (vom Admin entfernt) · none (Code noch nicht eingegeben). Offline: zuletzt bekannter Stand. */
-async function memberState(u,t){const k='tqsMem:'+t.id+':'+u.uid,mail=(u.email||'').toLowerCase();
+async function memberState(u,t){const m=await memberAsk(u,t);try{m.state==='ok'?localStorage.setItem('tqsGo:'+u.uid,t.id):localStorage.removeItem('tqsGo:'+u.uid)}catch(e){}return m}
+async function memberAsk(u,t){const k='tqsMem:'+t.id+':'+u.uid,mail=(u.email||'').toLowerCase(),tdP=rootDb.doc('autohaeuser/'+t.id).get();tdP.catch(()=>{}); /* beide Fragen gleichzeitig stellen */
  try{const s=await memRef(t,u.uid).get();
   if(s.exists){const role=s.data().role==='admin'?'admin':'member';try{localStorage.setItem(k,role)}catch(e){}
-   try{const td=await rootDb.doc('autohaeuser/'+t.id).get();if(td.exists&&tenExpired(td.data()))return{state:'expired',role,ten:td.data()}}catch(e){}
+   try{const td=await tdP;if(td.exists&&tenExpired(td.data()))return{state:'expired',role,ten:td.data()}}catch(e){}
    return{state:'ok',role}}
   try{localStorage.removeItem(k)}catch(e){}
   try{const b=await rootDb.doc('autohaeuser/'+t.id+'/blocked/'+mail).get();if(b.exists)return{state:'blocked'}}catch(e){}
@@ -234,30 +249,36 @@ async function activate(){if(!ACT)return;const{u,t}=ACT,code=normCode($('actCode
 /* Erstes Autohaus, noch im alten Bestand: sobald der Entwickler die Daten übernommen hat, neu laden → ab dann neuer Bereich */
 function legacyWatch(){unsubs.push(rootDb.doc('domains/'+LEGACY_DOM).onSnapshot(s=>{if(s.exists&&!S.dev&&!TEN)location.reload()},()=>{}))}
 /* Daten des geöffneten Autohauses abbestellen und leeren (beim Abmelden und beim Wechsel in der Kundenübersicht) */
-function dataReset(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];picReset();subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];S.log=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.log=[];RAW.notes=[];S.notes=[];
+function dataReset(){known=null;unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];picReset();subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.notes=[];logEnd();S.notes=[];
  S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;document.title='Fahrzeugpflege – Anmeldung';$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;pgPv=''}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
 function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S.dev=false;S.role=null;useTenant(null);DEVL=null;DEVT=null;$('devhome').hidden=true;$('devhome').innerHTML='';
  const was=!!S.acct||autoOut;S.acct=null;try{localStorage.removeItem('tqsAct')}catch(e){}$('boot').hidden=true;loginPic();$('auth').hidden=false;if(was){const tx=kicked?'Dein Zugang zu diesem Autohaus wurde entfernt. Bitte wende dich an den Admin deines Autohauses.':autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',ok=kicked?0:1,w=wipeOut||kicked;wipeOut=false;authTab('login');msg('mLogin',tx,ok);if(w)wipeLocal(tx,ok)}else outMsg();autoOut=false;kicked=false}
 
-/* ---------- Offline ---------- */
-/* Firebase hält Änderungen ohne Netz zurück und überträgt sie später. Damit die Knöpfe dabei nicht "hängen",
-   warten Schreibvorgänge offline nur kurz und gelten dann als gespeichert. */
+/* ---------- Speichern ohne Warten, Offline ----------
+   Firebase übernimmt jede Änderung sofort auf dem Gerät und überträgt sie im Hintergrund, auch später, wenn gerade kein Netz da ist.
+   Auf die Antwort des Servers warten Knöpfe und Fenster deshalb höchstens 0,3 s, danach gilt die Änderung als gespeichert.
+   Lehnt der Server sie doch noch ab, nimmt Firebase sie zurück, und lateErr() sagt es. Bei allem anderen (Freischaltung mit Code,
+   Mitarbeiter, Einladungen, Anfragen an den Entwickler, Fotos in voller Größe) zählt die Antwort des Servers, da wird wie bisher gewartet. */
+const QUICK=/^(autohaeuser\/[^/]+\/)?(vehicles|tasks|problems|notes|log|settings\/(cfg|reminders))(\/|$)/;
+let lateT=0;
+function lateErr(e){console.warn('Änderung vom Server abgelehnt',e);clearTimeout(lateT);lateT=setTimeout(()=>toast('Nicht gespeichert: Der Server hat die letzte Änderung abgelehnt. Sie wurde zurückgenommen.'),200)}
+function quick(p){return new Promise((ok,no)=>{let done=0;const t=setTimeout(()=>{done=1;ok()},300);p.then(v=>{if(!done){clearTimeout(t);ok(v)}},e=>{if(done)lateErr(e);else{clearTimeout(t);no(e)}})})}
 function patchOffline(){const F=firebase.firestore;if(!F||!F.DocumentReference||F.__tqsOff)return;F.__tqsOff=1;
- const quick=p=>navigator.onLine?p:Promise.race([p,new Promise(r=>setTimeout(r,350))]);
- const D=F.DocumentReference.prototype;['set','update','delete'].forEach(m=>{const o=D[m];D[m]=function(...a){const p=o.apply(this,a);if(!navigator.onLine)p.catch(e=>console.warn('Offline-Änderung abgelehnt',e));return quick(p)}});
- const C=F.CollectionReference&&F.CollectionReference.prototype;if(C&&C.add){const oa=C.add;C.add=function(d){if(navigator.onLine)return oa.call(this,d);const r=this.doc();r.set(d);return Promise.resolve(r)}}}
+ const D=F.DocumentReference.prototype;['set','update','delete'].forEach(m=>{const o=D[m];D[m]=function(...a){const p=o.apply(this,a);return QUICK.test(this.path)||!navigator.onLine?quick(p):p}});
+ const C=F.CollectionReference&&F.CollectionReference.prototype;if(C&&C.add){const oa=C.add;C.add=function(d){if(navigator.onLine&&!QUICK.test(this.path))return oa.call(this,d);const r=this.doc();return r.set(d).then(()=>r)}}
+ const W=F.WriteBatch&&F.WriteBatch.prototype;if(W&&W.commit){const oc=W.commit;W.commit=function(){return quick(oc.call(this))}}}
 function netState(){const o=$('offl');if(o)o.hidden=navigator.onLine;document.body.classList.toggle('is-off',!navigator.onLine)}
 addEventListener('offline',netState);addEventListener('online',()=>{netState();if(S.acct)toast('Wieder online – Änderungen werden übertragen.')});netState();
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service Worker',e)));
 
 let auth=null;
-(()=>{const fail=t=>{$('boot').innerHTML=`<p style="max-width:520px">${t}</p>`};
+(()=>{const fail=t=>{document.documentElement.classList.remove('in');$('boot').innerHTML=`<p style="max-width:520px">${t}</p>`};
  if(location.protocol!=='file:'&&!APP_HOSTS.includes(location.hostname))return fail('Das ist eine nicht autorisierte Kopie dieser App. Bitte hier keine Zugangsdaten eingeben. Das Original: <a href="https://mario4403.github.io/TQS-Fahrzeugpflege/">mario4403.github.io/TQS-Fahrzeugpflege</a>');
  if(typeof firebase==='undefined')return fail('Firebase konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.');
  if(!firebaseConfig.apiKey||/HIER/.test(firebaseConfig.apiKey))return fail('Firebase ist noch nicht eingerichtet: Bitte den <b>firebaseConfig</b>-Block oben in der index.html mit den Werten aus der Firebase-Konsole ersetzen.');
  firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.languageCode='de';rootDb=db=firebase.firestore();
  try{if(db.enablePersistence)db.enablePersistence({synchronizeTabs:false}).catch(e=>console.warn('Offline-Speicher nicht verfügbar:',e&&e.code))}catch(e){}
  patchOffline();
- auth.onAuthStateChanged(async u=>{if(holdAuth)return;if(u&&u.emailVerified){const t=await tenantOf(u.email);if(holdAuth||auth.currentUser!==u)return;if(!t){auth.signOut();signedOut();return}if(actAge()>SESS){autoOut=true;logout();return}signedIn(u,t)}else{if(u)auth.signOut();signedOut()}})})();
+ auth.onAuthStateChanged(async u=>{if(holdAuth)return;if(u&&u.emailVerified){if(actAge()>SESS){autoOut=true;logout();return}openKnown(u);const t=await tenantOf(u.email);if(holdAuth||auth.currentUser!==u)return;if(!t){auth.signOut();signedOut();return}signedIn(u,t)}else{if(u)auth.signOut();signedOut()}})})();

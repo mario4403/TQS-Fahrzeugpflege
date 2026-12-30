@@ -180,7 +180,7 @@ function carSVG(v,cls,roh){const u=roh?(okPhoto(v.photo)?v.photo:''):picOf(v);
 
 /* ---------- Zustand ---------- */
 const DEF={wk:42,v12:12.5,hv:25,tire:3.5,tireM:2.3};
-const S={veh:[],tasks:[],prob:[],log:[],cfg:{...DEF},view:'dash',cv:'month',cd:TD(),q:'',fl:'',sel:null,tab:'plan',planF:'open',selMode:false,pick:new Set(),vis:[],openG:new Set(),tourR:'due',tourL:'',acct:null,uid:null,ready:{veh:0,tasks:0},migrated:false};
+const S={veh:[],tasks:[],prob:[],cfg:{...DEF},view:'dash',cv:'month',cd:TD(),q:'',fl:'',sel:null,tab:'plan',planF:'open',selMode:false,pick:new Set(),vis:[],openG:new Set(),tourR:'due',tourL:'',acct:null,uid:null,ready:{veh:0,tasks:0},migrated:false};
 let db=null;
 const me=()=>S.acct?S.acct.name:'unbekannt';
 
@@ -232,26 +232,38 @@ function planFor(v){const out=[];if(!okDeliv(v.deliv)||v.archived)return out;con
  for(const x of out)x.due=werktag(x.due);
  return out}
 async function pool(fns,n){let i=0;const run=async()=>{while(i<fns.length){const f=fns[i++];await f()}};await Promise.all(Array.from({length:Math.min(n||6,fns.length)},run))}
+/* Viele Änderungen auf einmal als ein Paket senden (eine Anfrage statt hunderter), samt Einträgen für die Historie.
+   Lehnt der Server ein Paket ab, einzeln nachfassen: So geht nur verloren, was wirklich nicht erlaubt ist.
+   ops: [['set'|'update'|'delete', 'tasks/…', Daten, FIN, Text für die Historie], …] · Ergebnis: Pfade, die nicht gespeichert wurden */
+const logDoc=(fin,text)=>({fin,text,by:me(),at:new Date().toISOString()});
+async function writeAll(ops){const bad=new Set();for(let i=0;i<ops.length;i+=200){const part=ops.slice(i,i+200);
+  try{const b=db.batch();part.forEach(([m,p,d,f,t])=>{m==='delete'?b.delete(db.doc(p)):b[m](db.doc(p),d);if(t)b.set(db.collection('log').doc(),logDoc(f,t))});await b.commit()}
+  catch(e){await pool(part.map(([m,p,d,f,t])=>async()=>{try{await db.doc(p)[m](d);if(t)log(f,t)}catch(x){bad.add(p)}}),6)}}
+ return bad}
+/* Offene und erledigte Maßnahmen je Fahrzeug, einmal je Zeichnen sortiert statt für jedes Auto die ganze Liste zu durchsuchen */
+let tkSrc=null,tkMap=null;
+const tasksOf=fin=>{if(tkSrc!==S.tasks){tkSrc=S.tasks;tkMap=new Map();for(const t of S.tasks){const l=tkMap.get(t.fin);l?l.push(t):tkMap.set(t.fin,[t])}}return tkMap.get(fin)||[]};
 const syncing={};
 /* Fahrzeuge aus der Zeit vor der Umstellung (Transport-/Schauraummodus) haben pvAt: Termine davor bleiben, wie sie sind –
    der Abgleich legt nur ab diesem Tag an, ändert und löscht. Ohne Umstellung (pv≠2) kein Abgleich, damit nichts rückwirkend entsteht. */
 async function sync(v){if(syncing[v.fin])return syncing[v.fin];if(v.pv!==2)return{add:0,del:0,total:0};
- const p=(async()=>{const cut=v.pvAt||'',want=planFor(v).filter(x=>x.due>=cut),keys=new Set(want.map(x=>x.k)),mine=RAW.tasks.filter(t=>t.fin===v.fin),ops=[];let add=0,del=0;
-  for(const t of mine)if(t.status==='Offen'&&!t.manual&&!t.removed&&!keys.has(t.k)&&t.due>=cut){del++;ops.push(()=>db.doc('tasks/'+t._id).delete())}
-  for(const x of want){const id=v.fin+'_'+x.k,cur=mine.find(t=>t._id===id);
-   /* Neu anlegen nur, wenn es die Maßnahme auf dem Server wirklich noch nicht gibt – sonst würde eine anderswo
-      erledigte Maßnahme wieder auf „Offen" zurückgesetzt */
-   if(!cur){add++;ops.push(async()=>{const r=db.doc('tasks/'+id),sn=await r.get({source:'server'}).catch(()=>null);if(!sn||sn.exists)return;
-    await r.set({fin:v.fin,k:x.k,cat:x.cat,title:x.t,when:x.w,due:x.due,status:'Offen',done:'',who:'',val:'',note:''})})}
-   else if(cur.status!=='Erledigt'&&!cur.removed&&cur.due>=cut&&(cur.due!==x.due||cur.title!==x.t||cur.when!==x.w||cur.cat!==x.cat))ops.push(()=>db.doc('tasks/'+id).update({due:x.due,title:x.t,when:x.w,cat:x.cat}))}
-  await pool(ops,6);return{add,del,total:want.length}})();
+ const p=(async()=>{const cut=v.pvAt||'',want=planFor(v).filter(x=>x.due>=cut),keys=new Set(want.map(x=>x.k)),mine=new Map(RAW.tasks.filter(t=>t.fin===v.fin).map(t=>[t._id,t])),ops=[],neu=[];let del=0;
+  for(const t of mine.values())if(t.status==='Offen'&&!t.manual&&!t.removed&&!keys.has(t.k)&&t.due>=cut){del++;ops.push(['delete','tasks/'+t._id])}
+  for(const x of want){const id=v.fin+'_'+x.k,cur=mine.get(id);
+   if(!cur)neu.push([id,x]);
+   else if(cur.status!=='Erledigt'&&!cur.removed&&cur.due>=cut&&(cur.due!==x.due||cur.title!==x.t||cur.when!==x.w||cur.cat!==x.cat))ops.push(['update','tasks/'+id,{due:x.due,title:x.t,when:x.w,cat:x.cat}])}
+  /* Neu anlegen nur, was es auf dem Server wirklich noch nicht gibt – sonst würde eine anderswo erledigte Maßnahme wieder auf „Offen“
+     zurückgesetzt. Eine Abfrage für das ganze Fahrzeug; ohne Verbindung wird nichts angelegt (holt der nächste Abgleich nach). */
+  if(neu.length){const s=await db.collection('tasks').where('fin','==',v.fin).get({source:'server'}).catch(()=>null);
+   if(s){const has=new Set(s.docs.map(d=>d.id));for(const[id,x]of neu)if(!has.has(id))ops.push(['set','tasks/'+id,{fin:v.fin,k:x.k,cat:x.cat,title:x.t,when:x.w,due:x.due,status:'Offen',done:'',who:'',val:'',note:''}])}}
+  if(ops.length)await writeAll(ops);return{add:neu.length,del,total:want.length}})();
  syncing[v.fin]=p;try{return await p}finally{delete syncing[v.fin]}}
 
 /* ---------- Status ---------- */
 const st=t=>{if(t.status==='Erledigt')return['s-ok','Erledigt'];if(t.due<TD())return['s-ba','Überfällig'];if(t.status==='In Bearbeitung')return['s-wa','In Bearbeitung'];if(t.due<=addD(TD(),7))return['s-wa','Bald fällig'];return['s-gr','Geplant']};
-/* Standorte (Betriebe): alle Daten liegen roh in RAW, S.veh/S.tasks/S.prob/S.log zeigen nur den gewählten Standort.
+/* Standorte (Betriebe): alle Daten liegen roh in RAW, S.veh/S.tasks/S.prob zeigen nur den gewählten Standort.
    Fahrzeuge ohne Standort gehören zum ersten Standort der Liste. */
-const RAW={veh:[],tasks:[],prob:[],log:[],notes:[]};
+const RAW={veh:[],tasks:[],prob:[],notes:[]};
 const SITES=()=>{const s=((S.cfg&&S.cfg.sites)||[]).filter(Boolean);return s.length?s:[TEN&&TEN.domain&&TEN.domain!=='autohaus-reiser.at'?'Hauptstandort':'Mondsee']};
 /* Altes Feld „Bereich“ (loc) kann den Standort enthalten (früherer Import/alte Eingabe). Nennt es einen anderen Standort und ist
    im Feld site nichts oder nur der erste Standort (Vorgabe) eingetragen, gilt der Bereich. Ein bewusst gewählter Standort hat Vorrang. */
@@ -261,7 +273,7 @@ function applySite(){const L=SITES();if(!S.site&&!DEMO)try{S.site=localStorage.g
  const all=S.site==='*',vs=all?RAW.veh:RAW.veh.filter(v=>siteOf(v)===S.site),fins=new Set(vs.map(v=>v.fin));
  S.veh=vs;S.taskAll=all?RAW.tasks:RAW.tasks.filter(t=>fins.has(t.fin));S.tasks=S.taskAll.filter(t=>!t.removed);
  S.prob=all?RAW.prob:RAW.prob.filter(x=>!x.fin||fins.has(x.fin));
- S.notes=(all?RAW.notes:RAW.notes.filter(x=>x.fin?fins.has(x.fin):(x.site||L[0])===S.site)).slice().sort((a,b)=>(b.at||'').localeCompare(a.at||''));S.log=all?RAW.log:RAW.log.filter(x=>!x.fin||fins.has(x.fin))}
+ S.notes=(all?RAW.notes:RAW.notes.filter(x=>x.fin?fins.has(x.fin):(x.site||L[0])===S.site)).slice().sort((a,b)=>(b.at||'').localeCompare(a.at||''))}
 function setSite(x,quiet){if(DEMO)x=DEMO_SITE;S.site=x;if(!DEMO)try{localStorage.setItem('tqsSite',x)}catch(e){}applySite();S.fl='';S.sel=null;if(S.view==='veh')S.view='dash';render();
  if(!quiet)toast(x==='*'?'Alle Standorte werden angezeigt.':`Standort: ${x}`)}
 const siteLbl=()=>S.site==='*'?'Alle Standorte':S.site;
@@ -279,7 +291,7 @@ function placeSplit(s){s=String(s||'').trim();if(!s)return{z:'',r:'',dot:0};cons
 const placeZone=v=>placeSplit(place(v)).z;
 const vname=v=>`${E(v.brand)} ${E(v.model)}`.trim()||'Fahrzeug';
 const activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived&&!paused(v)).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
-const log=(fin,text)=>db.collection('log').add({fin,text,by:me(),at:new Date().toISOString()}).catch(()=>{});
+const log=(fin,text)=>db.collection('log').add(logDoc(fin,text)).catch(()=>{});
 /* Messwerte: 12V-Spannung, HV-Ladezustand, Reifendruck.
    Beim Reifendruck gibt es zwei Untergrenzen: stehende Fahrzeuge (tire) und SEF/VFW, die laufend gefahren werden (tireM). */
 const moved=v=>!!v&&(v.role==='sef'||v.role==='vfw'),tireThr=v=>moved(v)?(S.cfg.tireM??2.3):(S.cfg.tire??3.5);

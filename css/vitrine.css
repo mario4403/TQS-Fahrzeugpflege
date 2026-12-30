@@ -280,9 +280,9 @@
 :root[data-n] .dv-tabs{border-bottom:1.5px solid var(--rule)}
 
 /* --- Ladegerüst --- */
-:root[data-n] .skel i{display:block;background:var(--sf3);border-radius:3px;height:14px}:root[data-n] .skel .s-h{width:min(300px,60%);height:34px}:root[data-n] .s-g{display:grid;margin-top:26px}
-:root[data-n] .s-g.r>div{display:grid;grid-template-columns:120px minmax(0,1.2fr) minmax(0,1fr) 72px;gap:8px 28px;align-items:center;padding:14px 0;border-bottom:1px solid var(--row)}:root[data-n] .s-g.r i:first-child{height:62px}:root[data-n] .s-g.r i:last-child{width:70%}
-:root[data-n] .s-g.f{grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:26px 0;padding:0 1px}:root[data-n] .s-g.f i{margin:12px 14px 0}:root[data-n] .s-g.f i:first-child{height:140px;margin:0;border-radius:0;box-shadow:-1px 0 0 1px var(--bd2);border-bottom:6px solid var(--bd2)}:root[data-n] .s-g.f i:last-child{width:55%}
+:root[data-n] .skel i{display:block;background:var(--sf3);border-radius:3px;height:14px}:root[data-n] .skel .s-h{width:min(340px,70%);height:32px;margin:4px 0 10px}:root[data-n] .skel .s-h+i{width:min(220px,46%)}
+:root[data-n] .s-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;border-block:1px solid var(--bd);padding:21px 0;margin:24px 0 30px}:root[data-n] .s-b i{height:16px;max-width:170px}
+:root[data-n] .s-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px 20px}:root[data-n] .s-g i{margin:9px 2px 0;height:13px;width:62%}:root[data-n] .s-g i:first-child{height:auto;aspect-ratio:520/240;box-sizing:content-box;width:auto;margin:0 0 12px;border-radius:0;border-bottom:5px solid var(--bd)}:root[data-n] .s-g i:nth-child(2){height:16px;width:74%}
 @keyframes skP{50%{opacity:.5}}:root[data-n] .skel{animation:skP 1.6s ease-in-out infinite}
 
 
@@ -342,7 +342,7 @@
  :root[data-n] .sheet{border-radius:var(--r3) var(--r3) 0 0}:root[data-n] .sheet>header{padding:16px 12px 10px 16px}:root[data-n] .sheet>header::before{display:none}:root[data-n] .sheet>footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
  :root[data-n] #alrt:not([hidden]) .alert-box{border-radius:var(--r3) var(--r3) 0 0}
  :root[data-n] .sdbar:not(.dirty){display:none}
- :root[data-n] .s-g.f{grid-template-columns:repeat(2,minmax(0,1fr))}:root[data-n] .s-g.f i{margin-inline:8px}:root[data-n] .s-g.f i:first-child{height:92px}:root[data-n] .s-g.r>div{grid-template-columns:100px minmax(0,1fr);gap:8px 14px}:root[data-n] .s-g.r i:first-child{grid-row:1/span 2}:root[data-n] .s-g.r i:last-child{display:none}
+ :root[data-n] .s-b{grid-template-columns:1fr 1fr;margin:18px 0 24px}:root[data-n] .s-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}:root[data-n] .s-g i:first-child{border-bottom-width:4px}
  :root[data-n] .st-k{padding:10px 12px}:root[data-n] .st-k:nth-child(odd){border-left:0;padding-left:0}:root[data-n] .st-k:nth-child(n+3){border-top:1px solid var(--row)}
 }
 @media(max-width:350px){:root[data-n] #tabbar button{font-size:12px;padding:4px 0;letter-spacing:-.02em}:root[data-n] .tabs button{font-size:12.5px}:root[data-n] .vt-m{padding-left:0}}
@@ -424,6 +424,11 @@
 @media(min-width:761px){:root[data-n] .tzs{display:flex;flex-direction:row;flex-wrap:wrap;gap:34px 44px;columns:auto}:root[data-n] .tz{flex:0 1 auto;max-width:100%;margin:0}:root[data-n] .tz .panel.wl,:root[data-n] .tz.panel.wl{display:flex;flex-wrap:wrap;align-content:flex-start}:root[data-n] .tz .vk{flex:0 0 238px}:root[data-n] .tz .panel.wl>:not(.vk),:root[data-n] .tz.panel.wl>:not(.vk){flex:1 0 100%;width:0;min-width:100%}}
 /* --- Bestand: vier Zahlen --- */
 :root[data-n] .bst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--bd)}:root[data-n] .bst button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 18px;border-left:1px solid var(--bd);min-width:0}:root[data-n] .bst button:first-child{border-left:0;padding-left:0}:root[data-n] .bst b{font-size:30px;line-height:1;letter-spacing:-.02em}:root[data-n] .bst .z{color:var(--mu)}:root[data-n] .bst .z b{font-weight:400}:root[data-n] .bst .w b{color:var(--ba)}:root[data-n] .bst button:hover span{text-decoration:underline;text-underline-offset:3px}:root[data-n] .bst button:focus-visible{outline:3px solid var(--ac);outline-offset:-2px}
+/* --- Start: Rahmen der App, bis die Daten da sind (nur wenn auf diesem Gerät jemand angemeldet ist) --- */
+:root[data-n] #boot .bt-r,:root[data-n] #boot .bt-t,:root[data-n] #boot .skel{display:none}
+:root[data-n].in #boot{display:grid;place-items:stretch;text-align:left;padding:0;height:auto;min-height:100%;grid-template-columns:104px minmax(0,1fr)}:root[data-n].in #boot p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-n].in #boot .bt-r{display:block;background:var(--rail)}:root[data-n].in #boot .skel{display:block;padding:28px 36px}
+@media(max-width:760px){:root[data-n].in #boot{grid-template-columns:minmax(0,1fr);grid-template-rows:calc(56px + env(safe-area-inset-top,0px)) 1fr}:root[data-n].in #boot .skel{padding:16px}:root[data-n].in #boot .bt-t{display:block;position:fixed;inset:auto 0 0;height:calc(60px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1.5px solid var(--rule)}}
 /* --- Karten --- */
 :root[data-n] .panel.wl,:root[data-n] .vfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px 20px;align-items:start}:root[data-n] .panel.wl>:not(.vk){grid-column:1/-1}:root[data-n] .panel>.ph{border:0;padding:0}:root[data-n] .panel.wl>.ph{margin-bottom:-20px}:root[data-n] .panel.wl>h3.tloc,:root[data-n] .agenda.wl>h4{margin-bottom:-22px}
 :root[data-n] .vk,:root[data-n] .vs{--l:var(--l-ok)}:root[data-n] :is(.vk,.vs).st-late{--l:var(--l-late)}:root[data-n] :is(.vk,.vs).st-soon{--l:var(--l-soon)}:root[data-n] .vk{min-width:0;display:flex;flex-direction:column}

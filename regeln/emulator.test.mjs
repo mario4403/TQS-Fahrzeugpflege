@@ -27,6 +27,14 @@ test('erlaubt: großer Import in einem Schreibvorgang (Fahrzeug, 400 Maßnahmen,
   b.set(doc(db, T + '/log/imp'), { fin: 'IMP1', text: 'Import', by: 'Anna', at: '2026' });
   await assertSucceeds(b.commit());
 });
+test('erlaubt: 200 Maßnahmen in einem Paket erledigen (samt Historie) und Abfragen je Fahrzeug', async () => {
+  await env.clearFirestore(); await fill(); const T = 'autohaeuser/a';
+  await env.withSecurityRulesDisabled(async c => { const b = writeBatch(c.firestore()); for (let i = 0; i < 200; i++) b.set(doc(c.firestore(), `${T}/tasks/p-${i}`), { fin: 'P1', due: '2026-12-01', status: 'Offen', title: 'Laden' }); await b.commit(); });
+  const db = env.authenticatedContext(WER.anna.uid, WER.anna.token).firestore(), b = writeBatch(db);
+  for (let i = 0; i < 200; i++) { b.update(doc(db, `${T}/tasks/p-${i}`), { status: 'Erledigt', done: '2026-12-30', who: 'Anna' }); b.set(doc(collection(db, T + '/log')), { fin: 'P1', text: 'Erledigt', by: 'Anna', at: '2026' }); }
+  await assertSucceeds(b.commit());
+  for (const c of ['tasks', 'log']) { const s = await assertSucceeds(getDocs(query(collection(db, `${T}/${c}`), where('fin', '==', 'P1')))); assert.equal(s.size, 200); }
+});
 test('App und Regeln nennen denselben Entwickler-Hash', () => {
   const h = new Set(quelle.match(HASH) || []); if (!h.size) return; // Regeln mit Adresse im Klartext (nur lokal)
   const app = readFileSync(new URL('../js/konto.js', import.meta.url), 'utf8');

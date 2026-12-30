@@ -16,12 +16,12 @@ async function isDevMail(e){try{return(await sha256((e||'').trim().toLowerCase()
 /* 'dev' = Entwickler · {id,name,domain} = Autohaus · 'legacy' = erstes Autohaus, Daten noch nicht übernommen · null = kein Firmenkonto */
 async function tenantOf(e){if(await isDevMail(e))return'dev';const d=domOf(e);if(!d||!rootDb)return null;const key='tqsTen:'+d;
  /* Vom Admin hinzugefügte Adresse (auch fremde Domain): invites/{email} → {tid,name} – hat Vorrang vor der Domain */
- const mail=(e||'').trim().toLowerCase(),ik='tqsInv:'+mail;
+ const mail=(e||'').trim().toLowerCase(),ik='tqsInv:'+mail,dP=rootDb.doc('domains/'+d).get();dP.catch(()=>{}); /* beide Fragen gleichzeitig stellen */
  try{const iv=await rootDb.doc('invites/'+mail).get();if(iv.exists&&iv.data().tid){const t={id:iv.data().tid,name:iv.data().name||'',domain:d,invited:true};
   /* Gehört die Domain einem anderen Autohaus, zieht die Einladung nicht von selbst (siehe homeTenant) */
-  const dm=await rootDb.doc('domains/'+d).get();if(dm.exists&&dm.data().tid&&dm.data().tid!==t.id)t.home={id:dm.data().tid,name:dm.data().name||'',domain:d};try{localStorage.setItem(ik,JSON.stringify(t))}catch(x){}return t}try{localStorage.removeItem(ik)}catch(x){}}
+  const dm=await dP;if(dm.exists&&dm.data().tid&&dm.data().tid!==t.id)t.home={id:dm.data().tid,name:dm.data().name||'',domain:d};try{localStorage.setItem(ik,JSON.stringify(t))}catch(x){}return t}try{localStorage.removeItem(ik)}catch(x){}}
  catch(err){let t=null;try{t=JSON.parse(localStorage.getItem(ik)||'null')}catch(x){}if(t)return t}
- try{const s=await rootDb.doc('domains/'+d).get();
+ try{const s=await dP;
   if(s.exists&&s.data().tid){const t={id:s.data().tid,name:s.data().name||'',domain:d};try{localStorage.setItem(key,JSON.stringify(t))}catch(x){}return t}
   try{localStorage.removeItem(key)}catch(x){}return d===LEGACY_DOM?'legacy':null}
  catch(err){console.warn('Autohaus nicht ermittelbar',err);let t=null;try{t=JSON.parse(localStorage.getItem(key)||'null')}catch(x){}return t||(d===LEGACY_DOM?'legacy':null)}}
@@ -29,7 +29,7 @@ async function tenantOf(e){if(await isDevMail(e))return'dev';const d=domOf(e);if
    Sie würden beim nächsten Anmelden dort Mitglied und trügen ihre Daten im fremden Bereich ein. Wer dort schon Mitglied ist, bleibt es. */
 async function homeTenant(u,t){if(!t||!t.home)return t;try{const s=await memRef(t,u.uid).get();return s.exists?t:t.home}catch(e){return e&&e.code==='permission-denied'?t.home:t}}
 /* Datenbank-Zugriff auf den Bereich eines Autohauses: db.collection('vehicles') → autohaeuser/{id}/vehicles */
-function scopedDb(base,pre){const w={collection:n=>base.collection(pre+'/'+n),doc:p=>base.doc(pre+'/'+p),__pre:pre};
+function scopedDb(base,pre){const w={collection:n=>base.collection(pre+'/'+n),doc:p=>base.doc(pre+'/'+p),batch:()=>base.batch(),__pre:pre};
  ['enablePersistence','enableNetwork','disableNetwork','waitForPendingWrites','terminate','clearPersistence'].forEach(m=>w[m]=(...a)=>base[m](...a));return w}
 function useTenant(t){TEN=t&&typeof t==='object'?t:null;db=TEN?scopedDb(rootDb,'autohaeuser/'+TEN.id):rootDb}
 /* Aktivierungscode je Autohaus: 6 Zeichen ohne verwechselbare (0/O, 1/I/L) */
@@ -103,7 +103,7 @@ async function logout(){if(DEMO)return endDemo();
  try{await Promise.race([rootDb.waitForPendingWrites(),new Promise((_,no)=>setTimeout(()=>no(new Error('pending')),4000))]);wipeOut=true}catch(e){wipeOut=false}
  return auth.signOut()}
 async function wipeLocal(txt,ok){try{sessionStorage.setItem('fzOut',JSON.stringify({t:txt,ok}))}catch(e){}
- try{for(const k of Object.keys(localStorage))if(/^tqs(Ten|Inv|Mem):/.test(k))localStorage.removeItem(k)}catch(e){}
+ try{for(const k of Object.keys(localStorage))if(/^tqs(Ten|Inv|Mem|Go):/.test(k))localStorage.removeItem(k)}catch(e){}
  try{await rootDb.terminate();await rootDb.clearPersistence()}catch(e){console.warn('Offline-Speicher nicht gelöscht',e&&e.code)}
  location.reload()}
 /* Hinweis nach dem Neuladen wieder anzeigen */
@@ -122,10 +122,12 @@ function localDb(){const st=new Map(),subs=new Set(),meta={fromCache:false,hasPe
    for(const [k,v] of Object.entries(d)){const ks=k.split('.');let t=o;ks.slice(0,-1).forEach(x=>{if(!t[x]||typeof t[x]!=='object')t[x]={};t=t[x]});t[ks[ks.length-1]]=cl(v)}st.set(p,o);queue()},
   delete:async()=>{st.delete(p);queue()},
   onSnapshot:(a,b)=>{const f=typeof a==='function'?a:b,g=()=>f(sd(p));subs.add(g);setTimeout(g);return()=>subs.delete(g)}});
- const list=c=>[...st.keys()].filter(k=>k.startsWith(c+'/')&&k.split('/').length===2).map(sd);
- const col=c=>({doc:id=>doc(c+'/'+(id||gid())),add:async d=>{const r=doc(c+'/'+gid());await r.set(d);return r},get:async()=>({docs:list(c)}),
-  onSnapshot:(a,b)=>{const f=typeof a==='function'?a:b,g=()=>f({docs:list(c),metadata:meta,docChanges:()=>[{}]});subs.add(g);setTimeout(g);return()=>subs.delete(g)}});
- const ok=async()=>{};return{doc,collection:col,enablePersistence:ok,enableNetwork:ok,disableNetwork:ok,waitForPendingWrites:ok,terminate:ok,clearPersistence:ok,__local:1}}
+ const list=(c,w)=>[...st.keys()].filter(k=>k.startsWith(c+'/')&&k.split('/').length===2&&w.every(([f,v])=>(st.get(k)||{})[f]===v)).map(sd);
+ const qy=(c,w)=>({where:(f,o,v)=>qy(c,[...w,[f,v]]),get:async()=>({docs:list(c,w)}),
+  onSnapshot:(a,b)=>{const f=typeof a==='function'?a:b,g=()=>f({docs:list(c,w),metadata:meta,docChanges:()=>[{}]});subs.add(g);setTimeout(g);return()=>subs.delete(g)}});
+ const col=c=>({...qy(c,[]),doc:id=>doc(c+'/'+(id||gid())),add:async d=>{const r=doc(c+'/'+gid());await r.set(d);return r}});
+ const batch=()=>{const L=[],w={commit:async()=>{for(const f of L)await f()}};for(const m of['set','update','delete'])w[m]=(r,...a)=>{L.push(()=>r[m](...a));return w};return w};
+ const ok=async()=>{};return{doc,collection:col,batch,enablePersistence:ok,enableNetwork:ok,disableNetwork:ok,waitForPendingWrites:ok,terminate:ok,clearPersistence:ok,__local:1}}
 const DEMO_SITE='Demo-Standort';
 async function startDemo(){if(S.acct)return;DEMO=true;db=localDb();await db.doc('settings/cfg').set({sites:[DEMO_SITE]});
  S.acct={email:'demo@beispiel.at',uid:'demo',name:'Demo'};S.site=DEMO_SITE;S.view='dash';S.pickSite=false;document.body.classList.add('demo');

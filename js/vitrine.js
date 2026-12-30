@@ -37,7 +37,7 @@ const selB=()=>S.selMode?'':`<button class="btn sm ib" onclick="selStart()" aria
 const dlH=(c,L)=>`<dl class="${c}">${L.map(([k,h])=>`<div><dt>${k}</dt><dd>${h}</dd></div>`).join('')}</dl>`;
 const firstVeh=()=>`<section class="panel first"><h3>Noch keine Fahrzeuge</h3><p>Lege das erste Fahrzeug an. Sein Pflegeplan entsteht automatisch.</p><button class="btn p" onclick="vehModal()">${IC.plus} Erstes Fahrzeug anlegen</button></section>`;
 /* Ladegerüst, solange noch keine Daten da sind */
-const skelH=()=>`<div class="skel" role="status"><span class="sr">Daten werden geladen</span><i class="s-h"></i><div class="s-g f">${'<div><i></i><i></i><i></i><i></i></div>'.repeat(7)}</div></div>`;
+const skelH=()=>`<div class="skel" role="status"><span class="sr">Daten werden geladen</span><i class="s-h"></i><i></i><div class="s-b"><i></i><i></i><i></i><i></i></div><div class="s-g">${'<div><i></i><i></i><i></i></div>'.repeat(8)}</div></div>`;
 
 /* ---------- Karte mit Aufgaben (Startseite, Rundgang, Kalender) ----------
    o.max: höchstens so viele Maßnahmen zeigen · o.big: über die ganze Breite (Handy) · o.spot: Text statt des Stellplatzes

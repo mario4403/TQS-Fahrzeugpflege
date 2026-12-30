@@ -10,7 +10,7 @@ function hofView(v){S.hofV=v;try{localStorage.setItem('tqsHofV',v)}catch(e){}ren
 const hofCar=v=>`<img class="hcar" src="${zeichURL('oben',bodyOf(v),carCol(v))}" alt="">`;
 
 /* Status je Fahrzeug: late (überfällig), soon (bis 7 Tage, gleiche Grenze wie vSt in vitrine.js), ok (geplant), none */
-function hofSt(fin){if(paused(veh(fin)))return{k:'none',o:[],p:1};const T=TD(),o=S.tasks.filter(t=>t.fin===fin&&t.status!=='Erledigt').sort((a,b)=>a.due<b.due?-1:1);
+function hofSt(fin){if(paused(veh(fin)))return{k:'none',o:[],p:1};const T=TD(),o=tasksOf(fin).filter(t=>t.status!=='Erledigt').sort((a,b)=>a.due<b.due?-1:1);
  if(!o.length)return{k:'none',o};if(o[0].due<T)return{k:'late',o};if(o[0].due<=addD(T,7))return{k:'soon',o};return{k:'ok',o}}
 const HOFL={late:'überfällig',soon:'in den nächsten 7 Tagen fällig',ok:'im Plan',none:'keine offene Maßnahme'};
 

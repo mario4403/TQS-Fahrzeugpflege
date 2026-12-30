@@ -52,14 +52,13 @@ async function saveManual(fin){const o=manualModal.opts[+$('mc').value],c=o[0],b
  $('mod').hidden=true;$('mb').innerHTML='';
  const n=pnum(val);if(lowV(c,n,veh(fin)))chargeAlert(c,n,fin);else{toast('Maßnahme hinzugefügt.');render()}}
 async function removeTasks(ids){const ts=ids.map(id=>S.tasks.find(t=>t._id===id)).filter(t=>t&&t.status!=='Erledigt');if(!ts.length)return;
- const now=new Date().toISOString(),done=[];
- await pool(ts.map(t=>async()=>{try{if(t.manual)await db.doc('tasks/'+t._id).delete();else await db.doc('tasks/'+t._id).update({removed:true,removedAt:now,removedBy:me()});done.push(t);log(t.fin,`Überfällige Maßnahme gelöscht: ${t.title} (geplant ${fmt(t.due)})`)}catch(e){}}),6);
+ const now=new Date().toISOString(),bad=await writeAll(ts.map(t=>[...(t.manual?['delete','tasks/'+t._id,undefined]:['update','tasks/'+t._id,{removed:true,removedAt:now,removedBy:me()}]),t.fin,`Überfällige Maßnahme gelöscht: ${t.title} (geplant ${fmt(t.due)})`])),done=ts.filter(t=>!bad.has('tasks/'+t._id));
  if(done.length<ts.length)toast('Löschen nicht möglich: keine Schreibrechte.');
  if(!done.length)return;
  toast(done.length===1?`„${done[0].title}“ gelöscht`:`${done.length} Maßnahmen gelöscht`,async()=>{
-  await pool(done.map(t=>async()=>{if(t.manual){const d={...t};delete d._id;await db.doc('tasks/'+t._id).set(d)}else await db.doc('tasks/'+t._id).update({removed:false,removedAt:'',removedBy:''});log(t.fin,`Löschen rückgängig gemacht: ${t.title}`)}),6);toast('Wiederhergestellt.')})}
+  await writeAll(done.map(t=>{const{_id,...d}=t;return[...(t.manual?['set','tasks/'+_id,d]:['update','tasks/'+_id,{removed:false,removedAt:'',removedBy:''}]),t.fin,`Löschen rückgängig gemacht: ${t.title}`]}));toast('Wiederhergestellt.')})}
 async function restoreTasks(ids){const ts=ids.map(id=>(S.taskAll||[]).find(t=>t._id===id)).filter(t=>t&&t.removed);if(!ts.length)return;
- await pool(ts.map(t=>async()=>{try{await db.doc('tasks/'+t._id).update({removed:false,removedAt:'',removedBy:''});log(t.fin,`Gelöschte Maßnahme wiederhergestellt: ${t.title}`)}catch(e){}}),6);
+ const bad=await writeAll(ts.map(t=>['update','tasks/'+t._id,{removed:false,removedAt:'',removedBy:''},t.fin,`Gelöschte Maßnahme wiederhergestellt: ${t.title}`]));if(bad.size===ts.length)return toast('Wiederherstellen nicht möglich: keine Schreibrechte.');
  const fins=[...new Set(ts.map(t=>t.fin))];for(const f of fins){const v=veh(f);if(v.fin)await sync(v)}
  toast(ts.length===1?`„${ts[0].title}“ wiederhergestellt`:`${ts.length} Maßnahmen wiederhergestellt`)}
 async function delManual(id){const t=S.tasks.find(x=>x._id===id);if(!t||!t.manual)return;if(!confirm('Diese eigene Maßnahme wirklich löschen?'))return;
@@ -477,20 +476,20 @@ function spotModal(fin){const v=veh(fin);if(!v.fin)return;
 async function saveSpot(fin){const v=veh(fin),loc='',spot=$('sps').value.trim();if(spot===place(v)&&!v.loc)return closeM();
  busy('spsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update({loc,spot,site:siteOf(v)})}catch(e){busy('spsv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
  log(fin,`Umgeparkt: ${place(v)||'–'} → ${spot||'–'}`);v.site=siteOf(v);v.loc=loc;v.spot=spot;closeM();toast('Stellplatz gespeichert.')}
-function delVehModal(fin){const v=veh(fin);if(!v.fin||!v.archived)return;const key=fin.slice(-6),n=RAW.tasks.filter(t=>t.fin===fin).length,np=RAW.prob.filter(p=>p.fin===fin).length,nl=RAW.log.filter(l=>l.fin===fin).length;
+function delVehModal(fin){const v=veh(fin);if(!v.fin||!v.archived)return;const key=fin.slice(-6),n=RAW.tasks.filter(t=>t.fin===fin).length,np=RAW.prob.filter(p=>p.fin===fin).length;
  modal(`<header><div style="flex:1"><h3>Fahrzeug endgültig löschen</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><p class="msg err" style="display:block">Das kann <b>nicht rückgängig</b> gemacht werden.</p>
- <p>Gelöscht werden das Fahrzeug, ${n} ${n===1?'Pflegetermin':'Pflegetermine'} (inkl. Batterie-Messwerte), ${np} ${np===1?'Problemmeldung':'Problemmeldungen'}, ${nl} ${nl===1?'Historien-Eintrag':'Historien-Einträge'}${v.photo?' und das Foto':''}. Ein PDF-Protokoll danach ist nicht mehr möglich – lade es vorher herunter, falls du es brauchst.</p>
+ <p>Gelöscht werden das Fahrzeug, ${n} ${n===1?'Pflegetermin':'Pflegetermine'} (inkl. Batterie-Messwerte), ${np} ${np===1?'Problemmeldung':'Problemmeldungen'}${v.photo?' und das Foto':''}. Die Historie bleibt als Nachweis gespeichert. Ein PDF-Protokoll danach ist nicht mehr möglich – lade es vorher herunter, falls du es brauchst.</p>
  <div><button class="btn sm" onclick="pdfProtokoll('${fin}')">${IC.pdf} PDF-Protokoll vorher sichern</button></div>
  <label class="f" style="margin-top:14px"><span>Zum Bestätigen die letzten 6 Zeichen der FIN eingeben: <b class="mono">${key}</b></span><input id="dvk" autocomplete="off" autocapitalize="characters" class="mono"></label><p class="msg err" id="dverr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn" style="background:#c62828;border-color:#c62828;color:#fff" id="dvsv" disabled onclick="delVeh('${fin}')">Endgültig löschen</button></footer>`);
  setTimeout(()=>{const i=$('dvk');if(i){i.focus();i.oninput=()=>{$('dvsv').disabled=i.value.trim().toUpperCase()!==key}}},50)}
 async function delVeh(fin){const v=veh(fin);if(!v.fin||!v.archived)return;busy('dvsv',true,'Löschen …');
- const refs=[...RAW.tasks.filter(t=>t.fin===fin).map(t=>db.doc('tasks/'+t._id)),...RAW.prob.filter(p=>p.fin===fin).map(p=>db.doc('problems/'+p._id))];/* Historie bleibt erhalten (nur ergänzbar, nie löschbar) */log(fin,'Fahrzeug endgültig gelöscht: '+vname(v)+(v.plate?' · '+v.plate:''));
- try{await pool(refs.map(r=>()=>r.delete()),8);
+ const ops=[...RAW.tasks.filter(t=>t.fin===fin).map(t=>['delete','tasks/'+t._id]),...RAW.prob.filter(p=>p.fin===fin).map(p=>['delete','problems/'+p._id])];/* Historie bleibt erhalten (nur ergänzbar, nie löschbar) */log(fin,'Fahrzeug endgültig gelöscht: '+vname(v)+(v.plate?' · '+v.plate:''));
+ try{if((await writeAll(ops)).size)throw new Error('nicht alles gelöscht');
   await db.doc('photos/'+fin).delete().catch(()=>{});await db.doc('vehicles/'+fin).delete()}
  catch(e){console.error(e);busy('dvsv',false,'Endgültig löschen');return $('dverr').textContent='Löschen nicht möglich: keine Berechtigung (Firestore-Regeln) oder keine Verbindung.'}
- delete PHL[fin];$('mod').hidden=true;$('mb').innerHTML='';S.sel=null;S.view='list';render();toast('Fahrzeug und alle zugehörigen Daten gelöscht.')}
+ delete PHL[fin];$('mod').hidden=true;$('mb').innerHTML='';S.sel=null;S.view='veh_l';render();toast('Fahrzeug gelöscht.')}
 async function archive(fin){const v=veh(fin);if(v.archived&&vFree()<1)return limitModal('Das Fahrzeug kann erst wieder aktiviert werden, wenn ein Platz frei ist.');v.archived=!v.archived;await db.doc('vehicles/'+fin).update({archived:v.archived});log(fin,v.archived?'Archiviert':'Reaktiviert');await sync(v);toast(v.archived?'Archiviert. Offene Termine wurden entfernt.':'Reaktiviert. Pflegeplan neu erstellt.')}
 
 /* Verwendung: höchstens eine Option */

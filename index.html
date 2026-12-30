@@ -20,10 +20,13 @@ if(self!==top){document.documentElement.style.display='none';try{top.location.hr
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>/* Erscheinungsbild vor dem ersten Zeichnen setzen (kein Aufflackern) */
-(function(){var t='auto';try{t=localStorage.getItem('tqs_theme')||'auto'}catch(e){}if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();</script>
-<script src="lib/firebase-10.12.2/firebase-app-compat.js"></script>
-<script src="lib/firebase-10.12.2/firebase-auth-compat.js"></script>
-<script src="lib/firebase-10.12.2/firebase-firestore-compat.js"></script>
+(function(){var h=document.documentElement,t='auto',in_=false;try{t=localStorage.getItem('tqs_theme')||'auto';in_=Object.keys(localStorage).some(function(k){return k.indexOf('tqsGo:')===0})}catch(e){}if(t==='light'||t==='dark')h.setAttribute('data-theme',t);
+ /* Auf diesem Gerät ist jemand angemeldet: gleich den Rahmen der App zeigen und die Verbindung zur Datenbank vorbereiten */
+ if(in_){h.classList.add('in');var l=document.createElement('link');l.rel='preconnect';l.href='https://firestore.googleapis.com';l.crossOrigin='';document.head.appendChild(l)}})();</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/red-hat-text.woff2">
+<script defer src="lib/firebase-10.12.2/firebase-app-compat.js"></script>
+<script defer src="lib/firebase-10.12.2/firebase-auth-compat.js"></script>
+<script defer src="lib/firebase-10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* Firebase-Zugangsdaten (nicht geheim, Zugriff wird durch die Firestore-Regeln geschützt) */
 const firebaseConfig = {
@@ -58,7 +61,7 @@ const APP_HOSTS=['mario4403.github.io','tqs-fahrzeugpflege.web.app','tqs-fahrzeu
  E(h.nav,o).style.background=h.bg;var m=E(h.mk,o);m.style.background=h.mc;m.style.borderRadius=h.rad;m.style.overflow='hidden';var a=document.createElement('div');a.style.cssText='width:100%;height:100%;will-change:transform';a.innerHTML=h.html;a.firstElementChild.style.cssText='display:block;width:100%;height:100%';m.appendChild(a);
  if(h.txt){var t=E(h.txt.r,o);t.textContent=h.txt.t;t.style.font=h.txt.f;t.style.color=h.txt.c;t.style.letterSpacing=h.txt.l;t.style.whiteSpace='nowrap'}
  document.body.appendChild(o);var n=a.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:h.v,iterations:Infinity});n.currentTime=((180+360/h.v*(Date.now()-h.t0-800))%360)/360*h.v;setTimeout(function(){o.remove()},16000)}catch(e){}})();</script>
-<div id="boot"><p>Wird geladen …</p></div>
+<div id="boot"><div class="bt-r"></div><div class="skel" aria-hidden="true"><i class="s-h"></i><i></i><div class="s-b"><i></i><i></i><i></i><i></i></div><div class="s-g"><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div></div></div><div class="bt-t"></div><p>Wird geladen …</p></div>
 
 <div id="sitepick" hidden></div>
 <div id="devhome" hidden></div>
@@ -123,22 +126,22 @@ const APP_HOSTS=['mario4403.github.io','tqs-fahrzeugpflege.web.app','tqs-fahrzeu
 <div id="offl" hidden><span class="dot"></span><span>Offline: Änderungen werden gespeichert und übertragen, sobald wieder Netz da ist.</span></div>
 
 <script>const APPV='71'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
-<script src="js/zeichnungen.js?v=71"></script>
-<script src="js/bewegung.js?v=71"></script>
-<script src="js/basis.js?v=71"></script>
-<script src="js/konto.js?v=71"></script>
-<script src="js/verwaltung.js?v=71"></script>
-<script src="js/fahrzeuge.js?v=71"></script>
-<script src="js/import.js?v=71"></script>
-<script src="js/pdf.js?v=71"></script>
-<script src="js/ansichten.js?v=71"></script>
-<script src="js/einstellungen.js?v=71"></script>
-<script src="js/scan.js?v=71"></script>
-<script src="js/hofplan.js?v=71"></script>
-<script src="js/schluessel.js?v=71"></script>
-<script src="js/arbeitsliste.js?v=71"></script>
-<script src="js/vitrine.js?v=71"></script>
-<script src="js/aktualisieren.js?v=71"></script>
-<script src="js/start.js?v=71"></script>
+<script defer src="js/zeichnungen.js?v=71"></script>
+<script defer src="js/bewegung.js?v=71"></script>
+<script defer src="js/basis.js?v=71"></script>
+<script defer src="js/konto.js?v=71"></script>
+<script defer src="js/verwaltung.js?v=71"></script>
+<script defer src="js/fahrzeuge.js?v=71"></script>
+<script defer src="js/import.js?v=71"></script>
+<script defer src="js/pdf.js?v=71"></script>
+<script defer src="js/ansichten.js?v=71"></script>
+<script defer src="js/einstellungen.js?v=71"></script>
+<script defer src="js/scan.js?v=71"></script>
+<script defer src="js/hofplan.js?v=71"></script>
+<script defer src="js/schluessel.js?v=71"></script>
+<script defer src="js/arbeitsliste.js?v=71"></script>
+<script defer src="js/vitrine.js?v=71"></script>
+<script defer src="js/aktualisieren.js?v=71"></script>
+<script defer src="js/start.js?v=71"></script>
 </body>
 </html>
