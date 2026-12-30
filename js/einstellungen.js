@@ -72,7 +72,7 @@ function sdBarHtml(){const d=sdDirty();return`<div id="sdbar" class="sdbar${d?' 
  <button class="btn" onclick="sdReset()" ${d?'':'disabled'}>Zurücksetzen</button><button class="btn p" id="sdsave" onclick="sdSave()" ${d?'':'disabled'}>Speichern</button></div>`}
 function sdCfg(p,quiet){S.sd=S.sd||{};S.sd.cfg={...(S.sd.cfg||{}),...p};sdClean();quiet?sdBar():render()}
 function sdRem(p,quiet){S.sd=S.sd||{};S.sd.rem={...(S.sd.rem||{}),...p};sdClean();quiet?sdBar():render()}
-function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#ffffff':'#132029'}
+function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
 function sdTheme(t){S.sd=S.sd||{};S.sd.theme=t;applyTheme(t);sdClean();render()}
 function sdReset(){if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;render();toast('Änderungen verworfen.')}
 async function sdSave(){const d=S.sd;if(!d)return;if(d.cfg&&Object.keys(d.cfg).length&&needAdmin())return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8],tireM:[0,8]};
@@ -99,10 +99,7 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  <div class="tabs set-tabs" role="tablist">${SETT.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" class="${tab===t[0]?'on':''}" onclick="S.setTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${G('allg',`<section class="panel" style="max-width:640px"><div class="ph"><h3>Erscheinungsbild</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
  <div class="th-seg" role="radiogroup" aria-label="Erscheinungsbild">${[['light','☀︎ Hell'],['dark','☾ Dunkel'],['auto','Automatisch']].map(o=>`<button role="radio" aria-checked="${th===o[0]}" class="${th===o[0]?'on':''}" onclick="sdTheme('${o[0]}')">${o[1]}</button>`).join('')}</div>
- <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser. Die Vorschau ist sofort sichtbar, übernommen wird sie mit „Speichern“.</span>
- <b style="margin-top:6px">Design</b>
- <div class="th-seg skseg" role="radiogroup" aria-label="Design">${SKINS.map(o=>`<button role="radio" aria-checked="${getSkin()===o[0]}" class="${getSkin()===o[0]?'on':''}" onclick="setSkin('${o[0]}')">${skinPic(o[0])}<span>${o[1]}</span></button>`).join('')}</div>
- <span class="hint">Das Design wechselt sofort und gilt nur für dieses Gerät. Daten und Funktionen bleiben in allen Designs gleich.</span>${dswOpt()}</div></section>
+ <span class="hint">„Automatisch“ folgt der Einstellung deines Geräts. Die Auswahl gilt für dieses Gerät und diesen Browser. Die Vorschau ist sofort sichtbar, übernommen wird sie mit „Speichern“.</span></div></section>
  ${appPanel()}
  ${TEN&&canTeam()?`<section class="panel" style="max-width:640px"><div class="ph"><h3>Einrichtung</h3>${S.cfg.onboarded?'<span class="pill s-ok">abgeschlossen</span>':''}</div><div class="pb" style="display:flex;flex-direction:column;gap:10px"><p class="hint" style="margin:0">Der Assistent führt durch Standorte, Marken, Kollegen einladen und die ersten Fahrzeuge.</p><div><button class="btn" onclick="obStart()">Einrichtung starten</button></div></div></section>
  <section class="panel" style="max-width:640px"><div class="ph"><h3>Datenexport</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">
@@ -134,8 +131,6 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  </div></section>
 `)}
  ${sdBarHtml()}`}
-async function setUsedDef(on){if(needAdmin())return;try{await db.doc('settings/cfg').set({usedDef:on},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
- S.cfg={...S.cfg,usedDef:on};log('',`Gebrauchtwagen-Vorauswahl ${on?'eingeschaltet':'ausgeschaltet'}`);render();toast(on?'Neue Fahrzeuge sind jetzt als Gebrauchtwagen vorausgewählt.':'Neue Fahrzeuge werden wieder als Neuwagen angelegt.')}
 /* ---------- Erinnerungs-E-Mails ----------
    Gespeichert in settings/reminders → r.<Benutzer-ID>. Verschickt werden sie von einem GitHub-Actions-Zeitplan
    (tools/reminder), der stündlich prüft, wem heute noch keine E-Mail geschickt wurde. Standard: aus. */
@@ -165,8 +160,6 @@ async function saveRem(p,quiet){const u=S.acct&&S.acct.uid;if(!u)return;const cu
  try{await db.doc('settings/reminders').set({r:{[u]:d}},{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
  S.rem=S.rem||{};S.rem.r=S.rem.r||{};S.rem.r[u]={...(S.rem.r[u]||{}),...d};render();
  if('on' in p&&!quiet)toast(p.on?'Erinnerungs-E-Mails eingeschaltet.':'Erinnerungs-E-Mails ausgeschaltet.')}
-async function saveRemForm(){const em=$('rem-mail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Bitte eine gültige E-Mail-Adresse eingeben.');
- await saveRem({email:em,site:$('rem-site').value,hour:+$('rem-hour').value,overdue:$('rem-od').checked,empty:$('rem-empty').checked});toast('Gespeichert.')}
 function mailPreview(){const m=myRem(),l=mailToday({site:$('rem-site')?$('rem-site').value:m.site,overdue:$('rem-od')?$('rem-od').checked:m.overdue}),T=TD(),late=l.filter(x=>x.t.due<T).length;
  let last=null,rows='';l.forEach(({t,v})=>{const loc=siteOf(v)+(placeZone(v)?' · '+placeZone(v):'');if(loc!==last){rows+=`<tr><td colspan="4" class="mp-loc">${IC.pin} ${E(loc)}</td></tr>`;last=loc}
   rows+=`<tr><td class="mono">${E(placeSplit(place(v)).r||place(v))||'–'}</td><td><b>${vname(v)}${vrole(v)}</b><br><span class="mono muted">${E(v.fin)}</span></td><td>${E(t.title)}</td><td>${t.due<T?`<span class="pill s-ba">${rel(t.due)}</span>`:'heute'}</td></tr>`});
@@ -188,17 +181,4 @@ function appPanel(){let body;
  else body=`<ol class="steps"><li>Diese Seite in <b>Chrome</b> (Android) oder Edge öffnen.</li><li>Oben rechts auf das <b>Drei-Punkte-Menü</b> tippen.</li><li><b>„App installieren“</b> bzw. „Zum Startbildschirm hinzufügen“ wählen.</li></ol><span class="hint">Am Computer: in Chrome/Edge rechts in der Adressleiste auf das Installieren-Symbol klicken.</span>`;
  return`<section class="panel" style="max-width:640px"><div class="ph"><h3>App auf dem Handy</h3></div><div class="pb" style="display:flex;flex-direction:column;gap:10px">${body}</div></section>`}
 async function installApp(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()}
-const SKINS=[['klassisch','Klassisch'],['pruef','Prüfstand (Test)'],['vitrine','Vitrine (Test)'],['wegweiser','Wegweiser (Test)'],['armatur','Armaturen&shy;brett (Test)']];
-/* Farbe der Statusleiste am Handy, passend zu Design und Erscheinungsbild */
-function metaCol(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=sk('meta')?sk('meta')():getTheme()==='light'?'#ffffff':'#132029'}
-function getSkin(){try{const k=localStorage.getItem('tqs_skin')||'klassisch';return SKINS.some(o=>o[0]===k)?k:'klassisch'}catch(e){return'klassisch'}}
-/* Umschalter zum Vergleichen (js/designwahl.js) ein- und ausblenden */
-const dswOpt=()=>`<button class="toggle ${dswOn()?'on':''}" onclick="dswSet(${dswOn()?0:1})" aria-pressed="${dswOn()}"><span class="sw-t"></span><span><b>Designs A, B, C vergleichen ${dswOn()?'an':'aus'}</b><small>Zeigt unten rechts auf jeder Seite einen kleinen Umschalter, nur auf diesem Gerät</small></span></button>`;
-function setSkin(k,quiet){if(!SKINS.some(o=>o[0]===k))k='klassisch';try{localStorage.setItem('tqs_skin',k)}catch(e){}const r=document.documentElement;
- if(k==='klassisch')r.removeAttribute('data-skin');else r.setAttribute('data-skin',k);r.toggleAttribute('data-n',HSK());skCss();metaCol();
- skForce=true;try{render()}finally{skForce=false}if(!quiet)toast(k==='klassisch'?'Klassisches Design aktiv.':`Design „${SKINS.find(o=>o[0]===k)[1].replace('&shy;','')}“ aktiv. Zurück mit „Klassisch“.`)}
 function getTheme(){try{return localStorage.getItem('tqs_theme')||'auto'}catch(e){return'auto'}}
-function setTheme(t){try{localStorage.setItem('tqs_theme',t)}catch(e){}
- if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);metaCol();render()}
-async function saveCfg(){if(needAdmin())return;const c={wk:+$('s_wk').value||42,v12:+$('s_v12').value||12.5,hv:+$('s_hv').value||25,tire:+$('s_tire').value||3.5,tireM:+$('s_tireM').value||2.3};try{await db.doc('settings/cfg').set(c,{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}S.cfg={...S.cfg,...c};for(const v of S.veh)await sync(v);toast('Gespeichert. Termine wurden neu berechnet.')}
-

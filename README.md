@@ -9,13 +9,8 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | Seitengerüst, Anmeldebildschirm, Firebase-Konfiguration, Versionsnummer, lädt CSS und JS |
-| `css/schriften.css` | Schriften, lokal ausgeliefert aus `fonts/` |
-| `css/app.css` | Gestaltung: Farben (hell/dunkel), Layout, Handy-Ansicht – Design „Klassisch“ |
-| `css/pruef.css` | Test-Design „Prüfstand“: Navigation oben, Signalgelb, Schrift Fira Sans (`fonts/fira-sans-*.woff`, SIL OFL), Kennzahlenleiste und Fahrzeugtabelle; nur aktiv mit `data-skin="pruef"` |
-| `css/neu.css` | Gemeinsames Gerüst der drei Test-Designs „Vitrine“, „Wegweiser“ und „Armaturenbrett“: Fenster, Formulare, Kalender, Hofplan, Pickerl, Auswertung, Einstellungen, Handy- und Druckregeln; nur aktiv mit `<html data-n>` |
-| `css/vitrine.css` | Test-Design „Vitrine“: großes Bild im Format der gespeicherten Fotos, darunter eine schmale Linie für die Lage. Schrift Red Hat Text (`fonts/red-hat-text*.woff2`, SIL OFL); nur aktiv mit `data-skin="vitrine"`. Farben und Größen stehen oben in der Datei |
-| `css/wegweiser.css` | Test-Design „Wegweiser“: Verkehrszeichen für die Lage, Ortstafeln für Stellplätze. Schrift Overpass (`fonts/overpass*.woff2`, SIL OFL); nur aktiv mit `data-skin="wegweiser"` |
-| `css/armatur.css` | Test-Design „Armaturenbrett“: Rundinstrumente, Tankuhr je Fahrzeug, Drucktasten. Schrift Jost (`fonts/jost*.woff2`, SIL OFL); nur aktiv mit `data-skin="armatur"` |
+| `css/app.css` | Aufbau: Raster, Bauteile, Handy-Ansicht |
+| `css/vitrine.css` | Aussehen: Farben (hell/dunkel) und Größen oben in der Datei, danach alle Bauteile. Jede Regel beginnt mit `:root[data-n]`, damit sie über den Regeln aus `app.css` steht. Schrift Red Hat Text, lokal ausgeliefert (`fonts/red-hat-text*.woff2`, SIL OFL) |
 | `js/zeichnungen.js` | Fahrzeugzeichnungen für Autos ohne Foto: `ZEICHNUNG.seite(form, farbe)` und `ZEICHNUNG.oben(form, farbe)`; muss vor `basis.js` geladen werden |
 | `js/basis.js` | Helfer, Symbole, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
 | `js/konto.js` | Anmeldung, Autohäuser, Demo, Sitzung, Abos, Fehlerberichte, Auswertung, Ersteinrichtung |
@@ -23,17 +18,13 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/fahrzeuge.js` | Maßnahmen- und Fahrzeug-Dialoge, Fotos, FIN-Auswertung, Erhaltungsladung |
 | `js/import.js` | Import von Fahrzeuglisten (Excel, CSV, PDF) inklusive früherer Maßnahmen |
 | `js/pdf.js` | Pflegeprotokoll als PDF |
-| `js/ansichten.js` | Dashboard, Fahrzeugliste, Fahrzeugansicht, Kalender, Probleme, Pickerl |
+| `js/ansichten.js` | Fahrzeugansicht mit Reitern, Kalender, Notizen, Probleme, Pickerl |
 | `js/einstellungen.js` | Impressum, Datenschutzerklärung, Einstellungen, Erinnerungs-E-Mails |
 | `js/scan.js` | FIN scannen und suchen |
 | `js/hofplan.js` | Hofplan: Stellplätze als Karte (Gruppen aus dem Namen, z. B. „GW Platz“ oder „Halle 2 · 14“), Umschalter „Fotos“ und „Draufsicht“ (je Gerät gemerkt, `tqsHofV`), Lage als Linie wie in der Liste, Rundgang-Route, Umparken per Antippen oder Ziehen. Farben: `--hf…`, `--l-late`, `--l-soon`, `--l-ok` |
 | `js/schluessel.js` | Reiter „Schlüssel“ in der Fahrzeugansicht: ein Schlüssel-Standort je Fahrzeug (Feld `keyLoc`) |
-| `js/arbeitsliste.js` | Gemeinsame Arbeitszeile, Startseite, Rundgang und Fahrzeugkopf aller neueren Designs |
-| `js/designs.js` | Gerüst für mehrere Designs: Verzeichnis `SK`, in dem jedes Design seine eigenen Ansichten einträgt, dazu gemeinsame Bausteine (Lage eines Fahrzeugs, Eckdaten, Sortieren, Menü, Ladegerüst, Vorschaubilder) |
-| `js/vitrine.js` | Design „Vitrine“: Fahrzeugkarten mit Bild, Lage-Linie und Kamera-Knopf für Startseite, Rundgang, Liste und Fahrzeugakte |
-| `js/wegweiser.js` | Design „Wegweiser“: Schilder je Lage, Startseite in drei Spalten, Liste nach Lage gruppiert |
-| `js/armatur.js` | Design „Armaturenbrett“: Rundinstrument, Tankuhr, Kilometerzähler für die Standzeit |
-| `js/designwahl.js` | Umschalter A/B/C zum Vergleichen, nur zum Testen (Anleitung zum Entfernen steht oben in der Datei) |
+| `js/arbeitsliste.js` | Rundgang und Kalenderwoche: Fahrzeuge mit ihren offenen Maßnahmen, Fälligkeitstexte |
+| `js/vitrine.js` | Startseite, Fahrzeugkarten mit Bild und Lage-Linie, Fahrzeugliste, Kopf der Fahrzeugakte, Ladegerüst |
 | `js/aktualisieren.js` | Animation beim Aktualisieren über das Logo (Logo → Punkt → drehender Pfeil → Logo), läuft über das Neuladen hinweg weiter |
 | `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
 | `sw.js` | Service Worker: Offline-Betrieb und Updates |

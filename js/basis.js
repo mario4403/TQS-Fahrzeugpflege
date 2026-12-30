@@ -45,6 +45,8 @@ const addM=(s,n)=>{const d=new Date(s+'T12:00:00'),day=d.getDate();d.setDate(1);
 const fmt=s=>s?s.split('-').reverse().join('.'):'–';
 const dDiff=s=>Math.round((new Date(s+'T12:00:00')-new Date(TD()+'T12:00:00'))/864e5);
 const rel=s=>{const n=dDiff(s);return n===0?'heute':n===1?'morgen':n===-1?'seit gestern':n<0?`seit ${-n} Tagen`:`in ${n} Tagen`};
+/* Sortieren wie im Wörterbuch, Zahlen nach ihrem Wert: A2 vor A10 */
+const NAT=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
 const nf=(n,d)=>Number(n).toLocaleString('de-AT',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
 const pnum=s=>{const n=parseFloat(String(s==null?'':s).replace(',','.'));return isNaN(n)?null:n};
 const $=id=>document.getElementById(id);
@@ -187,7 +189,6 @@ const roleL=v=>v&&ROLES[v.role]?ROLES[v.role][1]+(ROLES[v.role][0]!==ROLES[v.rol
 const artL=v=>v&&v.used?'Gebrauchtwagen':'Neuwagen';
 /* Übergabe (nur Neuwagen): hand 'done' | 'open' | '' (nicht erfasst), handAt = Datum der Übergabe */
 const handTxt=v=>v.used?'–':v.hand==='done'?'erledigt'+(v.handAt?' am '+fmt(v.handAt):''):v.hand==='open'?'ausständig':'nicht erfasst';
-const handPill=v=>v.used?'<span class="f-dash">–</span>':v.hand==='done'?`<span class="pill s-ok">erledigt${v.handAt?' '+fmt(v.handAt).slice(0,6):''}</span>`:v.hand==='open'?'<span class="pill s-wa">ausständig</span>':'<span class="muted">nicht erfasst</span>';
 /* Erhaltungsladung im Protokoll: Zeiträume am Ladegerät mit konstant 12,76 V (laufender Zeitraum bis heute) */
 const CHG_V=12.76;
 function chgPeriods(v){const T=TD();return okDeliv(v.deliv)?chgIvs(v).filter(([a])=>a<=T).map(([a,b])=>({a,b:b>T?T:b,open:b>T})):[]}
@@ -264,8 +265,7 @@ function placeSplit(s){s=String(s||'').trim();if(!s)return{z:'',r:'',dot:0};cons
  const m=s.match(/^(.*?)(\d{1,3})$/);if(m)return{z:m[1].replace(/[\s\-–,:/#]+$/,'').trim(),r:s,dot:0};return{z:s,r:'',dot:0}}
 const placeZone=v=>placeSplit(place(v)).z;
 const vname=v=>`${E(v.brand)} ${E(v.model)}`.trim()||'Fahrzeug';
-const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>!!SKN(),HSK=()=>['vitrine','wegweiser','armatur'].includes(SKN()),
-activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived&&!paused(v)).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
+const activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived&&!paused(v)).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
 const log=(fin,text)=>db.collection('log').add({fin,text,by:me(),at:new Date().toISOString()}).catch(()=>{});
 /* Messwerte: 12V-Spannung, HV-Ladezustand, Reifendruck.
    Beim Reifendruck gibt es zwei Untergrenzen: stehende Fahrzeuge (tire) und SEF/VFW, die laufend gefahren werden (tireM). */

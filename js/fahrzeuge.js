@@ -445,26 +445,11 @@ function handInline(v){const T=TD(),fin=v.fin;
  <p class="msg err" id="hme"></p>
  <div class="ce-b"><button class="btn sm" onclick="handCancel()">Abbrechen</button><button class="btn sm p" id="hms" onclick="saveHand('${fin}')">Speichern</button></div></div>`}
 function handCancel(){S.handEdit=null;render()}
-function handModal(fin){const v=veh(fin);if(!v.fin)return;const T=TD(),d=v.hand==='done';
- modal(`<header><div style="flex:1"><h3>Übergabe</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
- <div class="sb"><div class="th-seg rsegs" role="radiogroup" aria-label="Übergabe">
-  <label class="rseg"><input type="radio" name="hmo" id="hmd" checked onchange="$('hmdt').hidden=!this.checked"><span>Erledigt</span></label>
-  <label class="rseg"><input type="radio" name="hmo" id="hmo" onchange="$('hmdt').hidden=this.checked"><span>Ausständig</span></label></div>
- <label class="f" id="hmdt">Übergabe erledigt am<input type="date" id="hmdate" value="${v.handAt||T}" min="2000-01-01" max="${T}"></label>
- <p class="msg err" id="hme"></p></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="hms" onclick="saveHand('${fin}')">Speichern</button></footer>`)}
 async function saveHand(fin){const v=veh(fin);if(!v.fin)return;const dn=$('hmd').checked,dt=$('hmdate').value;
  if(dn&&!(okDeliv(dt)&&dt<=TD()))return $('hme').textContent='Bitte ein gültiges Datum bis heute wählen.';
- const upd={hand:dn?'done':'open',handAt:dn?dt:''};if(upd.hand===v.hand&&upd.handAt===(v.handAt||'')){S.handEdit=null;return $('mod').hidden?render():closeM()}
+ const upd={hand:dn?'done':'open',handAt:dn?dt:''};if(upd.hand===v.hand&&upd.handAt===(v.handAt||''))return handCancel();
  busy('hms',true,'Speichern …');try{await db.doc('vehicles/'+fin).update(upd)}catch(e){busy('hms',false,'Erneut versuchen');return $('hme').textContent='Speichern nicht möglich: keine Schreibrechte.'}
- Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,dn?`Übergabe erledigt am ${fmt(dt)}`:'Übergabe ausständig');S.handEdit=null;if(!$('mod').hidden)closeM();render();toast(dn?`Übergabe erledigt am ${fmt(dt)}.`:'Übergabe als ausständig markiert.')}
-function chgModal(fin){const v=veh(fin);if(!v.fin)return;const T=TD(),wk=Math.round((+S.cfg.wk||42)/7),on=!!v.chg,last=(v.chgIv||[]).slice(-1)[0];
- const min=on?(v.chgOn||v.deliv||''):((last&&last.b)||v.deliv||'');
- modal(`<header><div style="flex:1"><h3>${on?'Erhaltungsladung beenden':'Erhaltungsladung einschalten'}</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
- <div class="sb"><p style="margin:0">${on?`Wurde das Ladegerät abgesteckt? Ab dem gewählten Tag plant die App die 12V-Batterie wieder alle <b>${wk} Wochen</b> ein.`:`Ab dem gewählten Tag hängt die 12V-Batterie dauerhaft an einem Ladegerät, z. B. im Schauraum. Offene 12V-Ladetermine ab diesem Tag entfallen.`}</p>
- <label class="f">${on?'Ladegerät abgesteckt am':'Ladegerät angesteckt am'}<input type="date" id="chgd" value="${T}" ${min&&okDeliv(min)?`min="${min}"`:''} max="${T}"></label>
- ${on?`<span class="hint">Erster 12V-Termin danach: ${wk} Wochen nach diesem Tag.</span>`:''}<p class="msg err" id="chge"></p></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="chgs" onclick="saveChg('${fin}')">${on?'Erhaltungsladung beenden':'Einschalten'}</button></footer>`)}
+ Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,dn?`Übergabe erledigt am ${fmt(dt)}`:'Übergabe ausständig');S.handEdit=null;render();toast(dn?`Übergabe erledigt am ${fmt(dt)}.`:'Übergabe als ausständig markiert.')}
 async function saveChg(fin){const v=veh(fin);if(!v.fin)return;const d=$('chgd').value,T=TD(),wk=Math.round((+S.cfg.wk||42)/7),err=t=>{$('chge').textContent=t};
  if(!okDeliv(d)||d>T)return err('Bitte ein gültiges Datum bis heute wählen.');
  let upd,txt;
@@ -473,7 +458,7 @@ async function saveChg(fin){const v=veh(fin);if(!v.fin)return;const d=$('chgd').
  else{const l=(v.chgIv||[]).slice(-1)[0];if(l&&d<l.b)return err(`Das Datum darf nicht vor dem letzten Abstecken (${fmt(l.b)}) liegen.`);
   upd={chg:true,chgOn:d};txt=`Erhaltungsladung eingeschaltet am ${fmt(d)}: keine 12V-Ladetermine`}
  busy('chgs',true,'Speichern …');try{await db.doc('vehicles/'+fin).update(upd)}catch(e){busy('chgs',false,'Erneut versuchen');return err('Speichern nicht möglich: keine Schreibrechte.')}
- Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,txt);S.chgEdit=null;S.chgDate='';if(!$('mod').hidden)closeM();render();const r=await sync(v);toast(`${txt} · 12V-Termine angepasst (+${r.add} / −${r.del})`)}
+ Object.assign(v,upd);const r0=RAW.veh.find(x=>x.fin===fin);if(r0&&r0!==v)Object.assign(r0,upd);log(fin,txt);S.chgEdit=null;S.chgDate='';render();const r=await sync(v);toast(`${txt} · 12V-Termine angepasst (+${r.add} / −${r.del})`)}
 function kmModal(fin){const v=veh(fin);if(!v.fin)return;
  modal(`<header><div style="flex:1"><h3>Kilometerstand</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Aktueller Kilometerstand<input id="kmv" inputmode="numeric" autocomplete="off" value="${hasKm(v)?kmFmt(v.km):''}" placeholder="z. B. 12.500" onkeydown="if(event.key==='Enter')saveKm('${fin}')"></label>

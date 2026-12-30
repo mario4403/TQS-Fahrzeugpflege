@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { start, GIFT, pruefen } from './hilfe.mjs';
 
 const VIEWS = ['dash', 'tour', 'hof', 'cal', 'veh_l', 'notes', 'pk', 'prob', 'set'];
-const SKINS = ['klassisch', 'pruef', 'vitrine', 'wegweiser', 'armatur'];
 /* füllt die lokale Demo-Datenbank; w = Wert für jedes Feld */
 async function fill(page, w, extra = {}) {
   await page.evaluate(() => startDemo()); await page.waitForTimeout(500);
@@ -22,23 +21,20 @@ async function fill(page, w, extra = {}) {
     await db.doc('settings/cfg').set({ sites: [DEMO_SITE], brandsCustom: [w], wk: w, v12: w, hv: w, tire: w, hofLay: { [String(w).replace(/\//g, '')]: { c: w, r: w } } });
   }, { w, extra }); await page.waitForTimeout(400);
 }
-const see = async (page, sk, view, prep) => page.evaluate(({ sk, view, prep }) => { try { if (sk === 'klassisch') document.documentElement.removeAttribute('data-skin'); else document.documentElement.setAttribute('data-skin', sk);
-  document.documentElement.toggleAttribute('data-n', ['vitrine', 'wegweiser', 'armatur'].includes(sk)); $('mod').hidden = true; $('alrt').hidden = true; S.view = view; Object.assign(S, prep || {}); render(); return ''; } catch (e) { return view + '/' + sk + ': ' + e.message; } }, { sk, view, prep });
+const see = async (page, view, prep) => page.evaluate(({ view, prep }) => { try { $('mod').hidden = true; $('alrt').hidden = true; S.view = view; Object.assign(S, prep || {}); render(); return ''; } catch (e) { return view + ': ' + e.message; } }, { view, prep });
 
 for (const mobile of [false, true]) test(`Feindlicher Text in allen Feldern wird nirgends ausgeführt (${mobile ? 'Handy' : 'Desktop'})`, async () => {
   const a = await start({ mobile }); try { await fill(a.page, GIFT); const bad = [], err = [];
-    for (const sk of SKINS) {
-      for (const v of VIEWS) { const e = await see(a.page, sk, v, v === 'set' ? { setTab: 'plan' } : {}); if (e) err.push(e); bad.push(...(await pruefen(a.page)).map(x => `${sk}/${v}: ${x}`)); }
-      for (const tab of ['plan', 'batt', 'data', 'pk', 'prob', 'notes', 'log', 'key']) { const e = await see(a.page, sk, 'veh', { sel: 'WVWZZZCDZTW000001', tab }); if (e) err.push(e + ' ' + tab); bad.push(...(await pruefen(a.page)).map(x => `${sk}/veh/${tab}: ${x}`)); }
-      for (const f of ['taskModal("a1")', 'taskModal("a2")', 'vehModal("WVWZZZCDZTW000001")', 'noteEdit("n1")', 'mailPreview()', 'siteRenModal(0)']) { await a.page.evaluate(x => { try { eval(x); } catch {} }, f); bad.push(...(await pruefen(a.page)).map(x => `${sk}/${f}: ${x}`)); }
-    }
+    for (const v of VIEWS) { const e = await see(a.page, v, v === 'set' ? { setTab: 'plan' } : {}); if (e) err.push(e); bad.push(...(await pruefen(a.page)).map(x => `${v}: ${x}`)); }
+    for (const tab of ['plan', 'batt', 'data', 'pk', 'prob', 'notes', 'log', 'key']) { const e = await see(a.page, 'veh', { sel: 'WVWZZZCDZTW000001', tab }); if (e) err.push(e + ' ' + tab); bad.push(...(await pruefen(a.page)).map(x => `veh/${tab}: ${x}`)); }
+    for (const f of ['taskModal("a1")', 'taskModal("a2")', 'vehModal("WVWZZZCDZTW000001")', 'noteEdit("n1")', 'mailPreview()', 'siteRenModal(0)']) { await a.page.evaluate(x => { try { eval(x); } catch {} }, f); bad.push(...(await pruefen(a.page)).map(x => `${f}: ${x}`)); }
     await a.page.waitForTimeout(300); bad.push(...await pruefen(a.page)); assert.deepEqual([...new Set(bad)], []); assert.deepEqual([...new Set(err)], []);
   } finally { await a.stop(); } });
 
 for (const [n, w] of [['Zahl', 7], ['Wahrheitswert', true], ['Objekt', { a: 1 }], ['Liste', ['x', 1]]])
   test(`Falscher Datentyp (${n}) legt die App nicht lahm`, async () => { const a = await start(); try { await fill(a.page, w); const err = [];
-    for (const sk of SKINS) for (const v of [...VIEWS, 'veh']) { const e = await see(a.page, sk, v, { sel: 'WVWZZZCDZTW000001', tab: 'log' }); if (e) err.push(e); }
-    for (const tab of ['plan', 'batt', 'data', 'pk', 'prob', 'notes', 'log', 'key']) { const e = await see(a.page, 'klassisch', 'veh', { sel: 'WVWZZZCDZTW000001', tab }); if (e) err.push(e + ' ' + tab); }
+    for (const v of [...VIEWS, 'veh']) { const e = await see(a.page, v, { sel: 'WVWZZZCDZTW000001', tab: 'log' }); if (e) err.push(e); }
+    for (const tab of ['plan', 'batt', 'data', 'pk', 'prob', 'notes', 'log', 'key']) { const e = await see(a.page, 'veh', { sel: 'WVWZZZCDZTW000001', tab }); if (e) err.push(e + ' ' + tab); }
     assert.deepEqual([...new Set(err)], []); } finally { await a.stop(); } });
 
 /* nachgebautes Autohaus im Browser: rootDb liefert vorbereitete Dokumente */
