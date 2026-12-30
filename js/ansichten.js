@@ -67,7 +67,8 @@ async function copyFin(el){const fin=el.dataset.fin;let ok=false;
  if(ok){el.classList.add('copied');setTimeout(()=>el.classList.remove('copied'),1200);toast(`FIN ${fin} kopiert`)}else toast('Kopieren nicht möglich.')}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.fin-copy');if(!el||el.closest('li.selm'))return;e.preventDefault();e.stopPropagation();copyFin(el)},true);
 document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.fin-copy');if(!el||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();copyFin(el)},true);
-function openVeh(f,tb){S.sel=f;S.view='veh';S.tab=typeof tb==='string'?tb:'plan';render();window.scrollTo(0,0)}
+/* Steht das Auto an einem anderen Standort als dem angezeigten, die Ansicht mitnehmen (sonst fehlen seine Maßnahmen) */
+function openVeh(f,tb){const v=veh(f);if(v.fin&&S.site!=='*'&&siteOf(v)!==S.site){S.site=siteOf(v);try{localStorage.setItem('tqsSite',S.site)}catch(e){}toast(`Standort gewechselt: ${S.site}`)}S.sel=f;S.view='veh';S.tab=typeof tb==='string'?tb:'plan';render()}
 
 /* ---------- §57a-Pickerl (wiederkehrende Begutachtung) ----------
    Regel nach Erstzulassung (Vorgabe Autohaus): EZ bis 18.05.2027 → dauerhaft 3-2-1 mit Toleranz −1/+4 Monate,

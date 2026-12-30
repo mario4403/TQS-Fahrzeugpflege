@@ -2,13 +2,14 @@
 /* ---------- Rahmen ---------- */
 /* Seltene Seiten stehen unter „Mehr“ (Computer) bzw. im Menü oben rechts (Handy) */
 const wideNav=()=>innerWidth>760;
-const navL=(late,pr)=>[['dash','Start',IC.dash,late],['tour','Rundgang',IC.route],['hof','Hofplan',IC.hof],['cal','Kalender',IC.cal],['veh_l','Fahrzeuge',IC.car],['pk','Pickerl',IC.pk,pkCount()],['prob','Probleme',IC.warn,pr],['notes','Notizen',IC.note]].map(([v,l,ic,c])=>{const on=S.view===v||(v==='veh_l'&&S.view==='veh');
- return`<button class="nv${on?' on':''}"${on?' aria-current="page"':''} title="${l}" onclick="${v==='veh_l'?"goVeh('')":`go('${v}')`}">${ic}<span class="lb">${l}</span>${c?`<span class="nv-c num" data-num>${c}</span>`:''}</button>`}).join('');
+const navL=(late,pr)=>SEITEN.map(([v,l,ic])=>{const c={dash:late,pk:pkCount(),prob:pr}[v],on=S.view===v||(v==='veh_l'&&S.view==='veh');
+ return`<button class="nv${on?' on':''}"${on?' aria-current="page"':''} title="${l} (${keyOf(v)})" onclick="${v==='veh_l'?"goVeh('')":`go('${v}')`}">${ic}<span class="lb">${l}</span>${c?`<span class="nv-c num" data-num>${c}</span>`:''}</button>`}).join('');
 const navMe=()=>[IC.user,E(me())+`<small>${E(S.acct.email||'')}</small>`,'profileModal()'];
 const navMore=()=>[[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()'],canTeam()?[IC.stat,'Auswertung',"go('stat')"]:null,canTeam()?[IC.user,'Mitarbeiter',"go('team')"]:null,[IC.set,'Einstellungen',"go('set')"],'-',navMe()];
 function renderNav(o={}){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<TD()).length,pr=S.prob.filter(p=>p.status==='Offen').length,pk=pkCount(),n=(x,c)=>c?` <b class="mn-c">${c}</b>`:'';
  morph($('nav'),`<div class="brand" data-own><button class="brand-r" onclick="appReload(this)" title="Seite aktualisieren (neueste Version und Daten laden)" aria-label="Fahrzeugpflege – Seite aktualisieren">${LOGO}<div><b>Fahrzeugpflege</b>${DEMO?'<small>Demo-Version</small>':''}</div></button></div>
  <div class="nl">${navL(late,pr)}</div>
+ <button class="scanb srch" onclick="cmdOpen()" title="Suchen (${CTRL}K)" aria-label="Suchen">${IC.search}<span class="lb">Suchen</span></button>
  <button class="scanb" onclick="scanModal()" title="FIN scannen oder suchen">${IC.scan}<span class="lb">FIN scannen</span></button>
  <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${J(x)}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,...(canCfg()?['-',[IC.plus,'Standort hinzufügen','siteModal()']]:[])],{b:'sm sitebtn',title:'Standort '+E(siteLbl())+', wechseln'})}</div>
  <button class="relb relb-m${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren" aria-label="App aktualisieren">${IC.reload}</button>
@@ -94,7 +95,8 @@ async function saveNoteEdit(id){const t=$('netx').value.trim();if(!t)return toas
 async function delNote(id){if(!confirm('Notiz wirklich löschen?'))return;try{await db.doc('notes/'+id).delete()}catch(e){return toast('Löschen nicht möglich: keine Schreibrechte.')}
  RAW.notes=RAW.notes.filter(x=>x._id!==id);render();toast('Notiz gelöscht.')}
 function goVeh(f){S.fl=f;S.q='';go('veh_l')}
-function go(v){const same=S.view===v;S.view=v;render();if(!same)window.scrollTo(0,0)}
+/* Nochmal auf dieselbe Seite: nach oben rollen, im Hofplan zurück zur Übersicht */
+function go(v){const same=S.view===v;if(same&&v==='hof'&&S.hofZ){S.hofZ='';S.hofSel=S.hofMove=null;return render({dir:-1,scroll:()=>scrollTo(0,0)})}S.view=v;render();if(same&&scrollY>0)scrollTo({top:0,behavior:RM()?'auto':'smooth'})}
 /* Datenänderungen kommen oft in Schüben: einmal gesammelt neu zeichnen, und nie mitten im Antippen,
    damit sich nichts unter dem Finger verschiebt */
 let rT=0,touching=false,pend=false,touchT=0,blocked=false;
@@ -133,9 +135,9 @@ function render(o){o=o||{};if(!db||!S.acct||$('app').hidden)return;navSave();
  const f={dash,tour,hof:hofPage,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p ib" onclick="probModal()" aria-label="Problem melden">${IC.plus}<span>Problem melden</span></button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage,stat:statPage}[S.view]||dash;
  if(navScroll&&S.ready.veh&&S.ready.tasks){const y=navScroll;navScroll=0;setTimeout(()=>window.scrollTo(0,y),60)}
  document.title=pageT()+' – Fahrzeugpflege';$('main').dataset.view=S.view;
- pageDraw(demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():''),S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='hof'?S.hofZ:''),o);
+ histKeep();pageDraw(demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():''),pKey(),o);
  document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);document.body.classList.toggle('has-sel',S.selMode);
- if(sg)segPlay(sg);if(S.view==='hof')requestAnimationFrame(hofDraw);fBack(fm)}
+ if(sg)segPlay(sg);if(S.view==='hof')requestAnimationFrame(hofDraw);fBack(fm);histSync()}
 document.addEventListener('input',e=>{const k={q:'q',nq:'nq',pkq:'pkQ',hq:'hofQ'}[e.target.id];if(k){S[k]=e.target.value;render({still:1})}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fl'){S.fl=e.target.value==='all'?'':e.target.value;render()}else if(e.target.id==='nF'){S.nF=e.target.value;render()}else if(e.target.id==='nfin')S.nFin=e.target.value});
 
@@ -249,7 +251,7 @@ async function activate(){if(!ACT)return;const{u,t}=ACT,code=normCode($('actCode
 /* Erstes Autohaus, noch im alten Bestand: sobald der Entwickler die Daten übernommen hat, neu laden → ab dann neuer Bereich */
 function legacyWatch(){unsubs.push(rootDb.doc('domains/'+LEGACY_DOM).onSnapshot(s=>{if(s.exists&&!S.dev&&!TEN)location.reload()},()=>{}))}
 /* Daten des geöffneten Autohauses abbestellen und leeren (beim Abmelden und beim Wechsel in der Kundenübersicht) */
-function dataReset(){known=null;unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];picReset();subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.notes=[];logEnd();S.notes=[];
+function dataReset(){known=null;histEnd();unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];picReset();subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.notes=[];logEnd();S.notes=[];
  S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;document.title='Fahrzeugpflege – Anmeldung';$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;pgPv=''}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);

@@ -93,7 +93,9 @@ const rOf=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width
 function pageDraw(html,pv,o={}){const m=$('main'),an=mvOn()&&!o.still;
  if(pv===pgPv){const sn=an?snap(m):null;morph(m,html,{bg:o.bg,sn,roll:an});if(sn)flip(m,sn);return false}
  const first=!pgPv,card=an&&S.view==='veh'&&Date.now()-tapT<1500&&tapE&&tapE.closest&&tapE.closest('[data-f]'),from=card&&card.dataset.f===S.sel?rOf(card.querySelector('.vk-w,.hp-car')):an&&pgFin&&S.view!=='veh'?rOf(m.querySelector('.vs-w')):null,fin=S.view==='veh'?S.sel:pgFin;
- [...mvRun].forEach(a=>a.cancel());m.innerHTML=html;pgPv=pv;pgFin=S.view==='veh'?S.sel:'';if(o.scroll)o.scroll();if(an){if(first)[...m.children].forEach(e=>fadeIn(e,180));else pageIn(m,o.dir||0,from,fin)}return true}
+ [...mvRun].forEach(a=>a.cancel());const alt=pgPv.split('|');m.innerHTML=html;pgPv=pv;pgFin=S.view==='veh'?S.sel:'';
+ /* Neue Seite beginnt oben, „Zurück“ führt an die alte Stelle. Beim Wechsel zwischen zwei Plätzen im Hofplan bleibt der Rollstand */
+ if(o.scroll)o.scroll();else if(!first&&(alt[0]!==S.view||S.view==='veh'))scrollTo(0,0);if(an&&!o.nat){if(first)[...m.children].forEach(e=>fadeIn(e,180));else pageIn(m,o.dir!==undefined?o.dir:S.view==='veh'?1:0,from,fin)}return true}
 function pageIn(m,dir,from,fin){const w=innerWidth<=760,X=w?dir*22:0,Y=X?0:6;
  const to=from&&(S.view==='veh'?m.querySelector('.vs-w'):[...m.querySelectorAll('[data-f]')].filter(e=>e.dataset.f===fin).map(e=>e.querySelector('.vk-w')).find(rOf)),r=rOf(to);
  [...m.children].forEach(e=>{if(e.matches('.selbar,.demobar,.devbar,.abobar'))return;

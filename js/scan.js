@@ -239,7 +239,7 @@ async function startScan(){const s=m=>{if($('scs'))$('scs').textContent=m},off=(
 setTimeout(()=>{try{if(localStorage.getItem('tqsOcr')&&matchMedia('(pointer:coarse)').matches)(window.requestIdleCallback||setTimeout)(()=>ocrWorker().catch(()=>{}))}catch(e){}},5000);
 function stopScan(){scanRun=false;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
 function scanHit(fin,how){stopScan();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}const v=RAW.veh.find(x=>x.fin===fin);
- if(v){closeM();const sw=S.site!=='*'&&siteOf(v)!==S.site;if(sw){S.site=siteOf(v);try{localStorage.setItem('tqsSite',S.site)}catch(e){}}openVeh(fin);toast(`FIN ${fin} erkannt${how?' ('+how+')':''}${sw?` · Standort ${S.site}`:''}`);return}
+ if(v){closeM();openVeh(fin);toast(`FIN ${fin} erkannt${how?' ('+how+')':''}`);return}
  if($('scb'))$('scb').hidden=true;const q=$('scq');if(q){q.value=fin;q.focus()}
  /* Ähnliche vorhandene FIN (1–2 Zeichen anders, z. B. 1 statt 7 gelesen): zum Antippen anbieten statt automatisch zu öffnen */
  const near=RAW.veh.map(v=>[v,ham(fin,v.fin)]).filter(x=>x[1]>0&&x[1]<=2).sort((a,b)=>a[1]-b[1]).slice(0,3);

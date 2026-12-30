@@ -651,8 +651,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 #toast:not([hidden]){animation:tIn var(--t3) var(--ease) both}
 /* Tabs: Unterstrich wächst beim Wechsel */
 .tabs button{position:relative}
-@keyframes tabIn{from{transform:scaleX(.3);opacity:0}to{transform:none;opacity:1}}
-.tabs button.on{border-bottom-color:transparent}.tabs button.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--ac);animation:tabIn var(--t3) var(--ease) both}
+.tabs button.on{border-bottom-color:transparent}
 /* Maßnahme abhaken: Haken springt grün auf, Zeile gleitet nach rechts weg */
 @keyframes ckPop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
 .tl li.li-done .qchk{background:var(--ok);border-color:var(--ok);color:#fff;animation:ckPop 260ms var(--ease) both}
@@ -686,7 +685,6 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  .tabs{flex-wrap:wrap;overflow-x:visible;gap:6px;padding:10px 12px;border-bottom:1px solid var(--bd)}
  .tabs button{padding:7px 12px;border-radius:999px;background:var(--grb);border-bottom:0;font-size:14px}
  .tabs button.on{background:var(--acs);color:var(--ac)}
- .tabs button.on::after{display:none}
  .set-tabs{margin:-4px 0 14px;padding:0 0 10px}
  .probw{overflow:visible!important}
  .probt,.probt tbody{display:block;width:100%}

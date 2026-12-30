@@ -199,7 +199,7 @@ async function photoBig(fin){const v=veh(fin);if(!picOf(v))return;
  o.innerHTML=`<div class="lb-top"><div><b>${vname(v)}${vrole(v)}</b><span class="mono">${E(fin)}</span></div><button class="lb-x" onclick="photoClose()" aria-label="Schließen">×</button></div>
  <div class="lb-st" id="lbst"><img id="lbim" src="${picOf(v)}" alt="Foto ${E(v.brand)} ${E(v.model)}" draggable="false"></div>
  <div class="lb-hint" id="lbh">${v.photoL?'Große Ansicht wird geladen …':''}${matchMedia('(pointer:coarse)').matches?' Mit zwei Fingern zoomen, doppelt tippen zum Vergrößern.':' Mausrad zum Zoomen, Doppelklick zum Vergrößern.'}</div>`;
- o.hidden=false;document.body.classList.add('mopen');lbWire();
+ o.hidden=false;document.body.classList.add('mopen');lbWire();histSync();
  if(v.photoL){try{let d=PHL[fin];if(!d){const s=await db.doc('photos/'+fin).get();d=s.exists&&s.data().data;if(okPhotoL(d))PHL[fin]=d;else d=null}
    if(d&&$('lbim')){const i=new Image();i.onload=()=>{if($('lbim'))$('lbim').src=d};i.src=d}
    if($('lbh'))$('lbh').textContent=$('lbh').textContent.replace('Große Ansicht wird geladen …',d?'':'Große Ansicht nicht verfügbar.')}catch(e){if($('lbh'))$('lbh').textContent='Große Ansicht nicht verfügbar (offline?).'}}}

@@ -336,7 +336,8 @@ function mReturn(){const m=mBack;mBack=null;fBack(m)}
 document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=!$('alrt').hidden?$('ab'):!$('mod').hidden?$('mb'):null;if(!m)return;
  const l=[...m.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent);if(!l.length)return e.preventDefault();
  const a=document.activeElement,i=l.indexOf(a);if(e.shiftKey?i<=0:i===l.length-1||!m.contains(a)){e.preventDefault();l[e.shiftKey?l.length-1:0].focus()}});
-function modal(h){modalLock=false;$('mb').classList.remove('wide');$('mb').innerHTML=h;$('mod').hidden=false;$('mb').scrollTop=0;const s=$('mb').querySelector('.sb');if(s)s.scrollTop=0;mFocus($('mb'))}
+/* o.cls: eigene Klasse des Fensters · o.still: ohne Bewegung öffnen (Tastatur) */
+function modal(h,o={}){modalLock=false;$('mb').className='sheet'+(o.cls?' '+o.cls:'');$('mod').classList.toggle('still',!!o.still);$('mb').innerHTML=h;$('mod').hidden=false;$('mb').scrollTop=0;const s=$('mb').querySelector('.sb');if(s)s.scrollTop=0;mFocus($('mb'))}
 ['mod','alrt'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(()=>document.body.classList.toggle('mopen',['mod','alrt'].some(i=>{const x=document.getElementById(i);return x&&!x.hidden}))).observe(el,{attributes:true,attributeFilter:['hidden']})});
 function closeM(){modalLock=false;if(typeof stopScan==='function')stopScan();$('mod').hidden=true;$('mb').innerHTML='';render();mReturn()}
 /* Gesperrte Fenster (Fahrzeug anlegen/bearbeiten) schließen nur über „Abbrechen“ – Klick daneben oder Esc wackelt nur kurz */
