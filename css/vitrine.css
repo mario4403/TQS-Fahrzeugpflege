@@ -91,3 +91,9 @@
 
 
 @media(max-width:340px){:root[data-skin="vitrine"] main .btn.sm{white-space:normal;min-width:0}}
+
+/* Hofplan: heller Boden in den Farben des Designs */
+:root[data-skin="vitrine"] .hztabs{gap:0 24px;border-bottom:2px solid var(--shelf)}:root[data-skin="vitrine"] .hztabs button,:root[data-skin="vitrine"] .hztabs button.on{border:0;border-bottom:5px solid transparent;border-radius:0;box-shadow:none;margin-bottom:-2px;padding:6px 0;min-height:44px;font-size:16px;font-weight:500;background:none}:root[data-skin="vitrine"] .hztabs button.on{border-color:var(--ac);color:var(--ac);font-weight:700}:root[data-skin="vitrine"] .hztabs .hz-back{font-weight:600}:root[data-skin="vitrine"] .hztabs .dot{display:none}
+:root[data-skin="vitrine"]{--hf:#dfe2de;--hf-tx:#1d1420;--hf-mu:#463b4a;--hf-ln:#a3aaa2;--ht:#ffffff;--ht-tx:#1d1420}
+@media(prefers-color-scheme:dark){:root[data-skin="vitrine"]:not([data-theme="light"]){--hf:#3a333b;--hf-tx:#f4edf3;--hf-mu:#d6cad5;--hf-ln:#7d7080;--ht:#1b151c;--ht-tx:#f4edf3}}
+:root[data-skin="vitrine"][data-theme="dark"]{--hf:#3a333b;--hf-tx:#f4edf3;--hf-mu:#d6cad5;--hf-ln:#7d7080;--ht:#1b151c;--ht-tx:#f4edf3}

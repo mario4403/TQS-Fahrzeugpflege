@@ -84,3 +84,8 @@
  :root[data-skin="armatur"] .as{grid-template-columns:minmax(0,1fr)}:root[data-skin="armatur"] .as-c .car{max-width:260px;margin:0 auto}:root[data-skin="armatur"] .as-n{grid-row:2}:root[data-skin="armatur"] .as .inst{grid-column:1;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}:root[data-skin="armatur"] .as .ins{width:auto}:root[data-skin="armatur"] .odo{height:auto;justify-content:center;align-self:stretch}:root[data-skin="armatur"] .odz{padding:4px;border-width:3px;margin-block:auto}:root[data-skin="armatur"] .odz i{width:19px;font-size:23px;line-height:34px}:root[data-skin="armatur"] .ap-v .fx{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}:root[data-skin="armatur"] .ap-v .fx>div{border-color:var(--navln)}
  :root[data-skin="armatur"] .nxb{margin-inline:-8px}:root[data-skin="armatur"] .tabs{display:grid;border:0;gap:4px;padding:6px 0}:root[data-skin="armatur"] .tabs button{box-shadow:none;background:var(--sf2);font-size:14.5px;padding:2px}:root[data-skin="armatur"] .tabs button.on{background:var(--pri)}
 }
+
+/* Hofplan: heller Boden in den Farben des Designs */
+:root[data-skin="armatur"]{--hf:#d8e3e0;--hf-tx:#121817;--hf-mu:#37433f;--hf-ln:#97a8a3;--pic:#e7edeb;--l-late:#c93325;--l-soon:#e9ab17;--l-ok:#afbab7}
+@media(prefers-color-scheme:dark){:root[data-skin="armatur"]:not([data-theme="light"]){--hf:#2f3b38;--hf-tx:#eef4f2;--hf-mu:#cfdad6;--hf-ln:#6a7b76;--ht:#121615;--ht-tx:#eef4f2;--pic:#b3b9bd;--l-late:#ea5a49;--l-soon:#e9ab17;--l-ok:#8b9a95}}
+:root[data-skin="armatur"][data-theme="dark"]{--hf:#2f3b38;--hf-tx:#eef4f2;--hf-mu:#cfdad6;--hf-ln:#6a7b76;--ht:#121615;--ht-tx:#eef4f2;--pic:#b3b9bd;--l-late:#ea5a49;--l-soon:#e9ab17;--l-ok:#8b9a95}

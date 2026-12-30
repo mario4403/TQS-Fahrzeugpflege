@@ -2,17 +2,17 @@
    Nutzt nur das Feld Stellplatz (ältere Fahrzeuge: „Bereich · Stellplatz“). Gruppen kommen aus dem Namen, freie Plätze aus den Nummern (A01 … A16). */
 IC.hof=SV('<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M9.5 17V7h3.2a3 3 0 0 1 0 6H9.5"/>');
 S.hofSel=null;S.hofMove=null;S.hofZ='';S.hofQ='';S.hofRoute=false;
+/* Darstellung: „Fotos“ (Standard) oder „Draufsicht“, je Gerät gemerkt */
+S.hofV=(()=>{try{return localStorage.getItem('tqsHofV')==='oben'?'oben':'foto'}catch(e){return'foto'}})();
+function hofView(v){S.hofV=v;try{localStorage.setItem('tqsHofV',v)}catch(e){}render()}
 
 /* Draufsicht eines Autos in seiner Farbe */
 const hofCar=v=>ZEICHNUNG.oben(bodyOf(v),carCol(v)).replace('<svg','<svg class="hcar" aria-hidden="true"');
 
-/* Status je Fahrzeug: late (überfällig), soon (bis 3 Tage), ok (geplant), none */
+/* Status je Fahrzeug: late (überfällig), soon (bis 7 Tage, gleiche Grenze wie vSt in designs.js), ok (geplant), none */
 function hofSt(fin){if(paused(veh(fin)))return{k:'none',o:[],p:1};const T=TD(),o=S.tasks.filter(t=>t.fin===fin&&t.status!=='Erledigt').sort((a,b)=>a.due<b.due?-1:1);
- if(!o.length)return{k:'none',o};if(o[0].due<T)return{k:'late',o};if(o[0].due<=addD(T,3))return{k:'soon',o};return{k:'ok',o}}
-const HOFL={late:'überfällig',soon:'in den nächsten 3 Tagen fällig',ok:'im Plan',none:'keine offene Maßnahme'};
-
-/* Art der Gruppe aus dem Namen: Halle, Schauraum oder Freifläche */
-const hofKind=l=>/schau|show|ausstell/i.test(l)?'show':/frei|au(ss|ß)en|hof|parkpl|platz|wiese|deck/i.test(l)?'open':'hall';
+ if(!o.length)return{k:'none',o};if(o[0].due<T)return{k:'late',o};if(o[0].due<=addD(T,7))return{k:'soon',o};return{k:'ok',o}}
+const HOFL={late:'überfällig',soon:'in den nächsten 7 Tagen fällig',ok:'im Plan',none:'keine offene Maßnahme'};
 
 /* Plätze einer Gruppe: Nummern-Reihen mit Lücken auffüllen (A01 … A16), Plätze ohne Nummer (z. B. „GW Platz“) einzeln plus ein freier Platz */
 function hofSlots(z,vs){const G=new Map(),other=new Map(),loose=[],L=hofLay(z);
@@ -24,7 +24,7 @@ function hofSlots(z,vs){const G=new Map(),other=new Map(),loose=[],L=hofLay(z);
   for(let n=from;n<=to;n++){if(g.max>80&&!g.by.has(n))continue;const num=g.pad?String(n).padStart(g.pad,'0'):String(n),r=g.p+num;sl.push({spot:full(g,r),lab:g.dot||g.p.length<=3?r:num,vs:g.by.get(n)||[]})}
   const hp=g.dot?g.p.replace(/[\s·\-–,:/#]+$/,''):'';return{h:hp.length>3?hp:'',sl,c:L&&G.size===1?L.c:0,r:L&&G.size===1?Math.ceil(sl.length/L.c):0}});
  if(other.size)rows.push({h:G.size?'Weitere Plätze':'',sl:[...other.entries()].sort((a,b)=>NAT.compare(a[0],b[0])).map(([s,l])=>({spot:s,lab:placeSplit(s).r||s,vs:l}))});
- if(L&&!G.size&&!other.size){const cap=L.c*L.r,P=hofGridPos(loose,cap,L.x),n=Math.max(cap,...[...P.values()].map(x=>x+1)),sl=[...Array(n)].map((_,i)=>({spot:z.z,lab:'',vs:[],pos:i,grid:1,off:L.x.has(i)}));
+ if(L&&!G.size&&!other.size){const cap=L.c*L.r,P=hofGridPos(loose,cap,L.x),n=Math.max(cap,...[...P.values()].map(x=>x+1)),sl=[...Array(n)].map((_,i)=>({spot:z.z,lab:'',vs:[],pos:i,c:L.c,grid:1,off:L.x.has(i)}));
   loose.forEach(v=>sl[P.get(v.fin)].vs=[v]);rows.push({h:'',sl,c:L.c,r:Math.ceil(n/L.c)});return rows}
  if(loose.length||(!rows.length&&z.z))rows.push({h:rows.length?'Ohne Nummer':'',sl:[...loose.sort(hofOrd).map(v=>({spot:z.z,lab:'',vs:[v],loose:1})),...(z.z?[{spot:z.z,lab:'',vs:[]}]:[])]});
  return rows}
@@ -59,45 +59,51 @@ function hofPage(){const Z=HOFZ=hofZones(),T=TD(),stOf={},route=[];
  (oz?[oz]:[]).forEach(z=>z.vs.filter(v=>stOf[v.fin].o.some(t=>t.due<=T)).sort((a,b)=>NAT.compare(place(a)||'~',place(b)||'~')||hofOrd(a,b)).forEach(v=>route.push(v.fin)));
  const rn=f=>route.indexOf(f)+1,mv=S.hofMove&&veh(S.hofMove);
  const tile=(s,z)=>{if(s.off)return'<div class="hs off" aria-hidden="true" title="kein Stellplatz"></div>';const v=s.vs[0],free=!v,sel=v&&s.vs.some(x=>x.fin===S.hofSel),tgt=mv&&free&&!!s.spot&&(s.grid||s.spot!==place(mv))&&(!z.site||z.site===siteOf(mv)),k=v?stOf[v.fin].k:'',n=v?rn(v.fin):0,dim=v&&!s.vs.some(hofMatch);
-  const da=`data-spot="${E(s.spot)}" data-site="${E(z.site)}"${s.loose?' data-loose="1"':''}${s.grid?` data-pos="${s.pos}"`:''}`,nm=v?s.vs.map(x=>vname(x)).join(', '):'';
-  return`<button class="hs${free?' free':' full st-'+k}${sel?' sel':''}${tgt?' tgt':''}${dim?' dim':''}${mv&&mv.fin===(v||{}).fin?' moving':''}" ${da} ${v?`data-fin="${v.fin}"`:''} onclick="hofTap(this)"
-   title="${E(s.spot)||'ohne Stellplatz'}${v?' · '+nm+' · '+HOFL[k]:' · frei'}" aria-label="Stellplatz ${E(s.spot)||'–'}${v?': '+nm+', '+HOFL[k]:', frei'}">
-   ${v?hofCar(v)+`<i class="dot"></i>`+(v.chg?`<i class="plug" title="am Ladegerät">${IC.b12}</i>`:'')+(s.vs.length>1?`<i class="dup" title="${s.vs.length} Fahrzeuge auf diesem Platz">${s.vs.length}</i>`:'')+(n&&S.hofRoute&&!mv?`<i class="rn">${n}</i>`:''):(tgt?'<span class="here">hierher</span>':s.lab||s.grid?'':'<span class="here fr">frei</span>')}${s.lab?`<span class="lab">${E(s.lab)}</span>`:''}</button>`};
- const zone=z=>{const rows=z.none?[{h:'',sl:z.vs.map(v=>({spot:'',lab:'',vs:[v]}))}]:hofSlots(z,z.vs),nl=z.vs.filter(v=>stOf[v.fin].k==='late').length,kind=z.none?'none':hofKind(z.z);
+  const da=`data-spot="${E(s.spot)}" data-site="${E(z.site)}"${s.loose?' data-loose="1"':''}${s.grid?` data-pos="${s.pos}"`:''}`,nm=v?s.vs.map(x=>vname(x)+' '+x.fin.slice(-6)).join(', '):'',wo=s.spot?E(s.spot)+(s.grid?`, Reihe ${Math.floor(s.pos/s.c)+1}, Platz ${s.pos%s.c+1}`:''):'ohne Stellplatz';
+  if(free)return`<button class="hs free${tgt?' tgt':''}" ${da} onclick="hofTap(this)" ${tgt?'':'tabindex="-1" aria-disabled="true"'} title="${wo} · frei" aria-label="${wo}, frei${tgt?', hierher umparken':''}">${tgt?'<span class="here">Hierher</span>':s.lab||s.grid?'':'<span class="here fr">frei</span>'}${s.lab?`<span class="lab">${E(s.lab)}</span>`:''}</button>`;
+  return`<button class="hs full st-${k}${sel?' sel':''}${dim?' dim':''}${mv&&mv.fin===v.fin?' moving':''}" ${da} data-fin="${v.fin}" onclick="hofTap(this)" aria-pressed="${!!sel}"
+   title="${nm} · ${wo} · ${HOFL[k]}" aria-label="${E(v.model||v.brand)||'–'} ${E(v.fin.slice(-6))}${s.lab?' '+E(s.lab):''}, ${E(v.brand)}, ${wo}, ${HOFL[k]}${v.chg?', am Ladegerät':''}${s.vs.length>1?`, ${s.vs.length} Fahrzeuge auf diesem Platz`:''}${n&&S.hofRoute?`, Rundgang Nummer ${n}`:''}">
+   <span class="hs-b">${S.hofV==='oben'?hofCar(v):carSVG(v)}${v.chg?`<i class="plug" title="am Ladegerät">${IC.b12}</i>`:''}${s.vs.length>1?`<i class="dup" data-n="${s.vs.length}" title="${s.vs.length} Fahrzeuge auf diesem Platz"></i>`:''}${n&&S.hofRoute&&!mv?`<i class="rn" data-n="${n}"></i>`:''}</span><i class="hs-l"></i>
+   <span class="hs-t"><b>${E(v.model||v.brand)||'–'}</b> <span>${E(v.fin.slice(-6))}${s.lab?` <em class="lab">${E(s.lab)}</em>`:''}</span></span></button>`};
+ const zone=z=>{const rows=z.none?[{h:'',sl:z.vs.map(v=>({spot:'',lab:'',vs:[v]}))}]:hofSlots(z,z.vs),nl=z.vs.filter(v=>stOf[v.fin].k==='late').length,fr=rows.flatMap(r=>r.sl).filter(s=>!s.off&&!s.vs.length&&(s.grid||s.lab)).length;
   const L=hofLay(z),zi=Z.indexOf(z),menu=!z.none&&z.z&&canCfg()?dd(IC.more,[[IC.edit,'Bearbeiten',`hofLayM(${zi})`]],{b:'sm hz-m',title:'Optionen für '+E(hofZName(z))}):'';
-  return`<section class="hz hz-${kind}${z.k===S.hofZ?' on':''}${L&&L.c>9?' hz-wide':''}" data-z="${E(z.k)}"><h3>${E(hofZName(z))}${z.site?`<span class="tag tag-site">${E(z.site)}</span>`:''}<small>${z.vs.length} ${z.vs.length===1?'Fahrzeug':'Fahrzeuge'}${L?` · ${L.c} × ${L.r}`:''}${nl?` · <b>${nl} überfällig</b>`:''}</small>${menu}</h3>
+  return`<section class="hz${z.none?' hz-none':''}" data-z="${E(z.k)}"><h3>${E(hofZName(z))}${z.site?`<span class="tag tag-site">${E(z.site)}</span>`:''}<small>${z.vs.length} ${z.vs.length===1?'Fahrzeug':'Fahrzeuge'}${nl?`, ${nl} überfällig`:''}${fr?`, ${fr} ${fr===1?'Platz':'Plätze'} frei`:''}</small>${menu}</h3>
   ${rows.map(r=>`${r.h?`<div class="hrow-h">${E(r.h)}</div>`:''}${r.c?`<div class="hscroll"><div class="hgrid fix" style="--hc:${r.c};--hr:${r.r||1}">`:'<div class="hgrid">'}${r.sl.map(s=>tile(s,z)).join('')}</div>${r.c?'</div>':''}`).join('')}</section>`};
  /* Übersicht: alle Plätze als gleich große Kacheln mit Mini-Vorschau */
- const card=z=>{const L=hofLay(z),nl=z.vs.filter(v=>stOf[v.fin].k==='late').length,kind=z.none?'none':hofKind(z.z),hit=S.hofQ.trim()?z.vs.filter(hofMatch).length:-1,dot=v=>`<i class="hd st-${stOf[v.fin].k}"></i>`;
+ const card=z=>{const L=hofLay(z),nl=z.vs.filter(v=>stOf[v.fin].k==='late').length,hit=S.hofQ.trim()?z.vs.filter(hofMatch).length:-1,dot=v=>`<i class="hd st-${stOf[v.fin].k}"></i>`;
   let pv;if(L&&!z.none&&z.vs.every(v=>!placeSplit(place(v)).r)){const P=hofGridPos(z.vs,L.c*L.r,L.x),at=new Map();z.vs.forEach(v=>at.set(P.get(v.fin),v));const n=Math.max(L.c*L.r,...[...at.keys()].map(x=>x+1));
    pv=`<span class="hpv g" style="--hc:${L.c}">${[...Array(n)].map((_,i)=>L.x.has(i)?'<i class="hd off"></i>':at.has(i)?dot(at.get(i)):'<i class="hd fr"></i>').join('')}</span>`}
   else pv=`<span class="hpv">${z.vs.slice().sort(hofOrd).slice(0,60).map(dot).join('')}${z.vs.length>60?`<b>+${z.vs.length-60}</b>`:''}</span>`;
-  return`<button class="hcard hz-${kind}${hit===0?' dim':''}${hit>0?' hit':''}" onclick="hofOpen(${Z.indexOf(z)})" title="Öffnen">
+  return`<button class="hcard${z.none?' hz-none':''}${hit===0?' dim':''}${hit>0?' hit':''}" onclick="hofOpen(${Z.indexOf(z)})" title="Öffnen">
   <span class="hc-h"><b>${E(hofZName(z))}</b>${z.site?`<span class="tag tag-site">${E(z.site)}</span>`:''}</span>
   <span class="hc-n"><span class="num">${z.vs.length}</span> ${z.vs.length===1?'Fahrzeug':'Fahrzeuge'}${L?` · ${L.cap} Plätze`:''}${nl?` · <b>${nl} überfällig</b>`:''}${hit>0?` · <b class="hc-q">${hit} Treffer</b>`:''}</span>${pv}</button>`};
- const sv=S.hofSel&&veh(S.hofSel),panel=sv?(()=>{const s=stOf[sv.fin],nx=s.o.slice(0,3);
-  return`<div class="hp-in"><button class="x hp-x" onclick="S.hofSel=null;S.hofMove=null;render()" aria-label="Schließen">×</button><div class="hp-car" style="--carbg:var(--sf)">${carSVG(sv)}</div>
-  <div class="hp-b"><div class="hp-w"><span class="plate"><i>A</i><span>${E(place(sv))||'–'}</span></span></div><h3>${vname(sv)}${vrole(sv)}</h3><div class="hp-f">${finCopy(sv.fin)}${sv.color?`<span class="muted">${E(sv.color)}</span>`:''}</div>
-  <p class="hp-s hs-${s.k}"><i class="dot"></i>${s.k==='none'?'Keine offene Maßnahme':s.k==='late'?`${s.o.filter(t=>t.due<T).length} ${s.o.filter(t=>t.due<T).length===1?'Maßnahme':'Maßnahmen'} überfällig`:s.k==='soon'?'Bald fällig':'Im Plan'}</p>
-  ${nx.length?`<ul class="tl">${nx.map(t=>taskLi(t,{cmp:1})).join('')}</ul>`:''}
-  ${(()=>{const zz=HOFZ.find(z=>z.vs.includes(sv)),L=hofLay(zz);if(L&&!placeSplit(place(sv)).r){const P=hofGridPos(zz.vs,L.c*L.r,L.x),i=P.get(sv.fin);let pv=i-1,nx=i+1;while(pv>=0&&L.x.has(pv))pv--;while(L.x.has(nx))nx++;return`<div class="hp-o"><span class="muted">Reihe <b>${Math.floor(i/L.c)+1}</b>, Platz <b>${i%L.c+1}</b></span><button class="btn sm" ${pv>=0?'':'disabled'} onclick="hofPut('${sv.fin}',place(veh('${sv.fin}')),null,0,${pv})">‹ Vor</button><button class="btn sm" onclick="hofPut('${sv.fin}',place(veh('${sv.fin}')),null,0,${nx})">Zurück ›</button></div>`}const ls=hofLoose(sv);if(ls.length<2)return'';const i=ls.findIndex(x=>x.fin===sv.fin);return`<div class="hp-o"><span class="muted">Reihenfolge auf ${E(place(sv))}: <b>${i+1}</b> von ${ls.length}</span><button class="btn sm" ${i?'':'disabled'} onclick="hofShift('${sv.fin}',-1)" title="Weiter nach vorne">‹ Vor</button><button class="btn sm" ${i<ls.length-1?'':'disabled'} onclick="hofShift('${sv.fin}',1)" title="Weiter nach hinten">Zurück ›</button></div>`})()}
-  <div class="hp-a"><button class="btn p" onclick="openVeh('${sv.fin}')">Öffnen</button><button class="btn" onclick="hofMoveStart('${sv.fin}')">${IC.pin} Umparken</button></div></div></div>`})()
+ /* Seitenteil: Bild, wer und wo, was diese Woche zu tun ist, Öffnen und Umparken */
+ const sv=S.hofSel&&veh(S.hofSel),panel=sv?(()=>{const s=stOf[sv.fin],wk=s.o.filter(t=>dayDiff(t.due,T)<=7),nx=s.o[0],zz=Z.find(z=>z.vs.includes(sv)),L=hofLay(zz),P=L&&!placeSplit(place(sv)).r?hofGridPos(zz.vs,L.c*L.r,L.x).get(sv.fin):null,ls=P==null?hofLoose(sv):[],i=ls.findIndex(x=>x.fin===sv.fin);
+  return`<div class="hp-in"><button class="x hp-x" onclick="S.hofSel=null;S.hofMove=null;render()" aria-label="Schließen">×</button><div class="hp-car">${carSVG(sv)}</div>
+  <div class="hp-b"><h3>${vname(sv)}${vrole(sv)}</h3><p class="hp-f">${finP(sv.fin)}<span>${E(place(sv))||'ohne Stellplatz'}${P!=null?`, Reihe ${Math.floor(P/L.c)+1}, Platz ${P%L.c+1}`:''}</span></p>
+  ${wk.length?`<ul class="tl">${(typeof tGroup==='function'?tGroup(wk):wk.map(t=>[t,1])).slice(0,4).map(([t,n])=>taskLi(t,{cmp:1,vt:1,n})).join('')}</ul>`:`<p class="hp-n">${s.p?'Wartung ausgesetzt':`Diese Woche nichts zu tun${nx?`<span class="muted">Als Nächstes: ${E(nx.title)}, ${dueLbl(nx.due)[1]}</span>`:''}`}</p>`}
+  ${ls.length>1?`<div class="hp-o"><span class="muted">Reihenfolge: <b>${i+1}</b> von ${ls.length}</span><button class="btn sm" ${i?'':'disabled'} onclick="hofShift('${sv.fin}',-1)">Einen Platz vor</button><button class="btn sm" ${i<ls.length-1?'':'disabled'} onclick="hofShift('${sv.fin}',1)">Einen Platz zurück</button></div>`:''}
+  <div class="hp-a"><button class="btn p" onclick="openVeh('${sv.fin}')">Öffnen</button>${mv?`<button class="btn" onclick="hofMoveEnd()">Abbrechen</button>`:`<button class="btn" onclick="hofMoveStart('${sv.fin}')">Umparken</button>`}</div></div></div>`})()
   :`<div class="hp-in hp-empty"><h3>Hof auf einen Blick</h3><p class="muted">Stellplatz antippen, um die Autos dort zu sehen. Auto antippen für Maßnahmen. Zum Umparken oder Umsortieren ein Auto ziehen – am Handy kurz gedrückt halten und dann ziehen.</p>
-  <ul class="hp-sum">${['late','soon','ok','none'].map(k=>{const n=S.veh.filter(v=>!v.archived&&stOf[v.fin].k===k).length;return`<li class="hs-${k}"><i class="dot"></i><span>${HOFL[k][0].toUpperCase()+HOFL[k].slice(1)}</span><b class="num">${n}</b></li>`}).join('')}</ul>
+  <ul class="hp-sum">${['late','soon','ok','none'].map(k=>{const n=S.veh.filter(v=>!v.archived&&stOf[v.fin].k===k).length;return`<li class="st-${k}"><i class="ln"></i><span>${HOFL[k][0].toUpperCase()+HOFL[k].slice(1)}</span><b class="num">${n}</b></li>`}).join('')}</ul>
   ${route.length?`<p class="muted">Rundgang heute: ${route.length} ${route.length===1?'Fahrzeug':'Fahrzeuge'} – die Nummern im Plan zeigen die Reihenfolge.</p>`:''}</div>`;
- return`<div class="head"><h2>Hofplan${S.site&&S.site!=='*'?NSK()?` <span class="hst">${E(S.site)}</span>`:` – ${E(S.site)}`:''}</h2><button class="btn np ib" onclick="go('tour')" aria-label="Rundgang">${IC.route}<span>Rundgang</span></button><button class="btn np ib" onclick="window.print()" aria-label="Drucken">${IC.print}<span>Drucken</span></button></div>
- ${Z.length?`<div class="tools hof-tools np"><input id="hq" placeholder="Suchen: FIN, Modell, Kennzeichen, Stellplatz …" value="${E(S.hofQ)}">${route.length?`<button class="btn${S.hofRoute?' on':''}" aria-pressed="${S.hofRoute}" onclick="S.hofRoute=!S.hofRoute;render()">${IC.route} Route${S.hofRoute?' ausblenden':' zeigen'} <span class="muted">${route.length}</span></button>`:''}
-  <div class="hlegend"><span class="hs-late"><i class="dot"></i>überfällig</span><span class="hs-soon"><i class="dot"></i>bald</span><span class="hs-ok"><i class="dot"></i>im Plan</span></div></div>
+ return`<div class="head"><h2>Hofplan${S.site&&S.site!=='*'?NSK()?` <span class="hst">${E(S.site)}</span>`:` – ${E(S.site)}`:''}</h2><button class="btn np ib" onclick="window.print()" aria-label="Drucken">${IC.print}<span>Drucken</span></button><button class="btn np ib${NSK()?' p':''}" onclick="go('tour')" aria-label="Rundgang starten">${IC.route}<span>Rundgang starten</span></button></div>
+ ${Z.length?`<div class="tools hof-tools"><input id="hq" class="np" aria-label="Fahrzeug suchen" placeholder="Suchen: FIN, Modell, Kennzeichen, Stellplatz …" value="${E(S.hofQ)}">${oz?`<div class="pf-seg np" role="radiogroup" aria-label="Darstellung">${[['foto','Fotos'],['oben','Draufsicht']].map(([k,l])=>`<button role="radio" aria-checked="${S.hofV===k}" class="${S.hofV===k?'on':''}" onclick="hofView('${k}')">${l}</button>`).join('')}</div>`:''}${route.length?`<button class="btn np${S.hofRoute?' on':''}" aria-pressed="${S.hofRoute}" onclick="S.hofRoute=!S.hofRoute;render()">${IC.route} Route<span class="l-d">${S.hofRoute?' ausblenden':' zeigen'}</span> <span class="muted">${route.length}</span></button>`:''}
+  <div class="hlegend"><span class="st-late"><i class="ln"></i>überfällig</span><span class="st-soon"><i class="ln"></i>diese Woche</span><span class="st-ok"><i class="ln"></i>im Plan</span></div></div>
  ${mv?`<div class="hmove np" role="status">${IC.pin}<span><b>${vname(mv)}</b> umparken: freien Platz antippen.</span><button class="btn sm" onclick="S.hofMove=null;spotModal('${mv.fin}')">Anderer Platz …</button><button class="btn sm" onclick="hofMoveEnd()">Abbrechen</button></div>`:''}
  ${oz&&Z.length?`<div class="hztabs np" role="group" aria-label="Stellplatz-Gruppe"><button class="hz-back" onclick="S.hofZ='';S.hofSel=null;render()">‹ Alle Stellplätze</button>${Z.map(z=>{const nl=z.vs.filter(v=>stOf[v.fin].k==='late').length;return`<button aria-pressed="${z.k===S.hofZ}" class="${z.k===S.hofZ?'on':''}" onclick="S.hofZ=this.dataset.k;render()" data-k="${E(z.k)}"${!z.none&&z.z&&z.vs.every(v=>!placeSplit(place(v)).r)?` data-spot="${E(z.z)}" data-site="${E(z.site)}"`:''}>${nl?'<i class="dot"></i>':''}${E(hofZName(z))}${z.site?' · '+E(z.site):''}<span class="n">${z.vs.length}</span></button>`}).join('')}</div>`:''}
- <div class="hof${sv?' has-sel':''}${mv?' is-move':''}${oz?'':' is-ov'}">${oz?`<div class="hof-lot one" id="hlot">${zone(oz)}<svg class="hroute" id="hroute" aria-hidden="true"></svg></div>`:`<div class="hov" id="hlot">${Z.map(card).join('')}</div>`}<aside class="hpanel${sv?' open':''}">${panel}</aside></div>`:`<section class="panel"><p class="empty">Noch keine Fahrzeuge. Trage bei den Fahrzeugen einen Stellplatz ein, z. B. „GW Platz“ oder „Halle 2 · 14“ – dann erscheint hier der Hofplan.</p></section>`}`}
+ <div class="hof v-${S.hofV}${sv?' has-sel':''}${mv?' is-move':''}${oz?'':' is-ov'}">${oz?`<div class="hof-lot one" id="hlot">${zone(oz)}<svg class="hroute" id="hroute" aria-hidden="true"></svg></div>`:`<div class="hov" id="hlot">${Z.map(card).join('')}</div>`}<aside class="hpanel${sv?' open':''}">${panel}</aside></div>`:`<section class="panel"><p class="empty">Noch keine Fahrzeuge. Trage bei den Fahrzeugen einen Stellplatz ein, z. B. „GW Platz“ oder „Halle 2 · 14“ – dann erscheint hier der Hofplan.</p></section>`}`}
 
 /* Route als gestrichelte Linie durch die nummerierten Fahrzeuge (nur sichtbare Plätze) */
-function hofDraw(){const lot=$('hlot'),svg=$('hroute');if(!lot||!svg)return;const L=lot.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${L.width} ${L.height}`);
+function hofDraw(){const lot=$('hlot'),svg=$('hroute');if(!lot||!svg)return;hofScroll(lot);const L=lot.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${L.width} ${L.height}`);
  if(!S.hofRoute||S.hofMove){svg.innerHTML='';return}
- const pts=[...lot.querySelectorAll('.hs .rn')].filter(e=>e.offsetParent).map(e=>({n:+e.textContent,r:e.parentNode.getBoundingClientRect()})).sort((a,b)=>a.n-b.n).map(p=>[p.r.left-L.left+p.r.width/2,p.r.top-L.top+p.r.height/2]);
+ const pts=[...lot.querySelectorAll('.hs .rn')].filter(e=>e.offsetParent).map(e=>({n:+e.dataset.n,r:e.closest('.hs').getBoundingClientRect()})).sort((a,b)=>a.n-b.n).map(p=>[p.r.left-L.left+p.r.width/2,p.r.top-L.top+p.r.height/2]);
  svg.innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.map(Math.round).join(',')).join(' ')}"/>`:''}
 addEventListener('resize',()=>{if(S.view==='hof')hofDraw()});
+/* Breite Pläne rollen seitlich: Stand beim Neuzeichnen behalten, beim Öffnen zum gewählten Auto rollen */
+let hofX=null;
+function hofScroll(lot){const sc=lot.querySelector('.hscroll');if(!sc)return;if(hofX&&hofX.k===S.hofZ){if(sc.scrollLeft!==hofX.x)sc.scrollLeft=hofX.x;return}const el=lot.querySelector('.hs.sel');sc.scrollLeft=el?Math.max(0,el.offsetLeft-(sc.clientWidth-el.offsetWidth)/2):0;hofX={k:S.hofZ,x:sc.scrollLeft}}
+document.addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('hscroll')&&t.closest('#hlot')){hofX={k:S.hofZ,x:t.scrollLeft};if(S.hofRoute)hofDraw()}},true);
 
 /* Antippen: Fahrzeug auswählen – im Umpark-Modus den Platz als Ziel nehmen */
 let hofNoClick=0;
@@ -136,13 +142,14 @@ let HD=null;
 function hdTargets(){const v=veh(HD.fin),me=place(v),st=siteOf(v);
  document.querySelectorAll('#hlot .hs,.hztabs button[data-spot]').forEach(t=>{const sp=t.dataset.spot,g=t.dataset.pos!=null,site=!t.dataset.site||t.dataset.site===st;if(!sp||!site)return;
   if(!t.dataset.fin){if(g||sp!==me)t.classList.add('tgt')}else if(t.dataset.fin!==HD.fin){if(g){if(sp===me)t.classList.add('tgt')}else if(t.dataset.loose)t.classList.add('rtgt')}})}
-function hdStart(){if(!HD||HD.on)return;HD.on=true;hofNoClick=Date.now()+400;const r=HD.el.getBoundingClientRect(),g=document.createElement('div');g.className='hghost';g.innerHTML=HD.el.querySelector('.hcar').outerHTML;g.style.width=Math.max(40,r.width*.8)+'px';document.body.appendChild(g);HD.g=g;
+function hdStart(){if(!HD||HD.on)return;HD.on=true;hofNoClick=Date.now()+400;const r=HD.el.getBoundingClientRect(),g=document.createElement('div');g.className='hghost v-'+S.hofV;g.innerHTML=HD.el.querySelector('.hs-b').outerHTML;g.style.width=Math.max(70,r.width*.9)+'px';document.body.appendChild(g);HD.g=g;
  HD.el.classList.add('moving');document.body.classList.add('hof-drag');hdTargets();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}hdMove(HD.x,HD.y)}
 function hdClear(){document.querySelectorAll('.hs.over,.hs.ins-b,.hs.ins-a,.hztabs .over').forEach(t=>t.classList.remove('over','ins-b','ins-a'))}
 function hdMove(x,y){HD.x=x;HD.y=y;if(!HD.on)return;HD.g.style.left=x+'px';HD.g.style.top=y+'px';hdClear();HD.t=null;
  const el=document.elementFromPoint(x,y),t=el&&el.closest('.hs.tgt,.hs.rtgt,.hztabs button.tgt');
  if(t){if(t.classList.contains('rtgt')){const r=t.getBoundingClientRect(),after=x>r.left+r.width/2;t.classList.add(after?'ins-a':'ins-b');HD.t={spot:t.dataset.spot,ref:t.dataset.fin,after}}else{t.classList.add('over');HD.t={spot:t.dataset.spot,pos:t.dataset.pos!=null?+t.dataset.pos:null}}}
- const m=60;if(y<m)scrollBy(0,-12);else if(y>innerHeight-m)scrollBy(0,12)}
+ const m=60,sc=document.querySelector('#hlot .hscroll');if(y<m)scrollBy(0,-12);else if(y>innerHeight-m)scrollBy(0,12);
+ if(sc){const r=sc.getBoundingClientRect();if(x<r.left+36)sc.scrollLeft-=14;else if(x>r.right-36)sc.scrollLeft+=14}}
 function hdEnd(drop){if(!HD)return;clearTimeout(HD.tm);const h=HD;HD=null;if(!h.on)return;h.g.remove();document.body.classList.remove('hof-drag');hdClear();
  document.querySelectorAll('#hlot .tgt,#hlot .rtgt,#hlot .moving,.hztabs .tgt').forEach(t=>t.classList.remove('tgt','rtgt','moving'));hofNoClick=Date.now()+400;
  if(drop&&h.t)hofPut(h.fin,h.t.spot,h.t.ref,h.t.after,h.t.pos)}
@@ -157,7 +164,7 @@ document.addEventListener('touchcancel',()=>{if(HD&&HD.touch)hdEnd(false)});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hlot .hs'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HD){hdEnd(false);return}if(e.key==='Escape'&&S.view==='hof'&&$('mod').hidden){if(S.hofMove){S.hofMove=null;render()}else if(S.hofSel){S.hofSel=null;render()}else if(S.hofZ){S.hofZ='';render()}}});
 /* Aus dem Fahrzeug heraus: Hofplan mit diesem Auto ausgewählt öffnen */
-function hofShow(fin){const v=veh(fin);if(!v.fin)return;S.hofSel=fin;S.hofMove=null;S.hofQ='';S.hofZ=(S.site==='*'?siteOf(v):'')+'|'+(place(v)?placeZone(v):'∅');go('hof')}
+function hofShow(fin){const v=veh(fin);if(!v.fin)return;hofX=null;S.hofSel=fin;S.hofMove=null;S.hofQ='';S.hofZ=(S.site==='*'?siteOf(v):'')+'|'+(place(v)?placeZone(v):'∅');go('hof')}
 
 /* Raster bearbeiten – Auswahl wie beim Einfügen einer Tabelle in Word */
 let HL=null;

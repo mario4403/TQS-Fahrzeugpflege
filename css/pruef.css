@@ -595,3 +595,8 @@
 @media(min-width:761px) and (max-width:940px){:root[data-skin="pruef"] .aw .tl li.cmp .due b{display:none}}
 
 @media print{.pr-d{display:inline!important}:root[data-skin="pruef"] .aw{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)!important;break-inside:avoid}:root[data-skin="pruef"] .vt-v{grid-template-columns:minmax(0,1fr)!important;padding:4px 0}:root[data-skin="pruef"] .vt-v .thumb{display:none}:root[data-skin="pruef"] .aw .tl li.cmp{padding:4px 0!important;min-height:0;margin:0}:root[data-skin="pruef"] .tzs{display:block;columns:1}:root[data-skin="pruef"] .tz .tloc{position:static}:root[data-skin="pruef"] .wl{overflow:visible}:root[data-skin="pruef"] .tz{margin-bottom:10px;break-inside:auto}:root[data-skin="pruef"] .aw .tl li.cmp .due b{display:block}}
+
+/* Hofplan: heller Boden in den Farben des Designs */
+:root[data-skin="pruef"]{--hf:#dfe5eb;--hf-tx:#0e1a27;--hf-mu:#3b4a5a;--hf-ln:#9dabb9;--pic:#e9eef3;--l-late:#c4302a;--l-soon:#f0b429;--l-ok:#b4bfca}
+@media(prefers-color-scheme:dark){:root[data-skin="pruef"]:not([data-theme="light"]){--hf:#223446;--hf-tx:#e7edf3;--hf-mu:#bdc9d6;--hf-ln:#5d748b;--ht:#0e1822;--ht-tx:#e7edf3;--pic:#b3b9bd;--l-late:#e0554c;--l-soon:#f0b429;--l-ok:#8496a8}}
+:root[data-skin="pruef"][data-theme="dark"]{--hf:#223446;--hf-tx:#e7edf3;--hf-mu:#bdc9d6;--hf-ln:#5d748b;--ht:#0e1822;--ht-tx:#e7edf3;--pic:#b3b9bd;--l-late:#e0554c;--l-soon:#f0b429;--l-ok:#8496a8}

@@ -26,7 +26,7 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/ansichten.js` | Dashboard, Fahrzeugliste, Fahrzeugansicht, Kalender, Probleme, Pickerl |
 | `js/einstellungen.js` | Impressum, Datenschutzerklärung, Einstellungen, Erinnerungs-E-Mails |
 | `js/scan.js` | FIN scannen und suchen |
-| `js/hofplan.js` | Hofplan: Stellplätze als Karte (Gruppen aus dem Namen, z. B. „GW Platz“ oder „Halle 2 · 14“), Status je Fahrzeug, Rundgang-Route, Umparken per Antippen oder Ziehen |
+| `js/hofplan.js` | Hofplan: Stellplätze als Karte (Gruppen aus dem Namen, z. B. „GW Platz“ oder „Halle 2 · 14“), Umschalter „Fotos“ und „Draufsicht“ (je Gerät gemerkt, `tqsHofV`), Lage als Linie wie in der Liste, Rundgang-Route, Umparken per Antippen oder Ziehen. Farben: `--hf…`, `--l-late`, `--l-soon`, `--l-ok` |
 | `js/schluessel.js` | Reiter „Schlüssel“ in der Fahrzeugansicht: ein Schlüssel-Standort je Fahrzeug (Feld `keyLoc`) |
 | `js/arbeitsliste.js` | Gemeinsame Arbeitszeile, Startseite, Rundgang und Fahrzeugkopf aller neueren Designs |
 | `js/designs.js` | Gerüst für mehrere Designs: Verzeichnis `SK`, in dem jedes Design seine eigenen Ansichten einträgt, dazu gemeinsame Bausteine (Lage eines Fahrzeugs, Eckdaten, Sortieren, Menü, Ladegerüst, Vorschaubilder) |

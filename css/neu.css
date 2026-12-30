@@ -86,7 +86,7 @@
 :root[data-n] h2 .vrole{font-size:14px;line-height:21px;vertical-align:4px}
 :root[data-n] .ntag{border-radius:2px;border-color:var(--bd2);color:var(--tx2);font-size:12.5px;min-height:24px;min-width:32px;justify-content:center}
 :root[data-n] .kz{margin:0;border:0;padding:0;font:inherit;font-weight:inherit;letter-spacing:.02em;vertical-align:baseline}
-:root[data-n] .plate,:root[data-n] .hof .plate{height:auto;border:0;background:none;box-shadow:none;color:var(--tx);font-size:15px;line-height:1.4;overflow:visible}:root[data-n] .plate i,:root[data-n] .hof .plate i{display:none}:root[data-n] .plate span,:root[data-n] .hof .plate>span{padding:0;font:600 15px/1.4 var(--f-body);letter-spacing:0}
+:root[data-n] .plate{height:auto;border:0;background:none;box-shadow:none;color:var(--tx);font-size:15px;line-height:1.4;overflow:visible}:root[data-n] .plate i{display:none}:root[data-n] .plate span{padding:0;font:600 15px/1.4 var(--f-body);letter-spacing:0}
 :root[data-n] .fin-p,:root[data-n] .fin-copy{font-size:14px;color:var(--mu);white-space:nowrap;display:inline-block;line-height:24px;padding:0 4px;margin:0 -4px;border-radius:2px}:root[data-n] .fin-p b{color:var(--tx);font-weight:650}
 :root[data-n] .fin-copy:hover{background:var(--tint);color:var(--tx);text-decoration:none}:root[data-n] .fin-copy.copied{background:var(--okb);color:var(--ok)}
 :root[data-n] [class^="cat-"],:root[data-n] [class*=" cat-"]{color:var(--tx2)}
@@ -243,22 +243,12 @@
 :root[data-n] .agenda h4{background:none;border-bottom:1.5px solid var(--rule);padding:22px 0 8px;font:650 17px/1.3 var(--f-body);letter-spacing:0}:root[data-n] .agenda h4:first-child{padding-top:0}
 :root[data-n] .agenda h4.nil{border-bottom:1px solid var(--row);font-weight:400;font-size:15px;color:var(--mu);padding:9px 0}:root[data-n] .agenda h4.t{color:var(--ac)}:root[data-n] .agenda .aw .tl li.cmp .due b{display:none}
 
-/* ===== Hofplan: Asphalt und weiße Linien ===== */
-:root[data-n] .hof{gap:32px}:root[data-n] .hztabs{gap:0;flex-wrap:wrap;margin:0;border-bottom:1.5px solid var(--rule);padding:0;overflow:visible}:root[data-n] .hztabs button{border:1.5px solid transparent;border-bottom:0;border-radius:var(--r1) var(--r1) 0 0;background:none;margin-bottom:-1.5px;min-height:38px;font-size:15px;font-weight:600;color:var(--tx2)}:root[data-n] .hztabs button.on{background:var(--bg);color:var(--ac);border-color:var(--rule);box-shadow:0 1.5px 0 var(--bg)}:root[data-n] .hztabs .n{opacity:1;font-weight:400}
-:root[data-n] .hz{border-radius:var(--r1);padding:14px 16px 18px;border:0}:root[data-n] .hz h3{font-size:17px}:root[data-n] .hz h3 small{font-size:14px}
-:root[data-n] .hz-hall{border:1.5px solid var(--ctl);box-shadow:none;background:var(--sf2)}:root[data-n] .hz-show{background:var(--sf2);border:1.5px solid var(--ctl)}:root[data-n] .hz-none{border:1.5px dashed var(--ctl)}
-:root[data-n] .hz-open{background:var(--yard)}:root[data-n] .hz-open h3{color:#fff}:root[data-n] .hz-open h3 small{color:#dcdfe0}:root[data-n] .hz-open h3 small b{color:#ffb1a8}
-:root[data-n] .hs{border-radius:0;border:1.5px dashed var(--ctl)}:root[data-n] .hs.full{background:none;border:1.5px solid var(--bd2)}:root[data-n] .hz-open .hs,:root[data-n] .hz-open .hs.full{border:0;border-left:2px solid var(--yard-ln);border-top:2px solid var(--yard-ln)}
-:root[data-n] .hs .lab{font-family:var(--f-body);color:var(--tx2)}:root[data-n] .hz-open .hs .lab,:root[data-n] .hz-open .hs .here.fr{color:#e6e8e9}
-:root[data-n] .hs .here.fr{font-size:12.5px;color:var(--mu)}:root[data-n] .hz-open .hs.tgt{border:2px dashed #fff;background:rgba(255,255,255,.12)}:root[data-n] .hz-open .hs .here{color:#fff}
-:root[data-n] .hs>.dot{border-radius:2px}:root[data-n] .hz-open .hs>.dot{box-shadow:0 0 0 2px var(--yard)}:root[data-n] .hz-open .hs.st-late>.dot{background:#ff7a6e}:root[data-n] .hz-open .hs.st-soon>.dot{background:#ffc45c}:root[data-n] .hz-open .hs.st-ok>.dot{background:#8ed3b4}
-:root[data-n] .hof .dot,:root[data-n] .hlegend .dot,:root[data-n] .hp-s .dot,:root[data-n] .hp-sum .dot,:root[data-n] .hztabs .dot{border-radius:2px}
-:root[data-n] .hs .rn{background:#fff;color:#111;border-radius:3px}:root[data-n] .hroute polyline{stroke:#fff}:root[data-n] .hz-hall .hroute polyline{stroke:var(--ac)}
-:root[data-n] .hov{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}:root[data-n] .hcard{border-radius:var(--r1);height:150px;border:1.5px solid var(--bd2);background:var(--sf)}:root[data-n] .hcard:hover{border-color:var(--ac);box-shadow:none}:root[data-n] .hcard.hz-open,:root[data-n] .hcard.hz-show,:root[data-n] .hcard.hz-hall{background:var(--sf);border:1.5px solid var(--bd2);color:var(--tx)}:root[data-n] .hcard.hz-open:hover{border-color:var(--ac)}
-:root[data-n] .hcard.hz-open .hc-n{color:var(--mu)}:root[data-n] .hcard.hz-open .hc-n b{color:var(--ba)}:root[data-n] .hc-n{font-size:14px}:root[data-n] .hc-h b{font-size:17px}
-:root[data-n] .hd{border-radius:2px}
-:root[data-n] .hpanel{border:0;border-top:1.5px solid var(--rule);border-radius:0;background:var(--bg);top:28px}:root[data-n] .hp-empty{padding:14px 0}:root[data-n] .hp-car{background:none;padding:14px 0 0}:root[data-n] .hp-b{padding:10px 0 16px}:root[data-n] .hp-b .tl{margin:0}:root[data-n] .hp-b h3{font-size:21px}:root[data-n] .hp-b .tl li.cmp .due b{display:none}:root[data-n] .hp-b .tl li.cmp .due .pill{min-width:0}
-:root[data-n] .hlegend{font-size:14px;color:var(--tx2)}
+/* ===== Hofplan ===== (Aufbau in app.css, hier nur Ecken, Linien und Schriftgrößen) */
+:root[data-n] .hof{gap:28px}:root[data-n] .hz{border-radius:var(--r1);padding:18px 20px 26px}:root[data-n] .hz h3{font-size:20px}:root[data-n] .hz h3 small{font-size:15px}
+:root[data-n] .hztabs{gap:0;flex-wrap:wrap;margin:0;border-bottom:1.5px solid var(--rule);padding:0;overflow:visible}:root[data-n] .hztabs button{border:1.5px solid transparent;border-bottom:0;border-radius:var(--r1) var(--r1) 0 0;background:none;margin-bottom:-1.5px;min-height:38px;font-size:15px;font-weight:600;color:var(--tx2)}:root[data-n] .hztabs button.on{background:var(--bg);color:var(--ac);border-color:var(--rule);box-shadow:0 1.5px 0 var(--bg)}:root[data-n] .hztabs .n{opacity:1;font-weight:400}:root[data-n] .hztabs .dot{border-radius:2px}
+:root[data-n] .hov{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}:root[data-n] .hcard{border-radius:var(--r1);height:150px;border:1.5px solid var(--bd2);background:var(--sf);color:var(--tx)}:root[data-n] .hcard:hover{border-color:var(--ac);box-shadow:none}:root[data-n] .hc-n{font-size:14px}:root[data-n] .hc-h b{font-size:17px}
+:root[data-n] .hpanel{border:0;border-radius:0;background:var(--bg);top:28px}:root[data-n] .hp-empty{padding:14px 0;border-top:1.5px solid var(--rule)}:root[data-n] .hp-b{padding:14px 0 16px}:root[data-n] .hp-b .tl{margin:0}:root[data-n] .hp-b h3{font-size:25px}:root[data-n] .hp-f{font-size:15px;color:var(--tx2)}:root[data-n] .hp-b .tl li.cmp .due .pill{min-width:0}
+:root[data-n] .hlegend{font-size:15px;color:var(--tx2)}
 @media(max-width:1100px){:root[data-n] .hpanel.open{top:auto;background:var(--sf);border-radius:var(--r3);box-shadow:var(--pop);border:0}:root[data-n] .hpanel.open .hp-b{padding:10px 16px 16px}}
 
 /* ===== Pickerl, Probleme, Mitarbeiter, Auswertung ===== */
@@ -346,7 +336,7 @@
  /* Kalender */
  :root[data-n] .cbar{gap:6px}:root[data-n] .cbar h3{order:-1;margin:0;font-size:17px}:root[data-n] .cal>div{min-height:66px;padding:2px;align-items:center}:root[data-n] .cal .h{text-align:center;padding:6px 0}:root[data-n] .chip{min-height:24px;justify-content:center;padding:2px 0}:root[data-n] .cal small{text-align:center}:root[data-n] .yr{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}:root[data-n] .yr button{padding-bottom:16px}
  /* Hofplan */
- :root[data-n] .hof{gap:16px}:root[data-n] .hov{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}:root[data-n] .hcard{height:128px;padding:10px}:root[data-n] .hpanel.open{background:var(--sf);border:0;border-radius:var(--r3);box-shadow:var(--pop);bottom:calc(74px + env(safe-area-inset-bottom))}:root[data-n] .hz{padding:12px 10px 14px}:root[data-n] .hpanel .hp-b{padding:12px 14px 14px}
+ :root[data-n] .hof{gap:16px}:root[data-n] .hov{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}:root[data-n] .hcard{height:128px;padding:10px}:root[data-n] .hpanel.open{background:var(--sf);border:0;border-radius:var(--r3);box-shadow:var(--pop);bottom:calc(74px + env(safe-area-inset-bottom))}:root[data-n] .hz{padding:12px 12px 16px}:root[data-n] .hpanel .hp-b{padding:12px 14px 14px}
  :root[data-n] .hs.tgt .here{display:none}
  :root[data-n] .hztabs{border:0;gap:0 18px}:root[data-n] .hztabs button,:root[data-n] .hztabs button.on{min-height:36px;margin:0;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;font-size:14px;gap:6px}:root[data-n] .hztabs button.on{border-color:var(--ac)}:root[data-n] .hztabs .hz-back{flex:1 1 100%;justify-content:flex-start}
  :root[data-n] .hz h3{position:relative;padding-right:40px;gap:0 8px}:root[data-n] .hz h3 small{margin-left:0;flex:1 1 100%}:root[data-n] #hlot .hz h3 .dd{position:absolute;right:-6px;top:-8px;margin:0}:root[data-n] #hlot .hz h3 .dd>.btn.hz-m{min-width:44px;min-height:44px;justify-content:center}

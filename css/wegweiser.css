@@ -105,3 +105,8 @@
  :root[data-skin="wegweiser"] .tabs{border:2px solid var(--blue);border-radius:8px;gap:0}:root[data-skin="wegweiser"] .tabs button{border:0;border-radius:0;font-size:14px;--py:6px;padding-inline:2px}:root[data-skin="wegweiser"] .tabs button.on{box-shadow:none}
  :root[data-skin="wegweiser"] .sheet>header{border-radius:var(--r3) var(--r3) 0 0}
 }
+
+/* Hofplan: heller Boden in den Farben des Designs */
+:root[data-skin="wegweiser"]{--hf:#dde1e3;--hf-tx:#101417;--hf-mu:#39424a;--hf-ln:#9ba5aa;--pic:#e8ebec;--l-late:#c1121c;--l-soon:#ffc600;--l-ok:#aeb7bb}
+@media(prefers-color-scheme:dark){:root[data-skin="wegweiser"]:not([data-theme="light"]){--hf:#333c43;--hf-tx:#f0f4f6;--hf-mu:#d0d8dc;--hf-ln:#6f7d86;--ht:#14181b;--ht-tx:#f0f4f6;--pic:#b3b9bd;--l-late:#e0454d;--l-soon:#ffc600;--l-ok:#8d9aa2}}
+:root[data-skin="wegweiser"][data-theme="dark"]{--hf:#333c43;--hf-tx:#f0f4f6;--hf-mu:#d0d8dc;--hf-ln:#6f7d86;--ht:#14181b;--ht-tx:#f0f4f6;--pic:#b3b9bd;--l-late:#e0454d;--l-soon:#ffc600;--l-ok:#8d9aa2}
