@@ -13,7 +13,7 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `css/app.css` | Gestaltung: Farben (hell/dunkel), Layout, Handy-Ansicht – Design „Klassisch“ |
 | `css/pruef.css` | Test-Design „Prüfstand“: Navigation oben, Signalgelb, Schrift Fira Sans (`fonts/fira-sans-*.woff`, SIL OFL), Kennzahlenleiste und Fahrzeugtabelle; nur aktiv mit `data-skin="pruef"` |
 | `css/neu.css` | Gemeinsames Gerüst der drei Test-Designs „Vitrine“, „Wegweiser“ und „Armaturenbrett“: Fenster, Formulare, Kalender, Hofplan, Pickerl, Auswertung, Einstellungen, Handy- und Druckregeln; nur aktiv mit `<html data-n>` |
-| `css/vitrine.css` | Test-Design „Vitrine“: jedes Fahrzeug in einem Fach, die Rückwand zeigt die Lage. Schrift Red Hat Text (`fonts/red-hat-text*.woff2`, SIL OFL); nur aktiv mit `data-skin="vitrine"`. Farben und Größen stehen oben in der Datei |
+| `css/vitrine.css` | Test-Design „Vitrine“: großes Bild im Format der gespeicherten Fotos, darunter eine schmale Linie für die Lage. Schrift Red Hat Text (`fonts/red-hat-text*.woff2`, SIL OFL); nur aktiv mit `data-skin="vitrine"`. Farben und Größen stehen oben in der Datei |
 | `css/wegweiser.css` | Test-Design „Wegweiser“: Verkehrszeichen für die Lage, Ortstafeln für Stellplätze. Schrift Overpass (`fonts/overpass*.woff2`, SIL OFL); nur aktiv mit `data-skin="wegweiser"` |
 | `css/armatur.css` | Test-Design „Armaturenbrett“: Rundinstrumente, Tankuhr je Fahrzeug, Drucktasten. Schrift Jost (`fonts/jost*.woff2`, SIL OFL); nur aktiv mit `data-skin="armatur"` |
 | `js/zeichnungen.js` | Fahrzeugzeichnungen für Autos ohne Foto: `ZEICHNUNG.seite(form, farbe)` und `ZEICHNUNG.oben(form, farbe)`; muss vor `basis.js` geladen werden |
@@ -30,7 +30,7 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/schluessel.js` | Reiter „Schlüssel“ in der Fahrzeugansicht: ein Schlüssel-Standort je Fahrzeug (Feld `keyLoc`) |
 | `js/arbeitsliste.js` | Gemeinsame Arbeitszeile, Startseite, Rundgang und Fahrzeugkopf aller neueren Designs |
 | `js/designs.js` | Gerüst für mehrere Designs: Verzeichnis `SK`, in dem jedes Design seine eigenen Ansichten einträgt, dazu gemeinsame Bausteine (Lage eines Fahrzeugs, Eckdaten, Sortieren, Menü, Ladegerüst, Vorschaubilder) |
-| `js/vitrine.js` | Design „Vitrine“: Fach mit Bild und Schild für Startseite, Rundgang, Liste und Fahrzeugakte |
+| `js/vitrine.js` | Design „Vitrine“: Fahrzeugkarten mit Bild, Lage-Linie und Kamera-Knopf für Startseite, Rundgang, Liste und Fahrzeugakte |
 | `js/wegweiser.js` | Design „Wegweiser“: Schilder je Lage, Startseite in drei Spalten, Liste nach Lage gruppiert |
 | `js/armatur.js` | Design „Armaturenbrett“: Rundinstrument, Tankuhr, Kilometerzähler für die Standzeit |
 | `js/designwahl.js` | Umschalter A/B/C zum Vergleichen, nur zum Testen (Anleitung zum Entfernen steht oben in der Datei) |
