@@ -10,9 +10,9 @@ const plateP=(v,click)=>{const p=place(v),c=`class="plate${p?'':' none'}"`,i=`<i
 const byVeh=l=>{const m=new Map();l.forEach(t=>{m.has(t.fin)?m.get(t.fin).push(t):m.set(t.fin,[t])});return[...m]};
 
 /* Arbeitszeile. o.max: höchstens so viele Maßnahmen zeigen (Rest aufklappbar) · o.spot: Text beim Fahrzeug statt des Stellplatzes ('' = keiner) */
-function vtRow(v,tl,o){o=o||{};if(sk('row'))return sk('row')(v,tl,o);const cut=o.max&&!S.selMode&&!S.openG.has(v.fin)&&tl.length>o.max+1,sh=cut?tl.slice(0,o.max):tl,sp=o.spot!==undefined?o.spot:place(v),od=cut?tl.slice(o.max).filter(t=>t.due<TD()).length:0;
+function vtRow(v,tl,o){o=o||{};if(sk('row'))return sk('row')(v,tl,o);const G=tGroup(tl),cut=o.max&&!S.selMode&&!S.openG.has(v.fin)&&G.length>o.max+1,sh=cut?G.slice(0,o.max):G,sp=o.spot!==undefined?o.spot:place(v),od=cut?G.slice(o.max).filter(([t])=>t.due<TD()).length:0;
  return`<div class="aw" style="--carbg:var(--sf)"><div class="vt-v" onclick="openVeh('${v.fin}')">${carSVG(v,'thumb')}<div class="vt-n"><button class="vt-b" title="Fahrzeug öffnen">${vname(v)}</button>${vrole(v)}<div class="vt-s">${finP(v.fin)}${sp?`<span class="vt-p">${IC.pin}${E(sp)}</span>`:''}</div></div></div>
- <div class="vt-t"><ul class="tl">${sh.map(t=>taskLi(t,{cmp:1,vt:1})).join('')}</ul>${cut?`<button class="vt-m" onclick="S.openG.add('${v.fin}');render()">${tl.length-sh.length} weitere${od===tl.length-sh.length?' überfällige':''} anzeigen</button>`:''}</div></div>`}
+ <div class="vt-t"><ul class="tl">${sh.map(([t,n])=>taskLi(t,{cmp:1,vt:1,n})).join('')}</ul>${cut?`<button class="vt-m" onclick="S.openG.add('${v.fin}');render()">${G.length-sh.length} weitere${od===G.length-sh.length?' überfällige':''} anzeigen</button>`:''}</div></div>`}
 
 /* ---------- Startseite ---------- */
 function dashP({T,a,op,bl,pr,late,nxA,glA,greet,dstr}){const first=E(me().split(' ')[0]),gl=S.selMode?glA:glA.slice(0,5),nx=byVeh(nxA.slice(0,6)),due=op.filter(t=>t.due<=T).length;

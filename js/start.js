@@ -8,7 +8,7 @@ function tour(){const T=TD(),end=S.tourR==='week'?addD(T,7):T,ts=activeTasks().f
  const n=vs.reduce((s,v)=>s+by[v.fin].length,0);let last=null,out='';
  vs.forEach(v=>{const l=placeZone(v);if(l!==last){if(last!==null)out+='</div>';last=l;out+=`<h3 class="tloc">${IC.pin} ${E(l)||'Ohne Stellplatz'}<span class="muted">${vs.filter(x=>placeZone(x)===l).length} Fahrzeuge</span></h3><div class="tgrid">`}
   const tl=by[v.fin].sort((a,b)=>a.due<b.due?-1:1);
-  out+=`<section class="panel tv"><div class="tvh" style="--carbg:var(--sf)">${carSVG(v,'thumb')}<div style="min-width:0"><span class="spot">${E(placeSplit(place(v)).r||place(v))||'kein Stellplatz'}</span><b>${vname(v)}${vrole(v)}</b><div class="t2">${finCopy(v.fin)}${v.plate?`<span>${E(v.plate)}</span>`:''}${v.color?`<span>${E(v.color)}</span>`:''}</div></div><button class="btn sm np" onclick="openVeh('${v.fin}')">Öffnen</button></div><ul class="tl">${tl.map(t=>taskLi(t,{del:1,cmp:1})).join('')}</ul></section>`});
+  out+=`<section class="panel tv"><div class="tvh" style="--carbg:var(--sf)">${carSVG(v,'thumb')}<div style="min-width:0"><span class="spot">${E(placeSplit(place(v)).r||place(v))||'kein Stellplatz'}</span><b>${vname(v)}${vrole(v)}</b><div class="t2">${finCopy(v.fin)}${v.plate?`<span>${E(v.plate)}</span>`:''}${v.color?`<span>${E(v.color)}</span>`:''}</div></div><button class="btn sm np" onclick="openVeh('${v.fin}')">Öffnen</button></div><ul class="tl">${taskLis(tl,{del:1,cmp:1})}</ul></section>`});
  if(last!==null)out+='</div>';
  const dn=activeTasks().filter(t=>t.status==='Erledigt'&&t.done===T&&(!S.tourL||placeZone(veh(t.fin))===S.tourL)).length,tot=dn+n,pc=tot?Math.round(dn/tot*100):100;
  if(NSK())return tourP({n,vs,by,dn,tot,pc,allLocs,end});
@@ -148,6 +148,8 @@ function navSave(){if(!S.acct||DEMO)return;const dp=S.dev&&!$('devhome').hidden;
 function navLoad(uid){try{const st=JSON.parse(sessionStorage.getItem(NAVK)||'null');return st&&st.u===uid?st:null}catch(e){return null}}
 function navApply(st){S.view=st.view||'dash';S.sel=st.sel||null;S.tab=st.tab||'plan';if(st.setTab)S.setTab=st.setTab;if(st.cv)S.cv=st.cv;navScroll=st.y||0;S.pickSite=false;const sp=$('sitepick');if(sp&&!ACT){sp.hidden=true;sp.innerHTML=''}}
 addEventListener('pagehide',navSave);const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Titel des Fensters: die aktuelle Seite, beim Fahrzeug sein Name */
+function pageT(){if(S.view==='veh'){const v=veh(S.sel);if(v.fin)return[v.brand,v.model].filter(Boolean).join(' ')||'Fahrzeug'}return S.view==='dash'?NSK()?'Start':'Dashboard':{tour:'Rundgang',hof:'Hofplan',cal:'Kalender',veh_l:'Fahrzeuge',veh:'Fahrzeug',notes:'Notizen',pk:'Pickerl',prob:'Probleme',set:'Einstellungen',team:'Mitarbeiter',stat:'Auswertung'}[S.view]||'Start'}
 function render(){if(!db||!S.acct||$('app').hidden)return;navSave();if(Date.now()<holdR){clearTimeout(rT);rT=setTimeout(render,holdR-Date.now()+20);return}
  if(sdWasSet&&S.view!=='set'&&sdDirty()){if(confirm('Es gibt ungespeicherte Änderungen in den Einstellungen. Verwerfen?')){if(S.sd.theme)applyTheme(getTheme());S.sd=null}else S.view='set'}sdWasSet=S.view==='set';applySite();
  if(S.pickSite){$('sitepick').hidden=false;$('sitepick').innerHTML=sitePickHtml();return}if(!skForce&&(!$('mod').hidden||!$('alrt').hidden)){blocked=true;return}
@@ -158,7 +160,7 @@ function render(){if(!db||!S.acct||$('app').hidden)return;navSave();if(Date.now(
  if(S.view==='veh'&&S.ready.veh&&!RAW.veh.some(v=>v.fin===S.sel)){S.view='veh_l';S.sel=null}
  const f={dash,tour,hof:hofPage,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p ib" onclick="probModal()" aria-label="Problem melden">${IC.plus}<span>Problem melden</span></button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage,stat:statPage}[S.view]||dash;
  const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');if(navScroll&&S.ready.veh&&S.ready.tasks){const y=navScroll;navScroll=0;setTimeout(()=>window.scrollTo(0,y),60)}
- $('main').dataset.view=S.view;$('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
+ document.title=pageT()+' – Fahrzeugpflege';$('main').dataset.view=S.view;$('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
  if(pv!==lastView){const m=$('main');m.classList.remove('pg-in');if(lastView&&!RM()){void m.offsetWidth;m.classList.add('pg-in');clearTimeout(m._pg);m._pg=setTimeout(()=>m.classList.remove('pg-in'),600)}lastView=pv}document.body.classList.toggle('has-sel',S.selMode);
  if(S.view==='hof')requestAnimationFrame(hofDraw);if(sk('after'))sk('after')();
  if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='hq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
@@ -227,7 +229,7 @@ function memberWatch(u,t){unsubs.push(memRef(t,u.uid).onSnapshot(s=>{if(s.metada
  if(!s.exists){try{localStorage.removeItem('tqsMem:'+t.id+':'+u.uid)}catch(e){}kicked=true;auth.signOut();return}
  const r=s.data().role==='admin'?'admin':'member';if(r!==S.role){S.role=r;try{localStorage.setItem('tqsMem:'+t.id+':'+u.uid,r)}catch(e){}if(S.view==='team'&&r!=='admin')S.view='dash';render()}},()=>{}))}
 function expiredScreen(t,m){const h=$('sitepick'),d=m.ten||{},p=planOf(d.plan),trial=p&&p.days&&d.status!=='blocked',u=untilOf(d);S.role=m.role;
- $('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
+ document.title='Fahrzeugpflege';$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
  h.innerHTML=`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>${trial?'Testphase beendet':d.status==='blocked'?'Zugang pausiert':'Abo beendet'}</h1>
  <p class="muted">${trial?`Die kostenlose Testphase von <b>${E(t.name)}</b> ist ${u?'am '+dAT(ymd(u))+' ':''}abgelaufen.`:d.status==='blocked'?`Der Zugang von <b>${E(t.name)}</b> ist derzeit pausiert.`:`Das Abo von <b>${E(t.name)}</b> ist ${u?'am '+dAT(ymd(u))+' ':''}ausgelaufen.`} Alle Daten bleiben gespeichert und sind nach der Verlängerung sofort wieder da.</p>
  ${m.role==='admin'?`<p class="msg" id="mExp" role="alert" style="width:100%"></p><button class="btn p" id="expBtn" style="width:100%;justify-content:center;padding:12px" onclick="askRenew('${J(t.id)}')">${trial?'Abo abschließen':'Verlängerung anfragen'}</button>`:'<p class="hint" style="margin:0">Bitte wende dich an den Admin deines Autohauses.</p>'}
@@ -238,13 +240,13 @@ async function askRenew(tid){busy('expBtn',true,'Wird gesendet …');
   await rootDb.doc('autohaeuser/'+tid+'/settings/upgrade').set({plan:p&&!p.days?p.id:'start',from:d.plan||'',kind:'renew',by:S.acct.name,email:S.acct.email,at:new Date().toISOString()});
   busy('expBtn',false,'Angefragt');$('expBtn').disabled=true;msg('mExp','Anfrage gesendet – wir melden uns bei dir.',1)}
  catch(e){busy('expBtn',false,'Erneut versuchen');msg('mExp','Senden nicht möglich ('+(e.code||e.message)+').')}}
-function blockedScreen(t){const h=$('sitepick');$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
+function blockedScreen(t){const h=$('sitepick');document.title='Fahrzeugpflege';$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
  h.innerHTML=`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>Zugang gesperrt</h1>
  <p class="muted">Dein Zugang zu <b>${E(t.name||'diesem Autohaus')}</b> wurde entfernt. Wenn das ein Irrtum ist, wende dich an den Admin deines Autohauses.</p>
  <button class="btn p" style="width:100%;justify-content:center;padding:12px" onclick="logout()">Abmelden</button></div>`}
 /* Einmalig: Aktivierungscode eingeben (z. B. Konten von vor der Einführung der Codes) */
 let ACT=null;
-function activateScreen(u,t){ACT={u,t};const h=$('sitepick');$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
+function activateScreen(u,t){ACT={u,t};const h=$('sitepick');document.title='Fahrzeugpflege';$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
  h.innerHTML=`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>Konto freischalten</h1>
  <p class="muted">Hallo ${E((u.displayName||'').split(' ')[0])}, gib einmalig den Aktivierungscode von <b>${E(t.name||'deinem Autohaus')}</b> ein.</p>
  <p class="msg" id="mAct" role="alert" style="width:100%"></p>
@@ -263,7 +265,7 @@ async function activate(){if(!ACT)return;const{u,t}=ACT,code=normCode($('actCode
 function legacyWatch(){unsubs.push(rootDb.doc('domains/'+LEGACY_DOM).onSnapshot(s=>{if(s.exists&&!S.dev&&!TEN)location.reload()},()=>{}))}
 /* Daten des geöffneten Autohauses abbestellen und leeren (beim Abmelden und beim Wechsel in der Kundenübersicht) */
 function dataReset(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];S.log=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.log=[];RAW.notes=[];S.notes=[];
- S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;lastView=''}
+ S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;document.title='Fahrzeugpflege – Anmeldung';$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;lastView=''}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
 function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S.dev=false;S.role=null;useTenant(null);DEVL=null;DEVT=null;$('devhome').hidden=true;$('devhome').innerHTML='';

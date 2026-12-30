@@ -407,6 +407,9 @@
 .l-m{display:none!important}
 :root[data-skin="pruef"] .tl li{border-left:0}
 :root[data-skin="pruef"] .tl li.cmp .due{flex-direction:row-reverse;align-items:center;gap:10px}
+/* Dieselbe Maßnahme mehrfach offen: Anzahl unter der Fälligkeit */
+:root[data-skin="pruef"] .tl li.cmp .due:has(.due-n){flex-wrap:wrap;justify-content:flex-start;gap:2px 10px}:root[data-skin="pruef"] .tl li.cmp .due-n{flex:1 0 100%;order:3;text-align:right;contain:inline-size}:root[data-skin="pruef"] .hp-b .tl li.cmp .due-n{flex:none;order:2;contain:none;align-self:center}
+@media(max-width:760px){:root[data-skin="pruef"] .tl li.cmp .due-n{text-align:left}}
 :root[data-skin="pruef"] .tl li.cmp .due b{font-weight:400;font-size:13px;color:var(--mu);min-width:72px;text-align:right}
 :root[data-skin="pruef"] .tl .t1{font-weight:500}
 :root[data-skin="pruef"] .hn{font:500 13px var(--f-body);color:var(--mu);letter-spacing:0;margin-left:6px;font-variant-numeric:tabular-nums}

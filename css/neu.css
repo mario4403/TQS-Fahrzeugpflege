@@ -143,7 +143,9 @@
 /* ===== Stempel: das Zeichen für „erledigt“ ===== */
 :root[data-n] .qchk{width:44px;height:44px;border:0;background:none;border-radius:var(--r1);position:relative;color:transparent;transition:none}
 :root[data-n] .qchk::before{content:"";position:absolute;inset:6px;border:1.5px solid var(--ctl);border-radius:3px;background:var(--sf);transition:border-color var(--t1) ease,background-color var(--t1) ease}
-:root[data-n] .qchk .ic{position:relative;width:20px;height:20px;stroke-width:2.8}
+/* Offen = leeres Kästchen; der Haken erscheint erst beim Darüberfahren, mit der Tastatur und beim Erledigen */
+:root[data-n] .qchk .ic{position:relative;width:20px;height:20px;stroke-width:2.8;opacity:0}:root[data-n] :is(.qchk:hover,.qchk:focus-visible,.tl li.li-done .qchk) .ic{opacity:1}@media(hover:none){:root[data-n] .qchk:hover:not(:focus-visible) .ic{opacity:0}}
+:root[data-n] .due-n{font-size:15px;font-weight:400}:root[data-n] .due:has(.due-n) .pill::after{content:","}:root[data-n] .tl li.cmp .due:has(.due-n){flex-wrap:wrap;gap:0 .3em}
 :root[data-n] .qchk:hover,:root[data-n] .qchk:focus-visible{background:none;color:var(--ac)}:root[data-n] .qchk:hover::before,:root[data-n] .qchk:focus-visible::before{border-color:var(--ac);background:var(--tint)}
 :root[data-n] .tl li:hover .qchk::before{border-color:var(--ac)}
 :root[data-n] .qchk:active{transform:none}:root[data-n] .qchk:active::before{transform:scale(.92)}
