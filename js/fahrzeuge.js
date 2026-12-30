@@ -195,10 +195,10 @@ function vehModal(fin,pre){if(!fin&&demoFull())return;if(!fin&&vFree()<1)return 
  $('vph').addEventListener('change',e=>{pickPhoto(e.target.files&&e.target.files[0]);e.target.value=''})}
 /* ---------- Foto vergrößern (Fahrzeugseite) ---------- */
 const PHL={};/* geladene große Fotos */
-async function photoBig(fin){const v=veh(fin);if(!okPhoto(v.photo))return;
+async function photoBig(fin){const v=veh(fin);if(!picOf(v))return;
  let o=$('lb');if(!o){o=document.createElement('div');o.id='lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
  o.innerHTML=`<div class="lb-top"><div><b>${vname(v)}${vrole(v)}</b><span class="mono">${E(fin)}</span></div><button class="lb-x" onclick="photoClose()" aria-label="Schließen">×</button></div>
- <div class="lb-st" id="lbst"><img id="lbim" src="${v.photo}" alt="Foto ${E(v.brand)} ${E(v.model)}" draggable="false"></div>
+ <div class="lb-st" id="lbst"><img id="lbim" src="${picOf(v)}" alt="Foto ${E(v.brand)} ${E(v.model)}" draggable="false"></div>
  <div class="lb-hint" id="lbh">${v.photoL?'Große Ansicht wird geladen …':''}${matchMedia('(pointer:coarse)').matches?' Mit zwei Fingern zoomen, doppelt tippen zum Vergrößern.':' Mausrad zum Zoomen, Doppelklick zum Vergrößern.'}</div>`;
  o.hidden=false;document.body.classList.add('mopen');lbWire();
  if(v.photoL){try{let d=PHL[fin];if(!d){const s=await db.doc('photos/'+fin).get();d=s.exists&&s.data().data;if(okPhotoL(d))PHL[fin]=d;else d=null}
@@ -347,7 +347,7 @@ function modelHook(nh){const m=$('vm'),bd=$('vbody'),vb=$('vb');if(!m||!bd)retur
 const AUTOF={brand:'vb',model:'vm'},AUTOL={Marke:'brand',Modell:'model',Karosserie:'body',Antrieb:'ev'};
 function autoList(){return Object.entries(AUTOF).filter(([k,id])=>$(id)&&$(id).dataset.auto).map(([k])=>k)}
 function formVeh(){const sel=$('vcol').value,cus=sel==='__c';return{photo:vPhoto,photoL:vPhotoL===null?((curV&&curV.photoL)||0):(vPhotoL&&vPhoto?Date.now():0),fin:$('vf').value.replace(/\s+/g,'').toUpperCase().slice(0,17),brand:brandCanon($('vb').value==='__add'?'':$('vb').value),model:$('vm').value==='__add'?'':$('vm').value.trim(),variant:$('vv').value.trim(),body:$('vbody').value,color:cus?($('vcn').value.trim()||'Sonderfarbe'):sel,colorHex:cus?$('vcc').value:((COLORS.find(c=>c[0]===sel)||[])[1]||''),loc:'',spot:$('vsp').value.trim(),deliv:$('vd').value,plate:$('vk').value.trim(),nr:$('vn').value.trim(),bj:$('vbj')?$('vbj').value.trim():'',auto:autoList(),site:$('vsite')?$('vsite').value:siteOf(curV),...kmF($('vkm').value),solar:$('c2').checked,hyb:$('c3').checked,ev:$('c4').checked,used:$('vused').checked,role:$('vsef').checked?'sef':$('vvfw').checked?'vfw':$('vlzm').checked?'lzm':$('vsonst').checked?'sonst':'',pause:$('vpause').checked,...(!$('vused').checked&&$('vhdone')&&($('vhdone').checked||$('vhopen').checked)?{hand:$('vhdone').checked?'done':'open',handAt:$('vhdone').checked?$('vhd').value:''}:{}),...($('vchg')?{chg:$('vchg').checked}:{})}}
-function vPrev(){if(!$('vprev'))return;$('vcw').hidden=$('vcol').value!=='__c';const v=formVeh();$('vprev').innerHTML=carSVG(v)+`<div><b>${vname(v)}${vrole(v)}</b><br><small>${BODIES[bodyOf(v)].l}${v.color?' · '+E(v.color):''}</small></div>`;
+function vPrev(){if(!$('vprev'))return;$('vcw').hidden=$('vcol').value!=='__c';const v=formVeh();$('vprev').innerHTML=carSVG(v,'',1)+`<div><b>${vname(v)}${vrole(v)}</b><br><small>${BODIES[bodyOf(v)].l}${v.color?' · '+E(v.color):''}</small></div>`;
  const n=planFor({...v,archived:false}).length,b=planFor({...v,archived:false}).filter(x=>x.cat==='b12').length;$('vplan').textContent=v.deliv&&!okDeliv(v.deliv)?`Bitte ein gültiges Eingangsdatum eingeben (Jahr 2000 bis ${new Date().getFullYear()+1}).`:v.deliv?`Pflegeplan: ${n} Termine bis ${fmt(planEnd(v))}, davon ${b}× 12V-Batterie (${(curV&&curV.fin?curV.chg:v.chg)?'keine, solange die Erhaltungsladung aktiv ist':'alle '+Math.round((+S.cfg.wk||42)/7)+' Wochen'}).`:'Ohne Eingangsdatum wird kein Pflegeplan erstellt.';
  $('vhint').innerHTML=curV&&curV.fin?`Erhaltungsladung: <b>${chgTxt(curV)}</b> · ändern in der Fahrzeugansicht.`:''}
 async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();const f=formVeh(),fin=old||f.fin,err=t=>{$('verr').textContent=t};

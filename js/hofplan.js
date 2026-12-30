@@ -7,7 +7,7 @@ S.hofV=(()=>{try{return localStorage.getItem('tqsHofV')==='oben'?'oben':'foto'}c
 function hofView(v){S.hofV=v;try{localStorage.setItem('tqsHofV',v)}catch(e){}render()}
 
 /* Draufsicht eines Autos in seiner Farbe */
-const hofCar=v=>ZEICHNUNG.oben(bodyOf(v),carCol(v)).replace('<svg','<svg class="hcar" aria-hidden="true"');
+const hofCar=v=>`<img class="hcar" src="${zeichURL('oben',bodyOf(v),carCol(v))}" alt="">`;
 
 /* Status je Fahrzeug: late (überfällig), soon (bis 7 Tage, gleiche Grenze wie vSt in vitrine.js), ok (geplant), none */
 function hofSt(fin){if(paused(veh(fin)))return{k:'none',o:[],p:1};const T=TD(),o=S.tasks.filter(t=>t.fin===fin&&t.status!=='Erledigt').sort((a,b)=>a.due<b.due?-1:1);
@@ -92,7 +92,7 @@ function hofPage(){const Z=HOFZ=hofZones(),T=TD(),stOf={},route=[];
   <div class="hlegend"><span class="st-late"><i class="ln"></i>überfällig</span><span class="st-soon"><i class="ln"></i>diese Woche</span><span class="st-ok"><i class="ln"></i>im Plan</span></div></div>
  ${mv?`<div class="hmove np" role="status">${IC.pin}<span><b>${vname(mv)}</b> umparken: freien Platz antippen.</span><button class="btn sm" onclick="S.hofMove=null;spotModal('${mv.fin}')">Anderer Platz …</button><button class="btn sm" onclick="hofMoveEnd()">Abbrechen</button></div>`:''}
  ${oz&&Z.length?`<div class="hztabs np" role="group" aria-label="Stellplatz-Gruppe"><button class="hz-back" onclick="S.hofZ='';S.hofSel=null;render()">‹ Alle Stellplätze</button>${Z.map(z=>{const nl=z.vs.filter(v=>stOf[v.fin].k==='late').length;return`<button aria-pressed="${z.k===S.hofZ}" class="${z.k===S.hofZ?'on':''}" onclick="S.hofZ=this.dataset.k;render()" data-k="${E(z.k)}"${!z.none&&z.z&&z.vs.every(v=>!placeSplit(place(v)).r)?` data-spot="${E(z.z)}" data-site="${E(z.site)}"`:''}>${nl?'<i class="dot"></i>':''}${E(hofZName(z))}${z.site?' · '+E(z.site):''}<span class="n">${z.vs.length}</span></button>`}).join('')}</div>`:''}
- <div class="hof v-${S.hofV}${sv?' has-sel':''}${mv?' is-move':''}${oz?'':' is-ov'}">${oz?`<div class="hof-lot one" id="hlot">${zone(oz)}<svg class="hroute" id="hroute" aria-hidden="true"></svg></div>`:`<div class="hov" id="hlot">${Z.map(card).join('')}</div>`}<aside class="hpanel${sv?' open':''}">${panel}</aside></div>`:`<section class="panel"><p class="empty">Noch keine Fahrzeuge. Trage bei den Fahrzeugen einen Stellplatz ein, z. B. „GW Platz“ oder „Halle 2 · 14“ – dann erscheint hier der Hofplan.</p></section>`}`}
+ <div class="hof v-${S.hofV}${sv?' has-sel':''}${mv?' is-move':''}${oz?'':' is-ov'}">${oz?`<div class="hof-lot one" id="hlot">${zone(oz)}<svg class="hroute" id="hroute" data-own aria-hidden="true"></svg></div>`:`<div class="hov" id="hlot">${Z.map(card).join('')}</div>`}<aside class="hpanel${sv?' open':''}">${panel}</aside></div>`:`<section class="panel"><p class="empty">Noch keine Fahrzeuge. Trage bei den Fahrzeugen einen Stellplatz ein, z. B. „GW Platz“ oder „Halle 2 · 14“ – dann erscheint hier der Hofplan.</p></section>`}`}
 
 /* Route als gestrichelte Linie durch die nummerierten Fahrzeuge (nur sichtbare Plätze) */
 function hofDraw(){const lot=$('hlot'),svg=$('hroute');if(!lot||!svg)return;hofScroll(lot);const L=lot.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${L.width} ${L.height}`);

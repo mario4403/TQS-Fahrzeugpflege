@@ -155,15 +155,28 @@ function bodyGuess(model,variant){const s=((model||'')+' '+(variant||'')).toLowe
  for(const k of ['pickup','van','kombi','suv','coupe','limousine','kompakt'])if(KW[k].some(w=>new RegExp('(^|[^a-z0-9#])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-z0-9])').test(s)))return k;return''}
 /* NHTSA-Karosserieklasse → eigene Karosserie */
 const bodyNhtsa=c=>{c=String(c||'').toLowerCase();return /pickup/.test(c)?'pickup':/van|bus/.test(c)?'van':/wagon/.test(c)?'kombi':/sport utility|suv|crossover/.test(c)?'suv':/coupe|convertible|cabriolet|roadster/.test(c)?'coupe':/sedan|saloon/.test(c)?'limousine':/hatchback/.test(c)?'kompakt':''};
-function bodyOf(v){if(v.body&&BODIES[v.body])return v.body;return bodyGuess((v.model||'')+' '+(v.type||''),v.variant)||'kompakt'}
+/* Ergebnis je Modell merken: die Suche läuft über mehrere hundert Wörter und wird für jedes Auto bei jedem Zeichnen gebraucht */
+const BODYM=new Map();
+function bodyOf(v){if(v.body&&BODIES[v.body])return v.body;const k=(v.model||'')+' '+(v.type||'')+'|'+(v.variant||'');let b=BODYM.get(k);if(!b){if(BODYM.size>2000)BODYM.clear();BODYM.set(k,b=bodyGuess((v.model||'')+' '+(v.type||''),v.variant)||'kompakt')}return b}
 const colHex=v=>v.colorHex||(COLORS.find(c=>c[0]===v.color)||[])[1]||'#9aa3ad';
 /* Lackfarbe der Zeichnung; ohne eingetragene Farbe ein neutrales Hellgrau statt einer erfundenen */
 const carCol=v=>v.colorHex||COLORS.some(c=>c[0]===v.color)?colHex(v):'#d3d7da';
 const okPhoto=p=>typeof p==='string'&&p.length<400000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(p);
 const nums=p=>p.match(/-?\d+(\.\d+)?/g).map(Number);
-function carSVG(v,cls){
- if(okPhoto(v.photo))return`<img class="${cls||'car'} photo" src="${v.photo}" alt="Foto ${E(v.brand)} ${E(v.model)}" decoding="async">`;
- return ZEICHNUNG.seite(bodyOf(v),carCol(v)).replace('<svg',`<svg class="${cls||'car'}" role="img" aria-label="Skizze ${E(v.brand)} ${E(v.model)}${v.color?', '+E(v.color):''}"`)}
+/* Bilder: Das Foto steht als Text im Fahrzeug, die Zeichnung entsteht aus Form und Farbe. Beides wird einmal in ein Bild im Speicher
+   umgewandelt (Adresse blob:…) und danach nur noch verlinkt. Die Seite bleibt klein, und beim Neuzeichnen lädt kein Bild neu.
+   i hält das geladene Bild fest, damit es beim nächsten Mal sofort da ist. */
+const PICS=new Map();
+function picAdd(k,s,blob){const o=PICS.get(k),u=blob?URL.createObjectURL(blob):'',i=u?new Image():null;if(i)i.src=u;if(o&&o.u)setTimeout(()=>URL.revokeObjectURL(o.u),30000);PICS.set(k,{s,u,i});return u}
+function b64Blob(p){const b=atob(p.slice(p.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:p.slice(5,p.indexOf(';'))})}
+/* Adresse des Fotos, '' = kein (gültiges) Foto */
+function picOf(v){const p=v.photo;if(!p)return'';const k='f:'+(v.fin||''),c=PICS.get(k);if(c&&c.s===p){c.s=p;return c.u}let b=null;try{b=okPhoto(p)?b64Blob(p):null}catch(e){}return picAdd(k,p,b)}
+const zeichURL=(art,form,farbe)=>{const k=art+form+farbe,c=PICS.get(k);return c?c.u:picAdd(k,'',new Blob([ZEICHNUNG[art](form,farbe).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')],{type:'image/svg+xml'}))};
+const picReset=()=>PICS.forEach((c,k)=>{if(k.startsWith('f:')){URL.revokeObjectURL(c.u);PICS.delete(k)}});
+/* Bild eines Fahrzeugs: Foto oder Zeichnung. roh = Foto direkt einsetzen (Vorschau im Formular, noch nicht gespeichert) */
+function carSVG(v,cls,roh){const u=roh?(okPhoto(v.photo)?v.photo:''):picOf(v);
+ return u?`<img class="${cls||'car'} photo" src="${u}" alt="Foto ${E(v.brand)} ${E(v.model)}" decoding="async">`
+  :`<img class="${cls||'car'} zn" src="${zeichURL('seite',bodyOf(v),carCol(v))}" alt="Skizze ${E(v.brand)} ${E(v.model)}${v.color?', '+E(v.color):''}">`}
 
 /* ---------- Zustand ---------- */
 const DEF={wk:42,v12:12.5,hv:25,tire:3.5,tireM:2.3};
@@ -305,7 +318,7 @@ let modalLock=false;
 let mBack=null;
 const fList=(r,k)=>[...document.querySelectorAll(r+' [onclick]')].filter(e=>e.getAttribute('onclick')===k);
 function fMark(){const a=document.activeElement,o=a&&a.matches('button,a,[tabindex]')&&a.closest('#nav,#main,#tabbar')&&a.closest('[onclick]');if(!o)return null;const r='#'+a.closest('#nav,#main,#tabbar').id,k=o.getAttribute('onclick');return{r,k,i:fList(r,k).indexOf(o),me:o===a}}
-function fBack(m){const a=document.activeElement;if(!m)return;if(a&&a.closest('#mod[hidden],#alrt[hidden]'))a.blur();if(document.activeElement!==document.body)return;const l=fList(m.r,m.k),o=l[m.i]||l[0],f=o&&(m.me?o:o.querySelector('button'));if(f&&f.offsetParent)f.focus({preventScroll:true})}
+function fBack(m){const a=document.activeElement;if(!m)return;if(a&&a.closest('#mod[hidden],#alrt[hidden]'))a.blur();if(document.activeElement!==document.body&&!(document.activeElement===a&&a.closest('#nav,#main,#tabbar')&&(a.closest('[onclick]')||a).getAttribute('onclick')!==m.k&&a.matches('button,a,[tabindex]')))return;const l=fList(m.r,m.k),o=l[m.i]||l[0],f=o&&(m.me?o:o.querySelector('button'));if(f&&f.offsetParent)f.focus({preventScroll:true})}
 function mFocus(el){const m=fMark();if(m)mBack=m;const h=el.querySelector('h3');if(h)el.setAttribute('aria-label',h.textContent.trim());el.focus({preventScroll:true})}
 function mReturn(){const m=mBack;mBack=null;fBack(m)}
 document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=!$('alrt').hidden?$('ab'):!$('mod').hidden?$('mb'):null;if(!m)return;

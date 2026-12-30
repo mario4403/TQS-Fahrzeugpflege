@@ -20,7 +20,7 @@ const tSt=l=>{const o=l.filter(t=>t.status!=='Erledigt');if(!o.length)return'ok'
 /* Fahrzeugname; kurze Wörter mit Bindestrich („e-tron“, „T-Roc“) nicht umbrechen */
 const nameH=v=>vname(v).replace(/[^\s<>&;]*-[^\s<>&;]*/g,m=>m.length<13?`<span class="nb">${m}</span>`:m);
 /* Bildfeld: Foto oder Zeichnung; ohne Foto mit kleinem Kamera-Knopf */
-const picV=(v,x)=>`<div class="vk-w${okPhoto(v.photo)?'':' dr'}">${carSVG(v)}${x||''}${okPhoto(v.photo)||S.selMode||!v.fin?'':`<button class="vk-c" onclick="event.stopPropagation();photoAdd('${v.fin}')" title="Foto hinzufügen" aria-label="Foto von ${E(v.brand)} ${E(v.model)} hinzufügen">${IC.camera}</button>`}</div>`;
+const picV=(v,x)=>`<div class="vk-w${picOf(v)?'':' dr'}">${carSVG(v)}${x||''}${picOf(v)||S.selMode||!v.fin?'':`<button class="vk-c" onclick="event.stopPropagation();photoAdd('${v.fin}')" title="Foto hinzufügen" aria-label="Foto von ${E(v.brand)} ${E(v.model)} hinzufügen">${IC.camera}</button>`}</div>`;
 /* Öffnet das Fahrzeug zum Bearbeiten gleich mit der Fotoauswahl; wer die Auswahl abbricht, ist wieder in der Liste */
 function photoAdd(fin){vehModal(fin);const i=$('vph');if(!i)return;const c=()=>closeM();i.addEventListener('cancel',c,{once:true});i.addEventListener('change',()=>i.removeEventListener('cancel',c),{once:true});i.click()}
 /* 12V-Spannung in der Liste: nur wenn gemessen; „lädt“ steht nur hier */
@@ -40,9 +40,10 @@ const firstVeh=()=>`<section class="panel first"><h3>Noch keine Fahrzeuge</h3><p
 const skelH=()=>`<div class="skel" role="status"><span class="sr">Daten werden geladen</span><i class="s-h"></i><div class="s-g f">${'<div><i></i><i></i><i></i><i></i></div>'.repeat(7)}</div></div>`;
 
 /* ---------- Karte mit Aufgaben (Startseite, Rundgang, Kalender) ----------
-   o.max: höchstens so viele Maßnahmen zeigen · o.big: über die ganze Breite (Handy) · o.spot: Text statt des Stellplatzes */
+   o.max: höchstens so viele Maßnahmen zeigen · o.big: über die ganze Breite (Handy) · o.spot: Text statt des Stellplatzes
+   o.k: Kennung der Liste, wenn dasselbe Auto auf einer Seite mehrmals vorkommt (überfällig und diese Woche, mehrere Tage) */
 function rowV(v,tl,o){o=o||{};const sp=o.spot!==undefined?o.spot:place(v);
- return`<article class="vk st-${tSt(tl)}${o.big?' big':''}"><div class="vk-o" onclick="openVeh('${v.fin}')">${picV(v)}<div class="vk-l"><button class="vt-b" title="Fahrzeug öffnen">${nameH(v)}</button>${vrole(v)}<div>${finP(v.fin)}</div>${sp?`<div class="vk-p">${E(sp)}</div>`:''}</div></div>${tasksH(v,tl,o)}</article>`}
+ return`<article class="vk st-${tSt(tl)}${o.big?' big':''}" data-k="${o.k||'v'}:${v.fin}" data-f="${v.fin}"><div class="vk-o" onclick="openVeh('${v.fin}')">${picV(v)}<div class="vk-l"><button class="vt-b" title="Fahrzeug öffnen">${nameH(v)}</button>${vrole(v)}<div>${finP(v.fin)}</div>${sp?`<div class="vk-p">${E(sp)}</div>`:''}</div></div>${tasksH(v,tl,o)}</article>`}
 
 /* ---------- Startseite ---------- */
 const stockL=(a,bl,pr)=>[['Batterie laden',bl.length,"goVeh('low')",1],['Übergabe ausständig',a.filter(v=>!v.used&&v.hand==='open').length,"goVeh('hopen')"],['Am Ladegerät',a.filter(v=>v.chg).length,"goVeh('chg')"],['Offene Probleme',pr.length,"go('prob')",1]];
@@ -51,15 +52,15 @@ function dash(){const T=TD(),a=S.veh.filter(v=>!v.archived),op=activeTasks().fil
  const od=(x,y)=>x.due<y.due?-1:x.due>y.due?1:0,late=op.filter(t=>t.due<T).sort(od),nxA=op.filter(t=>t.due>=T).sort(od),glA=byVeh(late);
  const nv=glA.length,td=op.filter(t=>t.due===T).length,wide=innerWidth>=2000,max=S.selMode?999:wide?13:7,mw=S.selMode?999:wide?16:innerWidth>760?10:6,gl=glA.slice(0,max),wk=nxA.filter(t=>dayDiff(t.due,T)<=7),W=byVeh(wk.length?wk:nxA.slice(0,4));
  return`${headD(nv?`${pl(nv,'Fahrzeug ist','Fahrzeuge sind')} überfällig`:td?`${pl(td,'Maßnahme','Maßnahmen')} heute fällig`:'Alles im Plan',dstr,nv||td)}
- <div class="bst">${stockL(a,bl,pr).map(([l,n,go,w])=>`<button class="${n?'':'z'}${w&&n?' w':''}" onclick="${go}"><b class="num">${n}</b><span>${l}</span></button>`).join('')}</div>
- ${gl.length?`<section class="panel wl"><div class="ph"><h3>Überfällig</h3>${selB()}${nv>gl.length?`<button class="btn sm" onclick="S.tourR='due';S.tourL='';go('tour')">Alle ${nv} Fahrzeuge</button>`:''}</div>${gl.map(([f,l],i)=>rowV(veh(f),l,{max:2,big:!i&&!S.selMode})).join('')}</section>`:`<section class="panel wl-ok">${IC.check}<div><b>Nichts überfällig</b><span class="muted">${nxA.length?`Als Nächstes: ${E(nxA[0].title)}, ${dueLbl(nxA[0].due)[1]}`:'Keine offenen Maßnahmen'}</span></div></section>`}
- ${W.length?`<section class="panel wl"><div class="ph"><h3>${wk.length?'Diese Woche':'Als Nächstes'}</h3><button class="btn sm" onclick="go('cal')">Kalender</button>${W.length>mw&&wk.length?`<button class="btn sm" onclick="S.tourR='week';S.tourL='';go('tour')">Alle ${W.length} Fahrzeuge</button>`:''}</div>${W.slice(0,mw).map(([f,l])=>rowV(veh(f),l,{max:2})).join('')}</section>`:''}${pkDash()}`}
+ <div class="bst">${stockL(a,bl,pr).map(([l,n,go,w])=>`<button class="${n?'':'z'}${w&&n?' w':''}" onclick="${go}"><b class="num" data-num>${n}</b><span>${l}</span></button>`).join('')}</div>
+ ${gl.length?`<section class="panel wl" data-k="s:late"><div class="ph"><h3>Überfällig</h3>${selB()}${nv>gl.length?`<button class="btn sm" onclick="S.tourR='due';S.tourL='';go('tour')">Alle ${nv} Fahrzeuge</button>`:''}</div>${gl.map(([f,l],i)=>rowV(veh(f),l,{k:'l',max:2,big:!i&&!S.selMode})).join('')}</section>`:`<section class="panel wl-ok">${IC.check}<div><b>Nichts überfällig</b><span class="muted">${nxA.length?`Als Nächstes: ${E(nxA[0].title)}, ${dueLbl(nxA[0].due)[1]}`:'Keine offenen Maßnahmen'}</span></div></section>`}
+ ${W.length?`<section class="panel wl" data-k="s:week"><div class="ph"><h3>${wk.length?'Diese Woche':'Als Nächstes'}</h3><button class="btn sm" onclick="go('cal')">Kalender</button>${W.length>mw&&wk.length?`<button class="btn sm" onclick="S.tourR='week';S.tourL='';go('tour')">Alle ${W.length} Fahrzeuge</button>`:''}</div>${W.slice(0,mw).map(([f,l])=>rowV(veh(f),l,{k:'w',max:2})).join('')}</section>`:''}${pkDash()}`}
 
 /* ---------- Fahrzeuge: alle Karten ---------- */
 const noVeh=()=>S.q||S.fl?`Kein Fahrzeug passt zu dieser Auswahl. <button class="link" onclick="S.q='';S.fl='';render()">Filter zurücksetzen</button>`:'Noch keine Fahrzeuge.';
 const lBar=l=>`<div class="lbar"><span>${pl(l.length,'Fahrzeug','Fahrzeuge')}${S.fl||S.q?' in dieser Auswahl':''}</span><label>Sortieren<select id="hso" onchange="S.hSort=[this.value,1];render()">${SORTS.map(([k,n])=>`<option value="${k}" ${S.hSort[0]===k?'selected':''}>${n}</option>`).join('')}</select></label></div>`;
 function fleetV(l,NT){const X=hIdx(),L=hOrder(l,X);if(!L.length)return`<p class="empty">${noVeh()}</p>`;
- return`${lBar(l)}<div class="vfg">${L.map(v=>{const s=vSt(v,X),f=flagsV(v);return`<article class="vk cl st-${s.k}" onclick="openVeh('${v.fin}')">${picV(v,NT[v.fin]?noteTag(v.fin,NT[v.fin]):'')}
+ return`${lBar(l)}<div class="vfg">${L.map(v=>{const s=vSt(v,X),f=flagsV(v);return`<article class="vk cl st-${s.k}" data-k="v:${v.fin}" data-f="${v.fin}" onclick="openVeh('${v.fin}')">${picV(v,NT[v.fin]?noteTag(v.fin,NT[v.fin]):'')}
  <div class="vk-l"><button class="fn-b">${nameH(v)}</button>${vrole(v)}<div>${finP(v.fin)}</div></div>
  <div class="vk-s"><b>${s.l}</b><span>${s.t?E(s.t.title):'&nbsp;'}</span></div><div class="vk-i"><span>${E(place(v))||'kein Stellplatz'}</span>${voltV(v,X.RB[v.fin])}</div>${f?`<div class="vk-f">${f}</div>`:''}</article>`}).join('')}</div>`}
 

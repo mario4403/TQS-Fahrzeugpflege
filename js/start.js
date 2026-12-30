@@ -3,20 +3,20 @@
 /* Seltene Seiten stehen unter „Mehr“ (Computer) bzw. im Menü oben rechts (Handy) */
 const wideNav=()=>innerWidth>760;
 const navL=(late,pr)=>[['dash','Start',IC.dash,late],['tour','Rundgang',IC.route],['hof','Hofplan',IC.hof],['cal','Kalender',IC.cal],['veh_l','Fahrzeuge',IC.car],['pk','Pickerl',IC.pk,pkCount()],['prob','Probleme',IC.warn,pr],['notes','Notizen',IC.note]].map(([v,l,ic,c])=>{const on=S.view===v||(v==='veh_l'&&S.view==='veh');
- return`<button class="nv${on?' on':''}"${on?' aria-current="page"':''} title="${l}" onclick="${v==='veh_l'?"goVeh('')":`go('${v}')`}">${ic}<span class="lb">${l}</span>${c?`<span class="nv-c num">${c}</span>`:''}</button>`}).join('');
+ return`<button class="nv${on?' on':''}"${on?' aria-current="page"':''} title="${l}" onclick="${v==='veh_l'?"goVeh('')":`go('${v}')`}">${ic}<span class="lb">${l}</span>${c?`<span class="nv-c num" data-num>${c}</span>`:''}</button>`}).join('');
 const navMe=()=>[IC.user,E(me())+`<small>${E(S.acct.email||'')}</small>`,'profileModal()'];
 const navMore=()=>[[IC.up,'Liste importieren<small>Excel, CSV oder PDF</small>','importModal()'],canTeam()?[IC.stat,'Auswertung',"go('stat')"]:null,canTeam()?[IC.user,'Mitarbeiter',"go('team')"]:null,[IC.set,'Einstellungen',"go('set')"],'-',navMe()];
-function renderNav(){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<TD()).length,pr=S.prob.filter(p=>p.status==='Offen').length,pk=pkCount(),n=(x,c)=>c?` <b class="mn-c">${c}</b>`:'';
- $('nav').innerHTML=`<div class="brand"><button class="brand-r" onclick="appReload(this)" title="Seite aktualisieren (neueste Version und Daten laden)" aria-label="Fahrzeugpflege – Seite aktualisieren">${LOGO}<div><b>Fahrzeugpflege</b>${DEMO?'<small>Demo-Version</small>':''}</div></button></div>
+function renderNav(o={}){const late=activeTasks().filter(t=>t.status!=='Erledigt'&&t.due<TD()).length,pr=S.prob.filter(p=>p.status==='Offen').length,pk=pkCount(),n=(x,c)=>c?` <b class="mn-c">${c}</b>`:'';
+ morph($('nav'),`<div class="brand" data-own><button class="brand-r" onclick="appReload(this)" title="Seite aktualisieren (neueste Version und Daten laden)" aria-label="Fahrzeugpflege – Seite aktualisieren">${LOGO}<div><b>Fahrzeugpflege</b>${DEMO?'<small>Demo-Version</small>':''}</div></button></div>
  <div class="nl">${navL(late,pr)}</div>
  <button class="scanb" onclick="scanModal()" title="FIN scannen oder suchen">${IC.scan}<span class="lb">FIN scannen</span></button>
  <div class="sitem">${DEMO?`<button class="btn sm sitebtn" onclick="endDemo()">Demo beenden</button>`:dd(IC.pin+'<span>'+E(siteLbl())+'</span>'+IC.chevd,[...SITES().map(x=>[IC.pin,E(x)+(S.site===x?' ✓':''),`setSite('${J(x)}')`]),SITES().length>1?[IC.pin,'Alle Standorte'+(S.site==='*'?' ✓':''),"setSite('*')"]:null,...(canCfg()?['-',[IC.plus,'Standort hinzufügen','siteModal()']]:[])],{b:'sm sitebtn',title:'Standort '+E(siteLbl())+', wechseln'})}</div>
  <button class="relb relb-m${syncWait.size?' spin':''}" onclick="appReload(this)" title="App aktualisieren" aria-label="App aktualisieren">${IC.reload}</button>
  <div class="mnav">${wideNav()?dd(IC.menu+'<span class="lb">Mehr</span>',navMore(),{b:'mnb'+(['stat','team','set'].includes(S.view)?' on':''),title:'Mehr'})
-  :dd(IC.menu+(pr?`<span class="mn-n">${pr}</span>`:''),[[IC.hof,'Hofplan',"go('hof')"],[IC.pk,'§57a-Pickerl'+n(0,pk),"go('pk')"],[IC.warn,'Probleme'+n(0,pr),"go('prob')"],[IC.note,'Notizen',"go('notes')"],...navMore()],{b:'mnb',title:'Menü'})}</div>`;rlAttach();
+  :dd(IC.menu+(pr?`<span class="mn-n">${pr}</span>`:''),[[IC.hof,'Hofplan',"go('hof')"],[IC.pk,'§57a-Pickerl'+n(0,pk),"go('pk')"],[IC.warn,'Probleme'+n(0,pr),"go('prob')"],[IC.note,'Notizen',"go('notes')"],...navMore()],{b:'mnb',title:'Menü'})}</div>`,{bg:o.bg,roll:mvOn()});rlAttach();
  const on=v=>S.view===v||(S.view==='veh'&&v==='veh_l'),TB=[['dash','Start',IC.dash,late],['tour','Rundgang',IC.route],['scan','Scannen',IC.scan],['cal','Kalender',IC.cal],['veh_l','Fahrzeuge',IC.car]];
- $('tabbar').innerHTML=TB.map(([v,l,ic,c])=>v==='scan'?`<button class="tb-scan" onclick="scanModal()" aria-label="FIN scannen"><span class="tb-c">${ic}</span><span>${l}</span></button>`:
-  `<button class="${on(v)?'on':''}" aria-current="${on(v)?'page':'false'}" onclick="go('${v}')">${ic}<span>${l}</span>${c?`<span class="tb-n">${c>99?'99+':c}</span>`:''}</button>`).join('')}
+ morph($('tabbar'),TB.map(([v,l,ic,c])=>v==='scan'?`<button class="tb-scan" onclick="scanModal()" aria-label="FIN scannen"><span class="tb-c">${ic}</span><span>${l}</span></button>`:
+  `<button class="${on(v)?'on':''}" aria-current="${on(v)?'page':'false'}" onclick="go('${v}')">${ic}<span>${l}</span>${c?`<span class="tb-n" data-num>${c>99?'99+':c}</span>`:''}</button>`).join(''),{bg:o.bg,roll:mvOn()})}
 /* Neu zeichnen, wenn sich beim Ändern der Fenstergröße die Aufteilung ändert */
 let layK='';const layout=()=>wideNav()+'|'+(innerWidth>=2000);
 addEventListener('resize',()=>{const k=layout();if(k!==layK){layK=k;soon()}});
@@ -67,7 +67,7 @@ function noteForm(fin){const vs=S.veh.filter(v=>!v.archived).sort((a,b)=>vname(a
  <div class="nrow">${fin===undefined?`<select id="nfin" aria-label="Fahrzeug"><option value="">Ohne Fahrzeug (allgemein)</option>${vs.map(v=>`<option value="${v.fin}" ${S.nFin===v.fin?'selected':''}>${E(vname(v))}${vroleT(v)} · …${v.fin.slice(-6)}${v.plate?' · '+E(v.plate):''}</option>`).join('')}</select>`:`<input type="hidden" id="nfin" value="${fin}">`}
  <span style="flex:1"></span><button class="btn p" id="nsv" onclick="saveNote()">${IC.plus} Notiz speichern</button></div></div>`}
 function noteList(ns,showVeh){if(!ns.length)return'<p class="empty">Noch keine Notizen.</p>';
- return`<div class="nlist">${ns.map(n=>{const v=n.fin?veh(n.fin):null,mine=n.uid===(S.acct&&S.acct.uid);return`<article class="note">
+ return`<div class="nlist">${ns.map(n=>{const v=n.fin?veh(n.fin):null,mine=n.uid===(S.acct&&S.acct.uid);return`<article class="note" data-k="n:${n._id}">
  <div class="nhd">${showVeh?(v&&v.fin?`<button class="link" onclick="openVeh('${v.fin}');S.tab='notes';render()">${IC.car} ${E(vname(v))}${vrole(v)} <span class="mono muted">…${v.fin.slice(-6)}</span></button>`:'<span class="muted">Allgemein</span>'):''}
  <span class="muted">${E(n.by||'')} · ${new Date(n.at).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})}${n.upd?' · bearbeitet':''}</span><span style="flex:1"></span>
  ${dd(IC.more,[[IC.edit,'Bearbeiten',`noteEdit('${n._id}')`],[IC.trash||'','Löschen',`delNote('${n._id}')`,'d']],{b:'sm ghost',title:'Notiz bearbeiten oder löschen'})}</div>
@@ -98,7 +98,7 @@ function go(v){const same=S.view===v;S.view=v;render();if(!same)window.scrollTo(
 /* Datenänderungen kommen oft in Schüben: einmal gesammelt neu zeichnen, und nie mitten im Antippen,
    damit sich nichts unter dem Finger verschiebt */
 let rT=0,touching=false,pend=false,touchT=0,blocked=false;
-function soon(){if(touching){pend=true;return}clearTimeout(rT);rT=setTimeout(()=>{pend=false;render()},90)}
+function soon(){if(touching){pend=true;return}clearTimeout(rT);rT=setTimeout(()=>{pend=false;render({bg:1})},90)}
 const touchEnd=()=>{touching=false;clearTimeout(touchT);if(pend)setTimeout(soon,250)};
 /* Sicherheitsnetz: kommt das Loslassen nie an (Maus aus dem Fenster gezogen, App gewechselt), nach 2 s trotzdem weiterzeichnen */
 addEventListener('pointerdown',()=>{touching=true;clearTimeout(touchT);touchT=setTimeout(touchEnd,2000)},{passive:true,capture:true});
@@ -107,7 +107,7 @@ addEventListener('blur',touchEnd);document.addEventListener('visibilitychange',t
 /* Während ein Fenster offen ist, wird die Seite dahinter nicht neu gezeichnet – sobald es zu ist, sofort nachholen,
    sonst bleiben alte Zahlen stehen (z. B. nach dem Abhaken einer Maßnahme im Fenster) */
 {const mo=new MutationObserver(()=>{if(blocked&&$('mod').hidden&&$('alrt').hidden){blocked=false;soon()}});['mod','alrt'].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:['hidden']}))}
-let holdR=0,lastView='';
+let holdR=0;
 /* ---------- Ansicht beim Neuladen behalten ----------
    Merkt sich (nur in diesem Browser-Tab) Seite, Fahrzeug, Reiter und Scrollposition; nach „Aktualisieren“ geht es dort weiter. */
 const NAVK='tqsNav';let navPending=null,navScroll=0;
@@ -115,25 +115,27 @@ function navSave(){if(!S.acct||DEMO)return;const dp=S.dev&&!$('devhome').hidden;
  try{sessionStorage.setItem(NAVK,JSON.stringify({u:S.acct.uid,dev:!!S.dev,mode:dp?'devpage':'app',ten:TEN?TEN.id:null,view:S.view,sel:S.sel,tab:S.tab,setTab:S.setTab||null,cv:S.cv,dvt:DEVT?DEVT.id:null,dvTab:DEVT?DEVT.tab:null,y:dp?($('devhome').scrollTop||0):(window.scrollY||0)}))}catch(e){}}
 function navLoad(uid){try{const st=JSON.parse(sessionStorage.getItem(NAVK)||'null');return st&&st.u===uid?st:null}catch(e){return null}}
 function navApply(st){S.view=st.view||'dash';S.sel=st.sel||null;S.tab=st.tab||'plan';if(st.setTab)S.setTab=st.setTab;if(st.cv)S.cv=st.cv;navScroll=st.y||0;S.pickSite=false;const sp=$('sitepick');if(sp&&!ACT){sp.hidden=true;sp.innerHTML=''}}
-addEventListener('pagehide',navSave);const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('pagehide',navSave);
 /* Titel des Fensters: die aktuelle Seite, beim Fahrzeug sein Name */
 function pageT(){if(S.view==='veh'){const v=veh(S.sel);if(v.fin)return[v.brand,v.model].filter(Boolean).join(' ')||'Fahrzeug'}return{dash:'Start',tour:'Rundgang',hof:'Hofplan',cal:'Kalender',veh_l:'Fahrzeuge',veh:'Fahrzeug',notes:'Notizen',pk:'Pickerl',prob:'Probleme',set:'Einstellungen',team:'Mitarbeiter',stat:'Auswertung'}[S.view]||'Start'}
-function render(){if(!db||!S.acct||$('app').hidden)return;navSave();if(Date.now()<holdR){clearTimeout(rT);rT=setTimeout(render,holdR-Date.now()+20);return}
+/* o.bg: neue Daten im Hintergrund (nichts zurücksetzen, was gerade jemand eingibt) · o.still: Tippen in einem Suchfeld (nichts bewegen) */
+function render(o){o=o||{};if(!db||!S.acct||$('app').hidden)return;navSave();
+ /* Gerade wird abgehakt oder ein Schalter verwandelt sich: Daten aus dem Hintergrund so lange zurückhalten */
+ if(o.bg&&(Date.now()<holdR||chgAnim)){clearTimeout(rT);rT=setTimeout(()=>render(o),Math.max(60,holdR-Date.now()+20));return}
  if(sdWasSet&&S.view!=='set'&&sdDirty()){if(confirm('Es gibt ungespeicherte Änderungen in den Einstellungen. Verwerfen?')){if(S.sd.theme)applyTheme(getTheme());S.sd=null}else S.view='set'}sdWasSet=S.view==='set';applySite();
  if(S.pickSite){$('sitepick').hidden=false;$('sitepick').innerHTML=sitePickHtml();return}if(!$('mod').hidden||!$('alrt').hidden){blocked=true;return}
  S.vis=[];if(S.selMode&&S.selKey!==S.view+'|'+S.sel+'|'+S.tab){S.selMode=false;S.pick=new Set()}
- const fm=fMark();renderNav();
+ const fm=fMark(),sg=mvOn()&&!o.still?segSnap():null;renderNav(o);
  /* Noch keine Daten (z. B. direkt nach „Aktualisieren“, Zwischenspeicher leer): Ladeanzeige statt lauter Nullen */
- if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){$('main').innerHTML=skelH();return}
+ if((syncWait.has('veh')&&!S.veh.length)||(syncWait.has('tasks')&&!S.tasks.length)){if(!$('main').querySelector('.skel'))$('main').innerHTML=skelH();pgPv='';return}
  if(S.view==='veh'&&S.ready.veh&&!RAW.veh.some(v=>v.fin===S.sel)){S.view='veh_l';S.sel=null}
  const f={dash,tour,hof:hofPage,cal,veh_l:vlist,veh:vdet,notes:notesPage,pk:pkPage,prob:()=>`<div class="head"><h2>Probleme</h2><button class="btn p ib" onclick="probModal()" aria-label="Problem melden">${IC.plus}<span>Problem melden</span></button></div><section class="panel">${probTbl(S.prob.slice(),1)}</section>`,set:sett,team:teamPage,stat:statPage}[S.view]||dash;
- const a=document.activeElement&&document.activeElement.id,pv=S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='veh_l'?S.fl:'');if(navScroll&&S.ready.veh&&S.ready.tasks){const y=navScroll;navScroll=0;setTimeout(()=>window.scrollTo(0,y),60)}
- document.title=pageT()+' – Fahrzeugpflege';$('main').dataset.view=S.view;$('main').innerHTML=demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():'');document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);
- if(pv!==lastView){const m=$('main');m.classList.remove('pg-in');if(lastView&&!RM()){void m.offsetWidth;m.classList.add('pg-in');clearTimeout(m._pg);m._pg=setTimeout(()=>m.classList.remove('pg-in'),600)}lastView=pv}document.body.classList.toggle('has-sel',S.selMode);
- if(S.view==='hof')requestAnimationFrame(hofDraw);
- if(a&&$(a)&&(a==='q'||a==='nq'||a==='pkq'||a==='hq'||a==='ntx')){const e=$(a);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
- fBack(fm)}
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}else if(e.target.id==='nq'){S.nq=e.target.value;render()}else if(e.target.id==='pkq'){S.pkQ=e.target.value;render()}else if(e.target.id==='hq'){S.hofQ=e.target.value;render()}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
+ if(navScroll&&S.ready.veh&&S.ready.tasks){const y=navScroll;navScroll=0;setTimeout(()=>window.scrollTo(0,y),60)}
+ document.title=pageT()+' – Fahrzeugpflege';$('main').dataset.view=S.view;
+ pageDraw(demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():''),S.view+'|'+(S.view==='veh'?S.sel:'')+'|'+(S.view==='hof'?S.hofZ:''),o);
+ document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);document.body.classList.toggle('has-sel',S.selMode);
+ if(sg)segPlay(sg);if(S.view==='hof')requestAnimationFrame(hofDraw);fBack(fm)}
+document.addEventListener('input',e=>{const k={q:'q',nq:'nq',pkq:'pkQ',hq:'hofQ'}[e.target.id];if(k){S[k]=e.target.value;render({still:1})}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fl'){S.fl=e.target.value==='all'?'':e.target.value;render()}else if(e.target.id==='nF'){S.nF=e.target.value;render()}else if(e.target.id==='nfin')S.nFin=e.target.value});
 
 let subscribed=false,unsubs=[];
@@ -232,8 +234,8 @@ async function activate(){if(!ACT)return;const{u,t}=ACT,code=normCode($('actCode
 /* Erstes Autohaus, noch im alten Bestand: sobald der Entwickler die Daten übernommen hat, neu laden → ab dann neuer Bereich */
 function legacyWatch(){unsubs.push(rootDb.doc('domains/'+LEGACY_DOM).onSnapshot(s=>{if(s.exists&&!S.dev&&!TEN)location.reload()},()=>{}))}
 /* Daten des geöffneten Autohauses abbestellen und leeren (beim Abmelden und beim Wechsel in der Kundenübersicht) */
-function dataReset(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];S.log=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.log=[];RAW.notes=[];S.notes=[];
- S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;document.title='Fahrzeugpflege – Anmeldung';$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;lastView=''}
+function dataReset(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];picReset();subscribed=false;S.migrated=false;srvOk.veh=srvOk.tasks=srvOk.cfg=0;S.ready={veh:0,tasks:0};S.veh=[];S.tasks=[];S.taskAll=[];S.prob=[];S.log=[];RAW.veh=[];RAW.tasks=[];RAW.prob=[];RAW.log=[];RAW.notes=[];S.notes=[];
+ S.cfg={...DEF};S.rem={};if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;S.sel=null;S.view='dash';S.pickSite=false;S.cfgOk=0;document.title='Fahrzeugpflege – Anmeldung';$('sitepick').hidden=true;$('sitepick').innerHTML='';$('mod').hidden=true;$('mb').innerHTML='';$('app').hidden=true;pgPv=''}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
 function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S.dev=false;S.role=null;useTenant(null);DEVL=null;DEVT=null;$('devhome').hidden=true;$('devhome').innerHTML='';

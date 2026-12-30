@@ -60,8 +60,8 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}.nudge{animation:nudge .25s ease}
 /* Skizzen im dunklen Design: Konturen aufhellen, damit dunkle Autos sichtbar bleiben */
 /* Zeichnungen stehen im dunklen Erscheinungsbild auf einer hellen Fläche, sonst verschwinden dunkle Lacke */
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(svg.car,svg.thumb){background:var(--carpl,#b3b9bd);border-radius:6px}}
-:root[data-theme=dark] :is(svg.car,svg.thumb){background:var(--carpl,#b3b9bd);border-radius:6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .zn{background:var(--carpl,#b3b9bd);border-radius:6px}}
+:root[data-theme=dark] .zn{background:var(--carpl,#b3b9bd);border-radius:6px}
 /* Aufklapp-Menüs */
 .dd{position:relative;display:inline-flex}
 .ddm{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:6px;z-index:45;display:none;flex-direction:column}
@@ -777,7 +777,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 @media(hover:hover) and (pointer:fine){.hs.full:hover b{text-decoration:underline;text-underline-offset:3px}}
 .hs:focus-visible{outline:3px solid var(--ac);outline-offset:2px;z-index:2}
 .hs-b{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;aspect-ratio:520/240;background:var(--pic);--carpl:transparent;pointer-events:none}
-.hs-b img.photo{width:100%;height:100%;object-fit:contain;display:block;border-radius:0}.hs-b svg.car{width:90%;height:92%;display:block}
+.hs-b img.photo{width:100%;height:100%;object-fit:contain;display:block;border-radius:0}.hs-b .zn{width:90%;height:92%;display:block;object-fit:contain}
 .v-oben .hs-b,.hghost.v-oben .hs-b{aspect-ratio:auto;height:124px;align-items:center;background:var(--hob,var(--hf))}.hcar{height:118px;width:60px;display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hob:#b3b9bd}}:root[data-theme="dark"]{--hob:#b3b9bd}
 .hs-l{height:5px;background:var(--l);display:block;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -820,7 +820,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
 .hpanel{position:sticky;top:16px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 .hp-in{position:relative}.hp-empty{padding:16px}.hp-empty h3{margin:0 0 6px}
 .hp-x{position:absolute;top:8px;right:8px;z-index:1;background:var(--sf);color:var(--tx)}
-.hp-car{background:var(--pic);--carpl:transparent;aspect-ratio:520/240;display:flex;align-items:flex-end;justify-content:center}.hp-car img.photo{width:100%;height:100%;object-fit:contain;display:block;border-radius:0}.hp-car svg.car{width:90%;height:90%}
+.hp-car{background:var(--pic);--carpl:transparent;aspect-ratio:520/240;display:flex;align-items:flex-end;justify-content:center}.hp-car img.photo{width:100%;height:100%;object-fit:contain;display:block;border-radius:0}.hp-car .zn{object-fit:contain;width:90%;height:90%}
 .hp-b{padding:12px 16px 16px}.hp-b h3{margin:0 0 4px;font-size:21px}
 .hp-f{display:flex;gap:2px 12px;flex-wrap:wrap;margin:0 0 12px;color:var(--mu)}.hp-f .fin-p{color:inherit;opacity:1}.hp-f .fin-p b{color:var(--tx)}
 .hp-n{margin:0;padding:12px 0;border-block:1px solid var(--bd)}.hp-n .muted{display:block}
@@ -942,3 +942,9 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;box-sizing:border-
  .l-d{display:none!important}
 }
 @media print{.pr-d{display:inline!important}}
+
+/* ---------- Bewegung (js/bewegung.js) ---------- */
+/* Listen sind Bezugspunkt für Einträge, die gerade ausblenden */
+.tl,.vfg,.tzs,.panel{position:relative}
+/* Ziffer im Zählwerk: neue Ziffer im Textfluss, alte darüber */
+.rd{display:inline-block;position:relative;clip-path:inset(-.05em -1px)}.rd>span{display:inline-block}.rd>.rd-o{position:absolute;left:0;top:0}
