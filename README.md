@@ -16,7 +16,8 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `css/vitrine.css` | Test-Design „Vitrine“: jedes Fahrzeug in einem Fach, die Rückwand zeigt die Lage. Schrift Red Hat Text (`fonts/red-hat-text*.woff2`, SIL OFL); nur aktiv mit `data-skin="vitrine"`. Farben und Größen stehen oben in der Datei |
 | `css/wegweiser.css` | Test-Design „Wegweiser“: Verkehrszeichen für die Lage, Ortstafeln für Stellplätze. Schrift Overpass (`fonts/overpass*.woff2`, SIL OFL); nur aktiv mit `data-skin="wegweiser"` |
 | `css/armatur.css` | Test-Design „Armaturenbrett“: Rundinstrumente, Tankuhr je Fahrzeug, Drucktasten. Schrift Jost (`fonts/jost*.woff2`, SIL OFL); nur aktiv mit `data-skin="armatur"` |
-| `js/basis.js` | Helfer, Symbole, Fahrzeugskizzen, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
+| `js/zeichnungen.js` | Fahrzeugzeichnungen für Autos ohne Foto: `ZEICHNUNG.seite(form, farbe)` und `ZEICHNUNG.oben(form, farbe)`; muss vor `basis.js` geladen werden |
+| `js/basis.js` | Helfer, Symbole, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
 | `js/konto.js` | Anmeldung, Autohäuser, Demo, Sitzung, Abos, Fehlerberichte, Auswertung, Ersteinrichtung |
 | `js/verwaltung.js` | Mitarbeiterverwaltung, Entwickler-Bereich, Excel-Export, Kundenübersicht |
 | `js/fahrzeuge.js` | Maßnahmen- und Fahrzeug-Dialoge, Fotos, FIN-Auswertung, Erhaltungsladung |

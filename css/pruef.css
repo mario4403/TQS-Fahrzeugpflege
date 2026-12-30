@@ -104,11 +104,6 @@
 :root[data-skin="pruef"] .cal .t small{background:var(--yel);color:var(--on-yel)}
 
 /* --- Fahrzeug-Skizzen: feinere Linien, getöntes Glas, ohne Bodenstrich --- */
-:root[data-skin="pruef"] svg.car [stroke="#262626"]{stroke:#273546}
-:root[data-skin="pruef"] svg.car [stroke-width="3"]{stroke-width:2.2}
-:root[data-skin="pruef"] svg.car [stroke-width="2"]{stroke-width:1.4}
-:root[data-skin="pruef"] svg.car [fill="#d3e6f3"]{fill:#4b6178}
-:root[data-skin="pruef"] svg.car>line{display:none}
 
 /* ===== Kopfleiste ===== */
 :root[data-skin="pruef"] nav{background:var(--navy);border:0;box-shadow:0 1px 0 var(--navline,transparent)}

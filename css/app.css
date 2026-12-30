@@ -59,8 +59,9 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:50
 .used-chk{align-items:flex-start;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;margin:4px 0 10px}.used-chk span{display:flex;flex-direction:column;gap:2px}.used-chk small{opacity:.75;font-weight:400}
 @keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}.nudge{animation:nudge .25s ease}
 /* Skizzen im dunklen Design: Konturen aufhellen, damit dunkle Autos sichtbar bleiben */
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.car [stroke="#262626"]{stroke:#aab3bd}}
-:root[data-theme=dark] svg.car [stroke="#262626"]{stroke:#aab3bd}
+/* Zeichnungen stehen im dunklen Erscheinungsbild auf einer hellen Fläche, sonst verschwinden dunkle Lacke */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(svg.car,svg.thumb){background:var(--carpl,#b3b9bd);border-radius:6px}}
+:root[data-theme=dark] :is(svg.car,svg.thumb){background:var(--carpl,#b3b9bd);border-radius:6px}
 /* Aufklapp-Menüs */
 .dd{position:relative;display:inline-flex}
 .ddm{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:6px;z-index:45;display:none;flex-direction:column}
