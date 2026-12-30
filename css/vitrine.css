@@ -349,7 +349,7 @@
 /* Finger statt Maus auch am Tablet: größere Ziele */
 @media(pointer:coarse) and (min-width:761px){:root[data-n] .btn,:root[data-n] .btn.sm{min-height:44px}:root[data-n] .nv{min-height:44px}:root[data-n] .pf-seg button,:root[data-n] .chips.vt button,:root[data-n] .th-seg button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){:root[data-n] .skel{animation:none}}
-@media print{:root[data-n] .tz:not(.x){padding:8px 0!important}:root[data-n] .tzs{display:block;columns:1}:root[data-n] .tz .tloc{position:static}:root[data-n] .tz{margin-bottom:10px;break-inside:auto}:root[data-n] .qchk::before{inset:0}}
+@media print{:root[data-n] .tz:not(.x){padding:8px 0!important}:root[data-n] .tzs{display:block;columns:1}:root[data-n] .tz .tloc{position:static}:root[data-n] .tz{margin-bottom:10px;break-inside:auto}}
 /* ===== Neue gemeinsame Bauteile ===== */
 :root[data-n] .zr{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:48px;padding:8px 0;border-bottom:1px solid var(--row)}@media(hover:hover){:root[data-n] .zr:hover b{text-decoration:underline;text-underline-offset:3px}}:root[data-n] .zr:focus-visible{outline:3px solid var(--ac);outline-offset:-2px}
 :root[data-n] .mnav .dd{display:block}:root[data-n] .vchg{display:inline;margin:0 0 0 6px;font-size:14px}
