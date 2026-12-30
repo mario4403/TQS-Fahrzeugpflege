@@ -45,7 +45,7 @@ function teamAddModal(mail,name){if(!TEAM)return;modal(`<header><div style="flex
  <label class="f">E-Mail-Adresse<input id="tmMail" type="email" autocomplete="off" value="${E(mail||'')}" placeholder="vorname.nachname@firma.at"></label>
  <label class="f">Name (optional)<input id="tmName" value="${E(name||'')}" placeholder="z. B. Anna Berger"></label>
  <span class="hint">Die Person kann sich danach mit genau dieser Adresse registrieren und anmelden – ohne Aktivierungscode, auch mit einer anderen Domain. Eine gesperrte Adresse wird damit wieder freigegeben.</span></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="tmSave" onclick="teamAdd()">Hinzufügen</button></footer>`);setTimeout(()=>{const f=$('tmMail');if(f&&!f.value)f.focus()},50)}
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="tmSave" onclick="teamAdd()">Hinzufügen</button></footer>`);setTimeout(()=>{const f=$('tmMail');if(f&&!f.value)f.focus({preventScroll:true})},50)}
 async function teamAdd(){const T=TEAM,mail=$('tmMail').value.trim().toLowerCase(),person=$('tmName').value.trim();if(!T)return;
  if(!okMail(mail))return msg('mTm','Bitte eine gültige E-Mail-Adresse eingeben.');
  if(T.list&&T.list.some(x=>(x.email||'').toLowerCase()===mail))return msg('mTm','Diese Adresse ist bereits als Mitarbeiter registriert.');

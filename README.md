@@ -11,8 +11,9 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `index.html` | Seitengerüst, Anmeldebildschirm, Firebase-Konfiguration, Versionsnummer, lädt CSS und JS |
 | `css/app.css` | Aufbau: Raster, Bauteile, Handy-Ansicht |
 | `css/vitrine.css` | Aussehen: Farben (hell/dunkel) und Größen oben in der Datei, danach alle Bauteile. Jede Regel beginnt mit `:root[data-n]`, damit sie über den Regeln aus `app.css` steht. Schrift Red Hat Text, lokal ausgeliefert (`fonts/red-hat-text*.woff2`, SIL OFL) |
-| `js/zeichnungen.js` | Fahrzeugzeichnungen für Autos ohne Foto: `ZEICHNUNG.seite(form, farbe)` und `ZEICHNUNG.oben(form, farbe)`; muss vor `basis.js` geladen werden |
-| `js/basis.js` | Helfer, Symbole, Zustand, Pflegeplan-Berechnung, Status, Dialoge |
+| `js/zeichnungen.js` | Fahrzeugzeichnungen für Autos ohne Foto: `ZEICHNUNG.seite(form, farbe)` und `ZEICHNUNG.oben(form, farbe)`; muss vor `basis.js` geladen werden. Angezeigt werden sie wie Fotos als `<img>` mit kurzer Adresse (`zeichURL`, `picOf` in `basis.js`), damit sie nicht hundertfach in der Seite stehen |
+| `js/basis.js` | Helfer, Symbole, Zustand, Pflegeplan-Berechnung, Status, Dialoge, gebündeltes Speichern (`writeAll`) |
+| `js/bewegung.js` | Neu zeichnen ohne Neuaufbau (`morph`) und alle Bewegungen: gleitende Listen, Fenster, Meldungen, Wischen, Foto, Hell/Dunkel |
 | `js/konto.js` | Anmeldung, Autohäuser, Demo, Sitzung, Abos, Fehlerberichte, Auswertung, Ersteinrichtung |
 | `js/verwaltung.js` | Mitarbeiterverwaltung, Entwickler-Bereich, Excel-Export, Kundenübersicht |
 | `js/fahrzeuge.js` | Maßnahmen- und Fahrzeug-Dialoge, Fotos, FIN-Auswertung, Erhaltungsladung |
@@ -26,6 +27,8 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `js/arbeitsliste.js` | Rundgang und Kalenderwoche: Fahrzeuge mit ihren offenen Maßnahmen, Fälligkeitstexte |
 | `js/vitrine.js` | Startseite, Fahrzeugkarten mit Bild und Lage-Linie, Fahrzeugliste, Kopf der Fahrzeugakte, Ladegerüst |
 | `js/aktualisieren.js` | Animation beim Aktualisieren über das Logo (Logo → Punkt → drehender Pfeil → Logo), läuft über das Neuladen hinweg weiter |
+| `js/suche.js` | Suche über alles (Strg+K oder /), Tastenkürzel und ihre Übersicht |
+| `js/verlauf.js` | Zurück-Taste und Wischgeste: Seiten und Fenster im Verlauf des Browsers, Rollstand |
 | `js/start.js` | Navigation, Menüs, Notizen, Offline – und der Start der App |
 | `sw.js` | Service Worker: Offline-Betrieb und Updates |
 | `lib/` | Bibliotheken für PDF-Import, Barcode- und Texterkennung, unverändert und mit fester Version (Lizenzen in `lib/LIZENZEN.txt`) |
@@ -35,6 +38,13 @@ Reines HTML, CSS und JavaScript ohne Framework und ohne Build-Schritt. Was hier 
 | `tests/sicherheit` | Sicherheitstests: `npm ci && npm test` (braucht Google Chrome). Laufen bei jeder Änderung auch über GitHub Actions |
 
 Die JS-Dateien sind klassische Skripte, die sich einen gemeinsamen globalen Bereich teilen. Die Reihenfolge in `index.html` ist wichtig: `start.js` muss als letzte Datei geladen werden.
+
+## Neu zeichnen, Speichern, Bewegung
+
+- **Neu zeichnen:** Die Ansichten liefern HTML als Text, `render()` übernimmt nur die Unterschiede. Einträge in Listen brauchen eine feste Kennung (`data-k="t:…"`), sonst erkennt `morph()` sie nach dem Umsortieren nicht wieder. `data-num` lässt eine Zahl beim Ändern rollen, `data-own` nimmt ein Element davon aus. `render({bg:1})`: neue Daten im Hintergrund, Eingaben und offene Menüs bleiben stehen.
+- **Speichern:** Mehrere Änderungen gehen mit `writeAll([[art, pfad, daten, fin, historie], …])` in einem Paket hinaus. Die App wartet höchstens 300 ms auf den Server; lehnt er danach noch ab, nimmt Firebase die Änderung zurück, und eine Meldung sagt es.
+- **Bewegung** zeigt, was sich geändert hat, und hält nie auf: Der Zustand gilt mit dem Klick, nicht am Ende der Bewegung. Bewegt werden nur Lage und Deckkraft, bis etwa 300 ms (Fenster am Handy 380 ms). Jede Bewegung muss sich mittendrin umkehren lassen, darum Übergänge oder `animate()` statt `@keyframes`. Keine Bewegung beim Tippen, bei Bedienung über die Tastatur und bei „Bewegung reduzieren“.
+- **Historie** eines Fahrzeugs lädt erst beim Öffnen des Reiters (`logOf`).
 
 ## Sicherheit
 

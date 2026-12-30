@@ -45,7 +45,7 @@ const addBtn=()=>`<div class="split"><button class="btn p" onclick="vehModal()">
 function siteModal(){if(DEMO)return toast('In der Demo-Version gibt es nur einen Standort.');if(needAdmin())return;modal(`<header><div style="flex:1"><h3>Standort hinzufügen</h3><span class="muted">z. B. ein weiterer Betrieb oder eine Filiale</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Name des Standorts<input id="sitn" placeholder="z. B. Salzburg" maxlength="35" onkeydown="if(event.key==='Enter')saveSite()"></label>
  <p class="hint">Der neue Standort startet leer: Dashboard, Fahrzeuge und Maßnahmen zeigen dann nur seine Fahrzeuge. Die Fahrzeuge der anderen Standorte bleiben gespeichert und sind jederzeit über „Standort“ oder „Alle Standorte“ erreichbar.</p><p class="msg err" id="siterr"></p></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="sitsv" onclick="saveSite()">Standort anlegen</button></footer>`);setTimeout(()=>$('sitn')&&$('sitn').focus(),50)}
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="sitsv" onclick="saveSite()">Standort anlegen</button></footer>`);fok('sitn')}
 async function saveSite(){const n=$('sitn').value.trim().replace(/\s+/g,' '),L=SITES();if(!n)return $('siterr').textContent='Bitte einen Namen eingeben.';
  if(n==='*'||L.some(x=>x.toLowerCase()===n.toLowerCase()))return $('siterr').textContent='Diesen Standort gibt es schon.';
  try{await db.doc('settings/cfg').set({sites:[...L,n]},{merge:true})}catch(e){return $('siterr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
@@ -88,7 +88,7 @@ async function saveNote(){const t=$('ntx').value.trim(),fin=$('nfin')?$('nfin').
 function noteEdit(id){const n=RAW.notes.find(x=>x._id===id);if(!n)return;
  modal(`<header><div style="flex:1"><h3>Notiz bearbeiten</h3><span class="muted">${n.fin?E(vname(veh(n.fin))):'Allgemein'}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><textarea id="netx" rows="6" maxlength="4000" style="width:100%">${E(n.text)}</textarea></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="nesv" onclick="saveNoteEdit('${id}')">Speichern</button></footer>`);modalLock=true;setTimeout(()=>$('netx')&&$('netx').focus(),50)}
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="nesv" onclick="saveNoteEdit('${id}')">Speichern</button></footer>`);modalLock=true;fok('netx')}
 async function saveNoteEdit(id){const t=$('netx').value.trim();if(!t)return toast('Die Notiz ist leer. Zum Entfernen bitte „Löschen“ verwenden.');
  busy('nesv',true,'Speichern …');try{await db.doc('notes/'+id).update({text:t,upd:new Date().toISOString(),updBy:me()})}catch(e){busy('nesv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
  const n=RAW.notes.find(x=>x._id===id);if(n){n.text=t;n.upd=1}closeM();render();toast('Notiz gespeichert.')}
@@ -270,7 +270,9 @@ function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S
 const QUICK=/^(autohaeuser\/[^/]+\/)?(vehicles|tasks|problems|notes|log|settings\/(cfg|reminders))(\/|$)/;
 let lateT=0;
 function lateErr(e){console.warn('Änderung vom Server abgelehnt',e);clearTimeout(lateT);lateT=setTimeout(()=>toast('Nicht gespeichert: Der Server hat die letzte Änderung abgelehnt. Sie wurde zurückgenommen.'),200)}
-function quick(p){return new Promise((ok,no)=>{let done=0;const t=setTimeout(()=>{done=1;ok()},300);p.then(v=>{if(!done){clearTimeout(t);ok(v)}},e=>{if(done)lateErr(e);else{clearTimeout(t);no(e)}})})}
+let qMs=300;function quick(p){return new Promise((ok,no)=>{let done=0;const t=setTimeout(()=>{done=1;ok()},qMs);p.then(v=>{if(!done){clearTimeout(t);ok(v)}},e=>{if(done)lateErr(e);else{clearTimeout(t);no(e)}})})}
+/* Langes Formular: etwas länger auf den Server warten. Lehnt er ab, steht alles Eingetippte noch im Fenster. */
+const geduld=fn=>{qMs=navigator.onLine?1500:300;try{return fn()}finally{qMs=300}};
 function patchOffline(){const F=firebase.firestore;if(!F||!F.DocumentReference||F.__tqsOff)return;F.__tqsOff=1;
  const D=F.DocumentReference.prototype;['set','update','delete'].forEach(m=>{const o=D[m];D[m]=function(...a){const p=o.apply(this,a);return QUICK.test(this.path)||!navigator.onLine?quick(p):p}});
  const C=F.CollectionReference&&F.CollectionReference.prototype;if(C&&C.add){const oa=C.add;C.add=function(d){if(navigator.onLine&&!QUICK.test(this.path))return oa.call(this,d);const r=this.doc();return r.set(d).then(()=>r)}}

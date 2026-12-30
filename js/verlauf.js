@@ -9,7 +9,7 @@ const LAYERS=[[()=>!$('alrt').hidden,()=>closeA()],[()=>$('lb')&&!$('lb').hidden
 const layer=()=>LAYERS.find(l=>l[0]());
 let HS=null,VL=ls.get('tqsHist',1)||[],HM={};/* aktueller Eintrag · Liste aller Einträge (bleibt beim Neuladen) · Rollstand und Reiter je Eintrag */
 try{history.scrollRestoration='manual'}catch(e){}
-function histPut(neu,o){const e={i:HS?HS.i+(neu?1:0):history.state&&history.state.tqs|0,u:S.acct.uid+'|'+(TEN?TEN.id:''),k:pKey(),v:S.view,s:S.view==='veh'?S.sel:'',z:S.view==='hof'?S.hofZ:'',o};HS=e;VL=VL.slice(0,e.i);VL[e.i]=e;ls.set('tqsHist',VL,1);if(e.s)recAdd(e.s);
+function histPut(neu,o){const e={i:HS?HS.i+(neu?1:0):(history.state&&history.state.tqs)|0,u:S.acct.uid+'|'+(TEN?TEN.id:''),k:pKey(),v:S.view,s:S.view==='veh'?S.sel:'',z:S.view==='hof'?S.hofZ:'',o};HS=e;VL=VL.slice(0,e.i);VL[e.i]=e;ls.set('tqsHist',VL,1);if(e.s)recAdd(e.s);
  try{history[neu?'pushState':'replaceState']({...e,tqs:e.i},'')}catch(x){}}
 function histSync(){if(!S.acct||S.pickSite||$('app').hidden)return;const o=layer()?1:0;
  if(!HS)return histPut(0,o);

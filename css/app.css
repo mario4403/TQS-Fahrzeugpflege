@@ -834,6 +834,7 @@ summary .chev,details>summary svg:last-child{transition:transform var(--t2) var(
  .hov{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hcard{height:128px;padding:10px}
  .hpanel{display:none}
  .hpanel.open{display:block;position:fixed;left:8px;right:8px;top:auto;bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;border-radius:18px;box-shadow:0 18px 40px -10px rgba(0,0,0,.4);max-height:62vh;overflow:auto}
+ .hpanel .hp-in::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;border-radius:2px;background:var(--bd2,var(--bd));transform:translateX(-50%)}
  .hpanel .hp-car{display:none}
  .hof.has-sel .hof-lot{padding-bottom:230px}
  .hof.is-move .hpanel{display:none}.hof.is-move .hof-lot{padding-bottom:0}
@@ -949,3 +950,5 @@ input[type=date],input[type=month]{min-width:0;max-width:100%;box-sizing:border-
 .ton::view-transition{pointer-events:none}.ton::view-transition-old(root),.ton::view-transition-new(root){animation:none;mix-blend-mode:normal}.ton::view-transition-old(root){z-index:0}.ton::view-transition-new(root){z-index:1}.ton *{transition:none!important}
 /* Ziffer im Zählwerk: neue Ziffer im Textfluss, alte darüber */
 .rd{display:inline-block;position:relative;clip-path:inset(-.05em -1px)}.rd>span{display:inline-block}.rd>.rd-o{position:absolute;left:0;top:0}
+/* Ecken mit gleichmäßigem Übergang statt Kreisbogen (Browser, die es noch nicht können, zeigen den Bogen) */
+@supports(corner-shape:squircle){#lb img,.hpanel.open,.sheet,.ts,.ddm{corner-shape:squircle}}

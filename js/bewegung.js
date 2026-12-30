@@ -23,12 +23,14 @@ function morph(el,html,o={}){mTpl.innerHTML=html;const c=mTpl.content;mBg=!!o.bg
 function morphEl(e,html,o={}){mTpl.innerHTML=html;const y=mTpl.content.firstElementChild;mBg=!!o.bg;mSn=null;mNum=[];mIdx=new Map();mNew=new Set();try{if(y)mNode(e,y)}finally{mIdx=mNew=null;mTpl.innerHTML=''}const N=mNum;mNum=[];if(o.roll)N.forEach(x=>roll(...x))}
 /* Umsetzen, ohne Fokus und laufende Bewegungen zu verlieren (wo der Browser es kann) */
 const mPut=(a,n,o)=>{if(a.moveBefore&&n.isConnected&&a.isConnected)try{return a.moveBefore(n,o)}catch(e){}a.insertBefore(n,o)};
+/* Ohne Kennung zählt die Klasse, aber ohne Zustände: Der gewählte Knopf eines Umschalters bleibt derselbe Knopf, auch wenn er es nicht mehr ist */
+const mCls=n=>(n.getAttribute('class')||'').replace(/(^| )(on|open|off|sel|picked|dirty|st-\w+)(?= |$)/g,'').trim();
 function mKids(a,b){let last=null,want=null;for(let n=b.firstElementChild;n;n=n.nextElementSibling){const k=mKey(n);if(k)(want=want||new Set()).add(k)}
  const cur=()=>{let o=last?last.nextSibling:a.firstChild;for(;o;){const k=o._gh?'':mKey(o);if(!o._gh&&!(k&&!(want&&want.has(k))))break;const x=o.nextSibling;if(!o._gh)mOut(o,a);o=x}return o};
  for(let n=b.firstChild,nx;n;n=nx){nx=n.nextSibling;const o=cur(),k=mKey(n);let h=null;
   if(k){h=mIdx.get(k)||null;if(h&&(h.tagName!==n.tagName||h._gh||h.contains(a)))h=null;if(h)mIdx.delete(k)}
   else if(n.nodeType!==1)h=o&&o.nodeType===n.nodeType?o:null;
-  else{const c=n.getAttribute('class');for(let q=o,i=0;q&&i<10;q=q.nextSibling){if(q.nodeType!==1||q._gh)continue;i++;if(q.tagName!==n.tagName||mKey(q))continue;if(q.getAttribute('class')===c){h=q;break}if(!h&&q===o)h=q}}
+  else{const c=mCls(n);for(let q=o,i=0;q&&i<10;q=q.nextSibling){if(q.nodeType!==1||q._gh)continue;i++;if(q.tagName!==n.tagName||mKey(q))continue;if(mCls(q)===c){h=q;break}if(!h&&q===o)h=q}}
   if(h){if(h!==o)mPut(a,h,o);mNode(h,n);last=h}else{a.insertBefore(n,o);last=n}}
  for(let o=last?last.nextSibling:a.firstChild,x;o;o=x){x=o.nextSibling;if(!o._gh)mOut(o,a)}}
 /* Entfernen. Verschwindet etwas Sichtbares wirklich (und zieht nicht nur um), blendet es an seinem alten Platz aus */
@@ -118,18 +120,18 @@ function pageIn(m,dir,from,fin){const w=innerWidth<=760,X=w?dir*22:0,Y=X?0:6;
    Wer mit der Tastatur arbeitet, bekommt Fenster ohne Bewegung. */
 let KEYIN=false,mGo=0;addEventListener('keydown',e=>{if(!/^(Shift|Control|Alt|Meta)$/.test(e.key))KEYIN=true},true);addEventListener('pointerdown',()=>{KEYIN=false},{passive:true,capture:true});
 const mUp=()=>innerWidth<=760; /* Handy: Fenster kommen von unten */
-function mShow(m,b){b.style.transform='';if(!mvOn()||KEYIN||m.classList.contains('still'))return;const g=document.querySelector('.mgh .bd');
- /* Schließt gerade ein anderes Fenster, bleibt der dunkle Hintergrund einfach stehen */
- if(g)g.remove();else m.querySelector('.bd').animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease'});
- if(mUp())b.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:380,easing:EZ.sheet});
- else{b.animate([{transform:'translateY(10px) scale(.975)'},{transform:'none'}],{duration:220,easing:EZ.out});b.animate([{opacity:0},{opacity:1}],{duration:110,easing:'ease'})}}
+function mShow(m,b){b.style.transform='';if(!mvOn()||KEYIN||m.classList.contains('still'))return;/* Schließt gerade ein Fenster, geht es von dort weiter, wo es steht: Hintergrund und Blatt springen nicht zurück an den Anfang */
+ const g=document.querySelector('.mgh'),gs=g&&g.lastElementChild,gb=g&&g.querySelector('.bd'),bo=gb?+getComputedStyle(gb).opacity:0,so=gs?+getComputedStyle(gs).opacity:0,gy=gs?gs.getBoundingClientRect().top:0;if(g)g.remove();
+ m.querySelector('.bd').animate([{opacity:bo},{opacity:1}],{duration:220*(1-bo)+1,easing:'ease'});
+ if(mUp()){const h=b.offsetHeight,y=gs?Math.max(0,Math.min(h,gy-b.getBoundingClientRect().top)):h;b.animate([{transform:`translateY(${y}px)`},{transform:'none'}],{duration:Math.max(220,380*Math.sqrt(y/h)),easing:EZ.sheet})}
+ else{b.animate([{transform:gs?'translateY(3px) scale(.99)':'translateY(10px) scale(.975)'},{transform:'none'}],{duration:220,easing:EZ.out});b.animate([{opacity:so},{opacity:1}],{duration:110,easing:'ease'})}}
 function geist(m,b){const c=getComputedStyle(b),von={transform:c.transform==='none'?'translateY(0px)':c.transform,opacity:c.opacity},d=m.querySelector('.bd'),bo=getComputedStyle(d).opacity,sy=m.scrollTop,roll=[...b.querySelectorAll('*')].filter(e=>e.scrollTop>0).map(e=>[e,e.scrollTop]);
  const g=m.cloneNode(false),s=b.cloneNode(false),k=d.cloneNode(false);g.hidden=false;g.className='mgh';g.inert=true;g.setAttribute('aria-hidden','true');while(b.firstChild)s.append(b.firstChild);s.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
  /* steht hinter dem echten Fenster im Dokument, damit $('mod') und $('mb') immer das echte finden */
  g.append(k,s);m.after(g);g.scrollTop=sy;roll.forEach(([e,y])=>{e.scrollTop=y});
  const h=s.offsetHeight,y=new DOMMatrixReadOnly(c.transform==='none'?'':c.transform).f,ms=mUp()?mGo>0?Math.max(130,Math.min(260,(h-y)/mGo)):260:120;
  k.animate([{opacity:bo},{opacity:0}],{duration:mUp()?ms:150,easing:'ease',fill:'forwards'});
- s.animate(mUp()?[von,{transform:'translateY(100%)',opacity:1}]:[von,{transform:'translateY(4px) scale(.985)',opacity:0}],{duration:ms,easing:mUp()&&mGo>0?'cubic-bezier(.3,.55,.5,1)':mUp()?EZ.sheet:EZ.out,fill:'forwards'}).finished.catch(()=>{}).then(()=>g.remove());mGo=0}
+ s.animate(mUp()?[von,{transform:'translateY(100%)',opacity:1}]:[von,{transform:'translateY(4px) scale(.985)',opacity:0}],{duration:ms,easing:mUp()&&mGo>0?'cubic-bezier(.3,.55,.5,1)':mUp()?EZ.sheet:'ease',fill:'forwards'}).finished.catch(()=>{}).then(()=>g.remove());mGo=0}
 function mClose(m,b){if(!m.hidden&&b.firstChild&&mvOn()&&!KEYIN&&!m.classList.contains('still'))geist(m,b);b.getAnimations().forEach(a=>a.cancel());m.hidden=true;b.innerHTML='';b.style.transform='';bdOf(m).style.opacity=''}
 const bdOf=m=>m.querySelector('.bd'),mHide=()=>mClose($('mod'),$('mb')),aHide=()=>mClose($('alrt'),$('ab'));
 
@@ -154,7 +156,7 @@ function blatt(root,hole){let W=null;
   if(!W.on){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;if(dy<=0||Math.abs(dx)>dy||(W.sb&&W.sb.scrollTop>0)){W=null;return}W.on=1;W.y=t.clientY;const f=document.activeElement;if(f&&f!==W.b&&W.b.contains(f))f.blur()}
   if(e.cancelable)e.preventDefault();let y=W.y0+t.clientY-W.y;y=y<0?-gummi(-y,W.h)*.4:W.fest?gummi(y,W.h)*.6:y;W.P.push([e.timeStamp,t.clientY]);W.now=y;zieh(y)},{passive:false});
  const los=ab=>{if(!W)return;const w=W;W=null;if(!w.on)return;const v=tempo(w.P),y=w.now||0;
-  if(!ab&&!w.fest&&(y>w.h*.4||(v>.45&&y>12))&&v>-.2){mGo=Math.max(v,.4);w.zu();mGo=0;return}
+  if(!ab&&!w.fest&&(y>w.h*.4||(v>.4&&y>12))&&v>-.2){mGo=Math.max(v,.4);w.zu();mGo=0;return}
   w.b.style.transform='';springTo(w.b,y,v,q=>`translateY(${q}px)`);if(w.bd){w.bd.style.opacity='';if(!RM())w.bd.animate([{opacity:Math.max(0,1-y/w.h)},{opacity:1}],{duration:200,easing:'ease'})}};
  root.addEventListener('touchend',()=>los());root.addEventListener('touchcancel',()=>los(1))}
 {const m=$('mod'),b=$('mb');blatt(m,e=>b.contains(e.target)?{b,bd:bdOf(m),fest:modalLock,sb:e.target.closest('.sb,.cm-l,textarea'),zu:closeM}:null)}
@@ -215,7 +217,7 @@ function swLage(r,d,k){const [c,ic,w]=SWA[k],t=k==='done'&&S.tasks.find(x=>x._id
  Object.assign(e.style,{top:r.offsetTop+'px',height:r.offsetHeight+'px'});r.before(e);r.classList.add('swi');r.parentNode.style.overflowX='clip';/* die Seite wird durch die Zeile nicht breiter */return e}
 const swWeg=(r,l)=>{const p=l.parentNode;l.remove();r.classList.remove('swi');if(p)p.style.overflowX=''};
 {let W=null,zuK=0;const SCHW=w=>Math.min(118,w*.32);
- document.addEventListener('pointerdown',e=>{if(W||e.pointerType!=='touch'||!mUp()||S.selMode||e.clientX<24||e.clientX>innerWidth-16)return;const r=e.target.closest&&e.target.closest('#main [data-sw]');if(!r||e.target.closest('textarea,input,select,.dd'))return;W={r,id:e.pointerId,x:e.clientX,y:e.clientY,w:r.offsetWidth,on:0,P:[]}},{passive:true});
+ document.addEventListener('pointerdown',e=>{if(W||e.pointerType!=='touch'||!mUp()||S.selMode||e.clientX<24||e.clientX>innerWidth-16)return;const r=e.target.closest&&e.target.closest('#main [data-sw]');if(!r||e.target.closest('textarea,input,select,.dd.open'))return;W={r,id:e.pointerId,x:e.clientX,y:e.clientY,w:r.offsetWidth,on:0,P:[]}},{passive:true});
  document.addEventListener('pointermove',e=>{if(!W||e.pointerId!==W.id)return;const dx=e.clientX-W.x,dy=e.clientY-W.y;
   if(!W.on){if(Math.abs(dx)<9&&Math.abs(dy)<9)return;const k=dx>0?W.r.dataset.swr:W.r.dataset.swl;if(Math.abs(dy)>Math.abs(dx)*.7||!k||!W.r.isConnected){W=null;return}
    W.on=1;W.k=k;W.d=dx>0?1:-1;W.x=e.clientX;W.r.getAnimations().forEach(a=>a.cancel());W.l=swLage(W.r,W.d,k);W.s=W.l.firstChild;try{W.r.setPointerCapture(e.pointerId)}catch(x){}holdR=Date.now()+6e4}

@@ -185,7 +185,7 @@ document.addEventListener('touchcancel',()=>{if(HD&&HD.touch)hdEnd(false)});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hlot .hs'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HD){hdEnd(false);return}if(e.key==='Escape'&&S.view==='hof'&&$('mod').hidden){if(S.hofMove){S.hofMove=null;render()}else if(S.hofSel){S.hofSel=null;render()}else if(S.hofZ){S.hofZ='';render()}}});
 /* Aus dem Fahrzeug heraus: Hofplan mit diesem Auto ausgewählt öffnen */
-function hofShow(fin){const v=veh(fin);if(!v.fin)return;hofX=null;S.hofSel=fin;S.hofMove=null;S.hofQ='';S.hofZ=(S.site==='*'?siteOf(v):'')+'|'+(place(v)?placeZone(v):'∅');go('hof')}
+function hofShow(fin){const v=veh(fin);if(!v.fin)return;hofX=null;S.hofSel=fin;S.hofMove=null;S.hofQ='';S.hofZ=(S.site==='*'?siteOf(v):'')+'|'+(place(v)?placeZone(v):'∅');S.view='hof';render()}
 
 /* Raster bearbeiten – Auswahl wie beim Einfügen einer Tabelle in Word */
 let HL=null;

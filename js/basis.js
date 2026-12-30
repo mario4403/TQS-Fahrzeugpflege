@@ -246,6 +246,8 @@ async function writeAll(ops){const bad=new Set();for(let i=0;i<ops.length;i+=200
 let tkSrc=null,tkMap=null;
 const tasksOf=fin=>{if(tkSrc!==S.tasks){tkSrc=S.tasks;tkMap=new Map();for(const t of S.tasks){const l=tkMap.get(t.fin);l?l.push(t):tkMap.set(t.fin,[t])}}return tkMap.get(fin)||[]};
 const syncing={};
+/* Platzhalter, solange eine Liste lädt: gleiche Höhe wie die Zeilen, damit danach nichts springt */
+const skel=n=>`<div class="skel zl" role="status" aria-label="Wird geladen">${'<div><i></i><i></i></div>'.repeat(n)}</div>`;
 /* Fahrzeuge aus der Zeit vor der Umstellung (Transport-/Schauraummodus) haben pvAt: Termine davor bleiben, wie sie sind –
    der Abgleich legt nur ab diesem Tag an, ändert und löscht. Ohne Umstellung (pv≠2) kein Abgleich, damit nichts rückwirkend entsteht. */
 async function sync(v){if(syncing[v.fin])return syncing[v.fin];if(v.pv!==2)return{add:0,del:0,total:0};
@@ -334,6 +336,8 @@ const fList=(r,k)=>[...document.querySelectorAll(r+' [onclick]')].filter(e=>e.ge
 function fMark(){const a=document.activeElement,o=a&&a.matches('button,a,[tabindex]')&&a.closest('#nav,#main,#tabbar')&&a.closest('[onclick]');if(!o)return null;const r='#'+a.closest('#nav,#main,#tabbar').id,k=o.getAttribute('onclick');return{r,k,i:fList(r,k).indexOf(o),me:o===a}}
 function fBack(m){const a=document.activeElement;if(!m)return;if(a&&a.closest('#mod[hidden],#alrt[hidden]'))a.blur();if(document.activeElement!==document.body&&!(document.activeElement===a&&a.closest('#nav,#main,#tabbar')&&(a.closest('[onclick]')||a).getAttribute('onclick')!==m.k&&a.matches('button,a,[tabindex]')))return;const l=fList(m.r,m.k),o=l[m.i]||l[0],f=o&&(m.me?o:o.querySelector('button'));if(f&&f.offsetParent)f.focus({preventScroll:true})}
 function mFocus(el){const m=fMark();if(m)mBack=m;const h=el.querySelector('h3');if(h)el.setAttribute('aria-label',h.textContent.trim());el.focus({preventScroll:true})}
+/* Feld im gerade geöffneten Fenster ansteuern. Ohne preventScroll würde der Browser zum Feld rollen, während das Fenster noch hereinfährt: Es spränge. */
+const fok=(id,alles)=>setTimeout(()=>{const i=$(id);if(i&&i.closest('.sheet')){i.focus({preventScroll:true});if(alles&&i.select)i.select()}},50);
 function mReturn(){const m=mBack;mBack=null;fBack(m)}
 document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=!$('alrt').hidden?$('ab'):!$('mod').hidden?$('mb'):null;if(!m)return;
  const l=[...m.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent);if(!l.length)return e.preventDefault();
@@ -351,7 +355,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('alrt').hidde
 function chargeAlert(cat,v,fin){const x=veh(fin),tr=cat==='reifen';$('ab').innerHTML=`<div class="top">${IC.warn}<h3>${tr?'Bitte Reifendruck erhöhen!':'Bitte Laden!'}</h3></div><div class="bd">
  <div class="val num">${valTxt(cat,v)}</div>
  <p style="margin:0">${cat==='b12'?`Die 12V-Batterie liegt unter <b>${nf(S.cfg.v12,1)} V</b>.`:tr?`Der Reifendruck liegt unter <b>${nf(MEAS.reifen.thr(x),1)} bar</b>${moved(x)?` (Grenze für ${ROLES[x.role][0]})`:''}.`:`Die HV-Batterie liegt unter <b>${nf(S.cfg.hv)} %</b>.`}<br>${vname(x)}${vrole(x)} · <span class="mono">${E(fin)}</span></p>
- <button class="btn p" style="justify-content:center" onclick="closeA()">Verstanden</button></div>`;const zu=$('alrt').hidden;$('alrt').hidden=false;if(zu)mShow($('alrt'),$('ab'));mFocus($('ab'));$('ab').querySelector('button').focus()}
+ <button class="btn p" style="justify-content:center" onclick="closeA()">Verstanden</button></div>`;const zu=$('alrt').hidden;$('alrt').hidden=false;if(zu)mShow($('alrt'),$('ab'));mFocus($('ab'));$('ab').querySelector('button').focus({preventScroll:true})}
 function closeA(){aHide();render()}
 
 /* ---------- Eingabelänge ----------

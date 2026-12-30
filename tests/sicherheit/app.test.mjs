@@ -27,7 +27,7 @@ for (const mobile of [false, true]) test(`Feindlicher Text in allen Feldern wird
   const a = await start({ mobile }); try { await fill(a.page, GIFT); const bad = [], err = [];
     for (const v of VIEWS) { const e = await see(a.page, v, v === 'set' ? { setTab: 'plan' } : {}); if (e) err.push(e); bad.push(...(await pruefen(a.page)).map(x => `${v}: ${x}`)); }
     for (const tab of ['plan', 'batt', 'data', 'pk', 'prob', 'notes', 'log', 'key']) { const e = await see(a.page, 'veh', { sel: 'WVWZZZCDZTW000001', tab }); if (e) err.push(e + ' ' + tab); bad.push(...(await pruefen(a.page)).map(x => `veh/${tab}: ${x}`)); }
-    for (const f of ['taskModal("a1")', 'taskModal("a2")', 'vehModal("WVWZZZCDZTW000001")', 'noteEdit("n1")', 'mailPreview()', 'siteRenModal(0)']) { await a.page.evaluate(x => { try { eval(x); } catch {} }, f); bad.push(...(await pruefen(a.page)).map(x => `${f}: ${x}`)); }
+    for (const f of ['taskModal("a1")', 'taskModal("a2")', 'vehModal("WVWZZZCDZTW000001")', 'noteEdit("n1")', 'mailPreview()', 'siteRenModal(0)', 'cmdOpen()', 'cmdOpen();$("cmq").value="x";$("cmq").dispatchEvent(new Event("input",{bubbles:true}))', 'cmdOpen();$("cmq").value="WVW";$("cmq").dispatchEvent(new Event("input",{bubbles:true}))', 'closeM();quickDone("a1")', 'removeTasks(["a3"])', 'delNote("n1")', 'fixProb("p1")', 'photoBig("WVWZZZCDZTW000001")']) { await a.page.evaluate(x => { try { eval(x); } catch {} }, f); bad.push(...(await pruefen(a.page)).map(x => `${f}: ${x}`)); }
     await a.page.waitForTimeout(300); bad.push(...await pruefen(a.page)); assert.deepEqual([...new Set(bad)], []); assert.deepEqual([...new Set(err)], []);
   } finally { await a.stop(); } });
 
@@ -35,6 +35,7 @@ for (const [n, w] of [['Zahl', 7], ['Wahrheitswert', true], ['Objekt', { a: 1 }]
   test(`Falscher Datentyp (${n}) legt die App nicht lahm`, async () => { const a = await start(); try { await fill(a.page, w); const err = [];
     for (const v of [...VIEWS, 'veh']) { const e = await see(a.page, v, { sel: 'WVWZZZCDZTW000001', tab: 'log' }); if (e) err.push(e); }
     for (const tab of ['plan', 'batt', 'data', 'pk', 'prob', 'notes', 'log', 'key']) { const e = await see(a.page, 'veh', { sel: 'WVWZZZCDZTW000001', tab }); if (e) err.push(e + ' ' + tab); }
+    for (const f of ['cmdOpen()', '$("cmq").value="w";$("cmq").dispatchEvent(new Event("input",{bubbles:true}))', 'closeM()', 'S.view="tour";render()', 'quickDone("a1")', 'S.view="hof";S.hofZ="";render()']) { const e = await a.page.evaluate(x => { try { eval(x); return ''; } catch (e) { return x + ': ' + e.message; } }, f); if (e) err.push(e); }
     assert.deepEqual([...new Set(err)], []); } finally { await a.stop(); } });
 
 /* nachgebautes Autohaus im Browser: rootDb liefert vorbereitete Dokumente */

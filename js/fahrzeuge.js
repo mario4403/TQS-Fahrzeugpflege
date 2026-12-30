@@ -195,14 +195,16 @@ function vehModal(fin,pre){if(!fin&&demoFull())return;if(!fin&&vFree()<1)return 
  $('vph').addEventListener('change',e=>{pickPhoto(e.target.files&&e.target.files[0]);e.target.value=''})}
 /* ---------- Foto vergrößern (Fahrzeugseite) ---------- */
 const PHL={};/* geladene große Fotos */
+/* Großes Foto holen. Das Laden beginnt schon beim Antippen, nicht erst beim Loslassen. */
+const phLade={};const phL=fin=>PHL[fin]?Promise.resolve(PHL[fin]):phLade[fin]=phLade[fin]||db.doc('photos/'+fin).get().then(s=>{const d=s.exists&&s.data().data;return okPhotoL(d)?PHL[fin]=d:null}).finally(()=>{delete phLade[fin]});
+document.addEventListener('pointerdown',e=>{const im=e.target.closest&&e.target.closest('.vs-w img.photo');if(im&&S.sel&&veh(S.sel).photoL)phL(S.sel).catch(()=>{})},{passive:true});
 async function photoBig(fin){const v=veh(fin);if(!picOf(v))return;
  let o=$('lb');if(!o){o=document.createElement('div');o.id='lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
  o.innerHTML=`<i class="bd"></i><div class="lb-top"><div><b>${vname(v)}${vrole(v)}</b><span class="mono">${E(fin)}</span></div><button class="lb-x" onclick="photoClose()" aria-label="Schließen">×</button></div>
  <div class="lb-st" id="lbst"><img id="lbim" src="${picOf(v)}" alt="Foto ${E(v.brand)} ${E(v.model)}" draggable="false"></div>
  <div class="lb-hint" id="lbh">${v.photoL?'Große Ansicht wird geladen …':''}${matchMedia('(pointer:coarse)').matches?' Mit zwei Fingern zoomen, doppelt tippen zum Vergrößern.':' Mausrad zum Zoomen, Doppelklick zum Vergrößern.'}</div>`;
  o.hidden=false;sperre();lbWire();lbAuf($('lbim'));histSync();
- if(v.photoL){try{let d=PHL[fin];if(!d){const s=await db.doc('photos/'+fin).get();d=s.exists&&s.data().data;if(okPhotoL(d))PHL[fin]=d;else d=null}
-   if(d&&$('lbim'))lbTausch($('lbim'),d);
+ if(v.photoL){try{const d=await phL(fin);if(d&&$('lbim'))lbTausch($('lbim'),d);
    if($('lbh'))$('lbh').textContent=$('lbh').textContent.replace('Große Ansicht wird geladen …',d?'':'Große Ansicht nicht verfügbar.')}catch(e){if($('lbh'))$('lbh').textContent='Große Ansicht nicht verfügbar (offline?).'}}}
 const okPhotoL=p=>typeof p==='string'&&p.length<1000000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(p);
 function photoClose(){const o=$('lb');if(!o||o.hidden)return;if(mvOn()&&!KEYIN)lbZu(o,$('lbim'));o.hidden=true;o.innerHTML='';sperre()}
@@ -369,17 +371,19 @@ async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();
  /* Neue Fahrzeuge: neues System (pv 2). Beim Bearbeiten bleibt die Erhaltungsladung, wie sie ist (geändert wird sie in der Fahrzeugansicht). */
  if(!old){v.pv=2;v.chg=!!f.chg;v.chgOn=v.chg?v.deliv:'';v.chgIv=[]}delete v.zp8i;delete v._id;
  busy('vsave',true,'Speichern …');
- try{await db.doc('vehicles/'+fin).set(v)}catch(e){busy('vsave',false,'Speichern');return err('Speichern nicht möglich: keine Schreibrechte.')}
- if(vPhotoL!==null){const big=vPhotoL&&vPhoto;try{if(big)await db.doc('photos/'+fin).set({fin,data:vPhotoL,at:new Date().toISOString()});else await db.doc('photos/'+fin).delete()}
-  catch(e){if(big){await db.doc('vehicles/'+fin).update({photoL:0}).catch(()=>{});v.photoL=0;setTimeout(()=>toast('Foto gespeichert. Die große Ansicht konnte nicht gespeichert werden (Firebase-Regeln für „photos“ fehlen) – es wird die kleine Version vergrößert.'),400)}}
-  delete PHL[fin]}
+ try{await geduld(()=>db.doc('vehicles/'+fin).set(v))}catch(e){busy('vsave',false,'Speichern');return err('Speichern nicht möglich: keine Schreibrechte.')}
+ /* Das große Foto lädt im Hintergrund hoch, darauf wartet niemand */
+ if(vPhotoL!==null){const big=vPhotoL&&vPhoto,data=vPhotoL;delete PHL[fin];(async()=>{try{if(big)await db.doc('photos/'+fin).set({fin,data,at:new Date().toISOString()});else await db.doc('photos/'+fin).delete()}
+  catch(e){if(big){await db.doc('vehicles/'+fin).update({photoL:0}).catch(()=>{});toast('Foto gespeichert. Die große Ansicht konnte nicht gespeichert werden (Firebase-Regeln für „photos“ fehlen) – es wird die kleine Version vergrößert.')}}})()}
  if(old&&!!o.pause!==!!v.pause)log(fin,v.pause?'Wartung ausgesetzt':'Wartung wieder aufgenommen');
  if(old&&siteOf(o)!==siteOf(v))log(fin,`Standort gewechselt: ${siteOf(o)} → ${siteOf(v)}`);
  /* Fahrzeug liegt an einem anderen Standort als der angezeigte: Ansicht mitnehmen */
  if(S.site!=='*'&&siteOf(v)!==S.site){S.site=siteOf(v);try{localStorage.setItem('tqsSite',S.site)}catch(e){}setTimeout(()=>toast(`Standort gewechselt: ${S.site}`),900)}
- log(fin,old?'Stammdaten geändert':'Fahrzeug angelegt');if(!f.used&&f.hand&&(f.hand!==o.hand||(f.hand==='done'&&f.handAt!==o.handAt)))log(fin,f.hand==='done'?`Übergabe erledigt am ${fmt(f.handAt)}`:'Übergabe ausständig');if(hasKm(f)&&(!old||+o.km!==f.km||!hasKm(o)))log(fin,`Kilometerstand: ${kmFmt(f.km)} km`);const r=await sync(v);
- let hr=null;if(pm&&pm!=='over'&&(!old||!o.deliv))hr=await applyHistory(v,[],pm);
- mHide();if(!old){S.sel=fin;S.view='veh';S.tab='plan'}render();
+ log(fin,old?'Stammdaten geändert':'Fahrzeug angelegt');if(!f.used&&f.hand&&(f.hand!==o.hand||(f.hand==='done'&&f.handAt!==o.handAt)))log(fin,f.hand==='done'?`Übergabe erledigt am ${fmt(f.handAt)}`:'Übergabe ausständig');if(hasKm(f)&&(!old||+o.km!==f.km||!hasKm(o)))log(fin,`Kilometerstand: ${kmFmt(f.km)} km`);
+ /* Gespeichert: Fenster sofort zu, das Fahrzeug steht da. Der Pflegeplan entsteht dahinter, bis dahin stehen Platzhalter in der Liste. */
+ const abgl=sync(v);for(let i=0;i<40&&!RAW.veh.some(x=>x.fin===fin);i++)await new Promise(r=>setTimeout(r,20));
+ mHide();if(!old){S.sel=fin;S.view='veh';S.tab='plan'}render();mReturn();
+ const r=await abgl;let hr=null;if(pm&&pm!=='over'&&(!old||!o.deliv))hr=await applyHistory(v,[],pm);soon();
  toast((old?`Gespeichert · Pflegeplan aktualisiert (+${r.add} / −${r.del})`:`Fahrzeug angelegt · ${r.total} Pflegetermine bis ${fmt(planEnd(v))} eingetragen`)+(hr&&hr.old?` · ${hr.old} vergangene ${hr.old===1?'Termin':'Termine'} abgelegt${hr.catch?`, ${hr.catch} ${hr.catch===1?'Nachholtermin':'Nachholtermine'} in den nächsten 7 Tagen`:''}`:''))}
 document.addEventListener('input',e=>{if(['vb','vm','vv','vbody','vcol','vcn','vcc','vd','c1','c3','c4','vused','vnew','vsef','vvfw','vchg'].includes(e.target.id)){if(e.target.dataset.auto){delete e.target.dataset.auto;const b=e.target.closest('label')&&e.target.closest('label').querySelector('.autob');if(b)b.remove()}if(e.target.id==='vm'||e.target.id==='vv')modelHook();vPrev()}});
 /* 'vb' und 'vm' auch hier: Die Marke leert erst beim change-Ereignis ein unpassendes Modell, danach muss die Vorschau neu gezeichnet werden */
@@ -467,7 +471,7 @@ function kmModal(fin){const v=veh(fin);if(!v.fin)return;
  modal(`<header><div style="flex:1"><h3>Kilometerstand</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Aktueller Kilometerstand<input id="kmv" inputmode="numeric" autocomplete="off" value="${hasKm(v)?kmFmt(v.km):''}" placeholder="z. B. 12.500" onkeydown="if(event.key==='Enter')saveKm('${fin}')"></label>
  <span class="hint">Bisher: ${kmTxt(v)}</span><p class="msg err" id="kmerr"></p></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="kmsv" onclick="saveKm('${fin}')">Speichern</button></footer>`);setTimeout(()=>{const i=$('kmv');if(i){i.focus();i.select()}},50)}
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="kmsv" onclick="saveKm('${fin}')">Speichern</button></footer>`);fok('kmv',1)}
 async function saveKm(fin){const v=veh(fin);curV=v;const f=kmF($('kmv').value);curV=null;if(Number.isNaN(f.km))return $('kmerr').textContent='Bitte nur eine Zahl eintragen, z. B. 12500.';
  if(f.km!==''&&hasKm(v)&&f.km<+v.km&&!confirm(`Der neue Stand (${kmFmt(f.km)} km) ist niedriger als der bisherige (${kmFmt(v.km)} km). Trotzdem speichern?`))return;
  busy('kmsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update(f)}catch(e){busy('kmsv',false,'Speichern');return $('kmerr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
@@ -476,7 +480,7 @@ function spotModal(fin){const v=veh(fin);if(!v.fin)return;
  modal(`<header><div style="flex:1"><h3>Umparken</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Stellplatz<input id="sps" list="spots2" value="${E(place(v))}" placeholder="z. B. GW Platz oder Halle 2 · 14"><datalist id="spots2">${uniq(S.veh.map(place)).map(x=>`<option value="${E(x)}">`).join('')}</datalist></label>
  <span class="hint">Bisher: ${E(place(v))||'kein Stellplatz'}</span></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="spsv" onclick="saveSpot('${fin}')">Speichern</button></footer>`);setTimeout(()=>{const i=$('sps');if(i){i.focus();i.select()}},50);
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="spsv" onclick="saveSpot('${fin}')">Speichern</button></footer>`);fok('sps',1);
  $('sps').addEventListener('keydown',e=>{if(e.key==='Enter')saveSpot(fin)})}
 async function saveSpot(fin){const v=veh(fin),loc='',spot=$('sps').value.trim();if(spot===place(v)&&!v.loc)return closeM();
  const alt={loc:v.loc||'',spot:v.spot||'',site:v.site||''},von=place(v);busy('spsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update({loc,spot,site:siteOf(v)})}catch(e){busy('spsv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
@@ -489,7 +493,7 @@ function delVehModal(fin){const v=veh(fin);if(!v.fin||!v.archived)return;const k
  <div><button class="btn sm" onclick="pdfProtokoll('${fin}')">${IC.pdf} PDF-Protokoll vorher sichern</button></div>
  <label class="f" style="margin-top:14px"><span>Zum Bestätigen die letzten 6 Zeichen der FIN eingeben: <b class="mono">${key}</b></span><input id="dvk" autocomplete="off" autocapitalize="characters" class="mono"></label><p class="msg err" id="dverr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn" style="background:#c62828;border-color:#c62828;color:#fff" id="dvsv" disabled onclick="delVeh('${fin}')">Endgültig löschen</button></footer>`);
- setTimeout(()=>{const i=$('dvk');if(i){i.focus();i.oninput=()=>{$('dvsv').disabled=i.value.trim().toUpperCase()!==key}}},50)}
+ setTimeout(()=>{const i=$('dvk');if(i){i.focus({preventScroll:true});i.oninput=()=>{$('dvsv').disabled=i.value.trim().toUpperCase()!==key}}},50)}
 async function delVeh(fin){const v=veh(fin);if(!v.fin||!v.archived)return;busy('dvsv',true,'Löschen …');
  const ops=[...RAW.tasks.filter(t=>t.fin===fin).map(t=>['delete','tasks/'+t._id]),...RAW.prob.filter(p=>p.fin===fin).map(p=>['delete','problems/'+p._id])];/* Historie bleibt erhalten (nur ergänzbar, nie löschbar) */log(fin,'Fahrzeug endgültig gelöscht: '+vname(v)+(v.plate?' · '+v.plate:''));
  try{if((await writeAll(ops)).size)throw new Error('nicht alles gelöscht');

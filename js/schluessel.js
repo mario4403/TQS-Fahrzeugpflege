@@ -26,7 +26,7 @@ function keyModal(fin){const v=veh(fin);if(!v.fin)return;const k=keyLoc(v),n=new
  ${sug.length?`<div class="f"><span>Schon verwendet <small class="muted">antippen zum Übernehmen</small></span><div class="key-s">${sug.map(x=>`<button type="button" class="btn sm" data-k="${E(x)}" onclick="$('keyn').value=this.dataset.k;$('keyerr').textContent=''">${E(x)}</button>`).join('')}</div></div>`:''}
  <p class="msg err" id="keyerr"></p></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="keysv" onclick="keySave('${fin}')">${k?'Speichern':'Erstellen'}</button></footer>`);
- $('keyn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();keySave(fin)}});setTimeout(()=>$('keyn')&&$('keyn').focus(),50)}
+ $('keyn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();keySave(fin)}});fok('keyn')}
 
 async function keySet(fin,to){const from=keyLoc(veh(fin));await db.doc('vehicles/'+fin).update({keyLoc:to});const v=veh(fin);if(v.fin)v.keyLoc=to;log(fin,`Schlüssel-Standort: ${from||'–'} → ${to||'–'}`)}
 async function keySave(fin){const n=$('keyn').value.trim().replace(/\s+/g,' ');if(!n)return $('keyerr').textContent='Bitte einen Namen eingeben.';if(n===keyLoc(veh(fin)))return closeM();
