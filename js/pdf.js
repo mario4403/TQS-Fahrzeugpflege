@@ -100,7 +100,7 @@ function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
  info.forEach((x,i)=>{const cx=ix+10+(i%nc)*cw,cy=y+4+Math.floor(i/nc)*23;doc.text(cx,cy+8,x[0].toUpperCase(),{size:6.5,bold:true,color:C.mu});doc.text(cx,cy+19,x[1],{size:9.5,maxW:cw-16})});y+=ih+12;
  doc.text(M,y+8,`${ts.length} Maßnahmen bis ${fmt(T)}  ·  ${nDone} erledigt  ·  ${ts.length-nDone} nicht erledigt${nLate?` (davon ${nLate} überfällig)`:''}`,{size:9,color:C.mu});
  /* Sollwerte rechts über der Tabelle */
- {const hvP=v.hyb||v.ev||S.tasks.some(t=>t.fin===fin&&catOf(t)==='hv'),sv=`12V-Batterie mind. ${nf(S.cfg.v12,1)} V${hvP?`  ·  HV-Batterie mind. ${nf(S.cfg.hv)} %`:''}  ·  Reifendruck mind. ${nf(MEAS.reifen.thr(),1)} bar`,sw=pw(sv,8.5,false);
+ {const hvP=v.hyb||v.ev||S.tasks.some(t=>t.fin===fin&&catOf(t)==='hv'),sv=`12V-Batterie mind. ${nf(S.cfg.v12,1)} V${hvP?`  ·  HV-Batterie mind. ${nf(S.cfg.hv)} %`:''}  ·  Reifendruck mind. ${nf(MEAS.reifen.thr(v),1)} bar${moved(v)?` (${ROLES[v.role][0]})`:''}`,sw=pw(sv,8.5,false);
   doc.text(W-M,y+8,sv,{size:8.5,color:C.tx,align:'right'});doc.text(W-M-sw-6,y+8,'Sollwerte:',{size:8.5,bold:true,color:C.tx,align:'right'})}
  y+=16;
  const cols=[['Geplant',58],['Maßnahme',150],['Intervall / Herkunft',128],['Status',70],['Erledigt am',62],['Mitarbeiter:in',90],['Batterie',56],['Reifendruck',62],['Bemerkung',0]];
@@ -110,7 +110,7 @@ function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
  if(!ts.length){doc.text(M+5,y+16,'Bis heute war noch keine Maßnahme fällig.',{size:9,color:C.mu});y+=26}
  rows.forEach((t,i)=>{const c=t._chg?'b12':catOf(t),dn=!!t._chg||t.status==='Erledigt',lt=!dn&&t.due<T;
   const sx=t._chg==='a'?['Am Ladegerät',C.ok,C.okb]:t._chg==='b'?['Abgesteckt',C.mu,C.grb]:dn?['Erledigt',C.ok,C.okb]:lt?['Überfällig',C.ba,C.bab]:t.status==='In Bearbeitung'?['In Bearbeitung',C.wa,C.wab]:['Offen',C.mu,C.grb];
-  const mn=pnum(t.val),bv=t._chg?`${nf(CHG_V,2)} V konst.`:mn!=null&&(c==='b12'||c==='hv')?valTxt(c,mn):'–',tv=mn!=null&&c==='reifen'?valTxt(c,mn):'–',bl=lowV(c,mn);
+  const mn=pnum(t.val),bv=t._chg?`${nf(CHG_V,2)} V konst.`:mn!=null&&(c==='b12'||c==='hv')?valTxt(c,mn):'–',tv=mn!=null&&c==='reifen'?valTxt(c,mn):'–',bl=lowV(c,mn,v);
   const tl=doc.wrap(t.title,cols[1][1]-10,8.5,true,2),wl=doc.wrap(t.when||'',cols[2][1]-10,7.5,false,2),nl=doc.wrap(t.note||'',cols[8][1]-10,7.5,false,4);
   const h=Math.max(20,10+Math.max(tl.length*10,wl.length*9,nl.length*9));
   if(y+h>H-M-44){head();thead()}
@@ -129,7 +129,7 @@ function protoPages(doc,v,ph){const fin=v.fin,P0=doc.count;
  const rs=readings(fin).filter(r=>r.d<=T),r12=rs.filter(r=>r.cat==='b12'),rhv=rs.filter(r=>r.cat==='hv'),rti=rs.filter(r=>r.cat==='reifen'),hasHv=v.hyb||v.ev||rhv.length>0;
  const c12=['12V-Batterie · Spannung (Volt)',r12,{min:11.8,max:13.2,thr:S.cfg.v12,u:'V',d:2,step:.2,chg:chgPeriods(v)}],
   cHv=['HV-Batterie · Ladezustand (%)',rhv,{min:0,max:100,thr:S.cfg.hv,u:'%',d:0,step:20}],
-  cTi=['Reifendruck (bar)',rti,{min:2.5,max:4,thr:MEAS.reifen.thr(),u:'bar',d:1,td:1,step:.5,gl:'Untergrenze'}];
+  cTi=['Reifendruck (bar)',rti,{...tireAx(v),thr:MEAS.reifen.thr(v),u:'bar',d:1,td:1,step:.5,gl:'Untergrenze'}];
  /* Messwerte-Block bleibt immer zusammen auf einer Seite: oben 12V über die volle Breite, darunter Reifendruck (mit HV-Batterie: beide nebeneinander) */
  const bot=H-M-44,gap=12,need=h=>22+18+h*2+gap;let chH=Math.min(190,Math.floor((bot-y-22-18-gap)/2));
  if(chH<130){head();chH=Math.min(190,Math.floor((bot-y-18-gap)/2))}else y+=22;

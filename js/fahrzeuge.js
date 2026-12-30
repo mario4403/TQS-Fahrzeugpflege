@@ -4,21 +4,21 @@ function taskModal(id){const t=S.tasks.find(x=>x._id===id);if(!t)return;const v=
  modal(`<header><div style="flex:1"><span class="tag ac">${icon(c)} ${CAT[c]}</span><h3 style="margin-top:8px">${E(t.title)}</h3><span class="muted">${E(t.when||'')}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb">
   <div class="prev">${carSVG(v)}<div><b>${vname(v)}${vrole(v)}</b><br><span class="mono">${E(t.fin)}</span><br><small>Fällig ${fmt(t.due)} · ${rel(t.due)}</small> <span class="pill ${sc}">${sl}</span></div></div>
-  ${bat?`<div class="meas"><label class="f">${MEAS[c].lbl}<input id="tv" inputmode="decimal" placeholder="${MEAS[c].ph}" value="${E(t.val)}"></label>
-   <span class="hint">${MEAS[c].hint()}</span><span class="warn" id="tvw"></span></div>`:''}
+  ${bat?`<div class="meas"><label class="f">${MEAS[c].lbl}<input id="tv" inputmode="decimal" placeholder="${measPh(c,v)}" value="${E(t.val)}"></label>
+   <span class="hint">${MEAS[c].hint(v)}</span><span class="warn" id="tvw"></span></div>`:''}
   <div class="fg"><label class="f">Status<select id="ts">${['Offen','In Bearbeitung','Erledigt'].map(s=>`<option ${(t.status==='Offen'?'Erledigt':t.status)===s?'selected':''}>${s}</option>`).join('')}</select></label>
   <label class="f">Durchgeführt am<input type="date" id="td" value="${t.done||TD()}"></label>
   <label class="f full">Mitarbeiter:in<input id="tw" value="${E(t.who||me())}"></label>
   <label class="f full">Bemerkung<textarea id="tn" rows="2">${E(t.note)}</textarea></label></div>
  </div>
  <footer>${t.manual?`<button class="btn" style="margin-right:auto;color:var(--ba)" onclick="delManual('${t._id}')">Löschen</button>`:t.status!=='Erledigt'&&t.due<TD()?`<button class="btn" style="margin-right:auto;color:var(--ba)" onclick="closeM();removeTasks(['${t._id}'])">Löschen</button>`:''}<button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" onclick="saveTask('${t._id}')">Speichern</button></footer>`);
- if(bat){const chk=()=>{const n=pnum($('tv').value);$('tvw').textContent=lowV(c,n)?MEAS[c].warn:''};$('tv').addEventListener('input',chk);chk()}}
+ if(bat){const chk=()=>{const n=pnum($('tv').value);$('tvw').textContent=lowV(c,n,v)?MEAS[c].warn:''};$('tv').addEventListener('input',chk);chk()}}
 async function saveTask(id){const t=S.tasks.find(x=>x._id===id),c=catOf(t),bat=isMeas(c),s=$('ts').value;let d=$('td').value;if(s==='Erledigt'&&!d)d=TD();
  let val='';if(bat){const raw=$('tv').value.trim();if(raw){const n=pnum(raw);if(!valOk(c,n)){$('tvw').textContent=MEAS[c].err;return}val=String(n)}}
  try{await db.doc('tasks/'+id).update({status:s,done:s==='Erledigt'?d:'',who:$('tw').value,val,note:$('tn').value,cat:c});}catch(e){toast('Speichern nicht möglich: keine Schreibrechte.');return}
  log(t.fin,`${t.title}: ${s}${val?' ('+valTxt(c,val)+')':''}`);
  $('mod').hidden=true;$('mb').innerHTML='';
- const n=pnum(val);if(lowV(c,n))chargeAlert(c,n,t.fin);else{toast('Gespeichert.');render()}}
+ const n=pnum(val);if(lowV(c,n,veh(t.fin)))chargeAlert(c,n,t.fin);else{toast('Gespeichert.');render()}}
 
 /* ---------- Eigene Maßnahme (außerhalb des TQS-Intervalls) ---------- */
 const MANUAL=[['reinigung','Fahrzeugwäsche'],['b12','12V-Batterie prüfen / laden'],['hv','HV-Batterie prüfen / laden'],['reifen','Reifendruck kontrollieren'],['bremse','Bremsen freibremsen'],['folie','Folie applizieren'],['sonst','Sonstige Maßnahme']];
@@ -40,7 +40,7 @@ function manualModal(fin){const v=veh(fin);if(!v.fin)return;
  const upd=()=>{const o=opts[+$('mc').value],c=o[0],bat=isMeas(c),done=$('ms').value==='Erledigt';
   if($('mt').value===last||!$('mt').value.trim())$('mt').value=o[1];last=o[1];
   $('mdl').textContent=done?'Durchgeführt am':'Geplant für';
-  $('mvw').hidden=!(bat&&done);if(bat){$('mvl').textContent=MEAS[c].ql.replace(')',', optional)');$('mv').placeholder=MEAS[c].ph}};
+  $('mvw').hidden=!(bat&&done);if(bat){$('mvl').textContent=MEAS[c].ql.replace(')',', optional)');$('mv').placeholder=measPh(c,v)}};
  $('mc').addEventListener('change',upd);$('ms').addEventListener('change',upd);upd();
  manualModal.opts=opts}
 async function saveManual(fin){const o=manualModal.opts[+$('mc').value],c=o[0],bat=isMeas(c),done=$('ms').value==='Erledigt',d=$('md').value||TD(),title=$('mt').value.trim()||o[1];
@@ -50,7 +50,7 @@ async function saveManual(fin){const o=manualModal.opts[+$('mc').value],c=o[0],b
  log(fin,`Eigene Maßnahme ${done?'durchgeführt':'geplant'}: ${title}${val?' ('+valTxt(c,val)+')':''}`);
  if(done&&S.planF==='open')S.planF='all';
  $('mod').hidden=true;$('mb').innerHTML='';
- const n=pnum(val);if(lowV(c,n))chargeAlert(c,n,fin);else{toast('Maßnahme hinzugefügt.');render()}}
+ const n=pnum(val);if(lowV(c,n,veh(fin)))chargeAlert(c,n,fin);else{toast('Maßnahme hinzugefügt.');render()}}
 async function removeTasks(ids){const ts=ids.map(id=>S.tasks.find(t=>t._id===id)).filter(t=>t&&t.status!=='Erledigt');if(!ts.length)return;
  const now=new Date().toISOString(),done=[];
  await pool(ts.map(t=>async()=>{try{if(t.manual)await db.doc('tasks/'+t._id).delete();else await db.doc('tasks/'+t._id).update({removed:true,removedAt:now,removedBy:me()});done.push(t);log(t.fin,`Überfällige Maßnahme gelöscht: ${t.title} (geplant ${fmt(t.due)})`)}catch(e){}}),6);

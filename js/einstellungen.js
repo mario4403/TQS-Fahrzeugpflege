@@ -60,7 +60,7 @@ function legalModal(k){modal(`<header><div style="flex:1"><h3>${k==='imp'?'Impre
 const SETT=[['allg','Allgemein'],['plan','Pflegeplan'],['veh','Fahrzeuge & Import'],['mail','Erinnerungen']];
 /* ---------- Einstellungen: Änderungen erst mit „Speichern“ übernehmen ---------- */
 const CV=()=>({...S.cfg,...((S.sd&&S.sd.cfg)||{})});
-const SD_DEF={wk:42,v12:12.5,hv:25,tire:3.5,usedDef:false,brandsCustom:[]};
+const SD_DEF={wk:42,v12:12.5,hv:25,tire:3.5,tireM:2.3,usedDef:false,brandsCustom:[]};
 const savedCfg=k=>k==='brandSel'?brandSel(S.cfg):(S.cfg[k]??SD_DEF[k]);
 const sdSame=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 function sdClean(){const d=S.sd;if(!d)return;if(d.cfg){for(const k of Object.keys(d.cfg))if(sdSame(d.cfg[k],savedCfg(k)))delete d.cfg[k];if(!Object.keys(d.cfg).length)delete d.cfg}
@@ -75,8 +75,8 @@ function sdRem(p,quiet){S.sd=S.sd||{};S.sd.rem={...(S.sd.rem||{}),...p};sdClean(
 function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#ffffff':'#132029'}
 function sdTheme(t){S.sd=S.sd||{};S.sd.theme=t;applyTheme(t);sdClean();render()}
 function sdReset(){if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;render();toast('Änderungen verworfen.')}
-async function sdSave(){const d=S.sd;if(!d)return;if(d.cfg&&Object.keys(d.cfg).length&&needAdmin())return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8]};
- for(const k in nums)if(k in cfg){const n=+cfg[k];if(!isFinite(n)||n<nums[k][0]||n>nums[k][1])return toast('Bitte einen gültigen Wert eintragen ('+({wk:'Intervall',v12:'12V-Grenze',hv:'HV-Grenze',tire:'Reifendruck'})[k]+').');cfg[k]=n}
+async function sdSave(){const d=S.sd;if(!d)return;if(d.cfg&&Object.keys(d.cfg).length&&needAdmin())return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8],tireM:[0,8]};
+ for(const k in nums)if(k in cfg){const n=+cfg[k];if(!isFinite(n)||n<nums[k][0]||n>nums[k][1])return toast('Bitte einen gültigen Wert eintragen ('+({wk:'Intervall',v12:'12V-Grenze',hv:'HV-Grenze',tire:'Reifendruck',tireM:'Reifendruck SEF/VFW'})[k]+').');cfg[k]=n}
  if(d.rem){const r={...myRem(),...d.rem};if(r.on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email||''))return toast('Bitte eine gültige E-Mail-Adresse für die Erinnerungen eintragen.');
   if(r.on&&!remOk(r.email))return toast('Erinnerungen gehen nur an deine eigene oder eine Adresse deines Autohauses.')}
  busy('sdsave',true,'Speichern …');
@@ -84,7 +84,7 @@ async function sdSave(){const d=S.sd;if(!d)return;if(d.cfg&&Object.keys(d.cfg).l
   const was=S.cfg;S.cfg={...S.cfg,...cfg};
   if('usedDef' in cfg)log('',`Gebrauchtwagen-Vorauswahl ${cfg.usedDef?'eingeschaltet':'ausgeschaltet'}`);
  
-  for(const k of ['wk','v12','hv','tire'])if(k in cfg)log('',`Grenzwert geändert: ${({wk:'12V-Intervall (Tage)',v12:'12V-Ladegrenze (V)',hv:'HV-Ladegrenze (%)',tire:'Reifendruck-Untergrenze (bar)'})[k]} ${was[k]??SD_DEF[k]} → ${cfg[k]}`)}
+  for(const k of ['wk','v12','hv','tire','tireM'])if(k in cfg)log('',`Grenzwert geändert: ${({wk:'12V-Intervall (Tage)',v12:'12V-Ladegrenze (V)',hv:'HV-Ladegrenze (%)',tire:'Reifendruck-Untergrenze (bar)',tireM:'Reifendruck-Untergrenze SEF/VFW (bar)'})[k]} ${was[k]??SD_DEF[k]} → ${cfg[k]}`)}
  if(d.rem)await saveRem(d.rem,true);
  if(d.theme){try{localStorage.setItem('tqs_theme',d.theme)}catch(e){}}
  const wk='wk' in cfg;S.sd=null;render();
@@ -119,6 +119,7 @@ function sett(){const c=CV(),tab=SETT.some(t=>t[0]===S.setTab)?S.setTab:'allg',G
  <label class="f">„Bitte Laden!“ bei 12V-Spannung unter (Volt)<input type="number" step="0.1" id="s_v12" value="${c.v12}" oninput="sdCfg({v12:+this.value},1)"></label>
  <label class="f">„Bitte Laden!“ bei HV-Ladezustand unter (%)<input type="number" min="0" max="100" id="s_hv" value="${c.hv}" oninput="sdCfg({hv:+this.value},1)"></label>
  <label class="f">„Bitte Reifendruck erhöhen“ bei Reifendruck unter (bar)<input type="number" step="0.1" min="0" max="8" id="s_tire" value="${c.tire??3.5}" oninput="sdCfg({tire:+this.value},1)"></label>
+ <label class="f">Bei SEF und VFW (werden gefahren): Reifendruck unter (bar)<input type="number" step="0.1" min="0" max="8" id="s_tireM" value="${c.tireM??2.3}" oninput="sdCfg({tireM:+this.value},1)"></label>
  <span class="hint">Ändert sich das Intervall, werden die Termine beim Speichern neu berechnet.</span></div></section>`)}
  ${G('veh',`<section class="panel" style="max-width:640px"><div class="ph"><h3>Standorte</h3><button class="btn sm" ${DEMO?'hidden':''} onclick="siteModal()">${IC.plus} Standort hinzufügen</button></div><div class="pb" style="display:flex;flex-direction:column;gap:8px">
  <p class="hint" style="margin:0">Jeder Standort hat seine eigenen Fahrzeuge und Maßnahmen. Fahrzeuge ohne Zuordnung gehören zum ersten Standort.</p>
@@ -199,5 +200,5 @@ function setSkin(k,quiet){if(!SKINS.some(o=>o[0]===k))k='klassisch';try{localSto
 function getTheme(){try{return localStorage.getItem('tqs_theme')||'auto'}catch(e){return'auto'}}
 function setTheme(t){try{localStorage.setItem('tqs_theme',t)}catch(e){}
  if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);metaCol();render()}
-async function saveCfg(){if(needAdmin())return;const c={wk:+$('s_wk').value||42,v12:+$('s_v12').value||12.5,hv:+$('s_hv').value||25,tire:+$('s_tire').value||3.5};try{await db.doc('settings/cfg').set(c,{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}S.cfg={...S.cfg,...c};for(const v of S.veh)await sync(v);toast('Gespeichert. Termine wurden neu berechnet.')}
+async function saveCfg(){if(needAdmin())return;const c={wk:+$('s_wk').value||42,v12:+$('s_v12').value||12.5,hv:+$('s_hv').value||25,tire:+$('s_tire').value||3.5,tireM:+$('s_tireM').value||2.3};try{await db.doc('settings/cfg').set(c,{merge:true})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}S.cfg={...S.cfg,...c};for(const v of S.veh)await sync(v);toast('Gespeichert. Termine wurden neu berechnet.')}
 

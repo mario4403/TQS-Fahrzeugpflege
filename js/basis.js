@@ -171,7 +171,7 @@ function carSVG(v,cls){
  return`<svg class="${cls||'car'}" viewBox="12 24 376 158" role="img" aria-label="Skizze ${E(v.brand)} ${E(v.model)}${v.color?', '+E(v.color):''}">${t.svg.replace('{C}',c)}</svg>`}
 
 /* ---------- Zustand ---------- */
-const DEF={wk:42,v12:12.5,hv:25,tire:3.5};
+const DEF={wk:42,v12:12.5,hv:25,tire:3.5,tireM:2.3};
 const S={veh:[],tasks:[],prob:[],log:[],cfg:{...DEF},view:'dash',cv:'month',cd:TD(),q:'',fl:'',sel:null,tab:'plan',planF:'open',selMode:false,pick:new Set(),vis:[],openG:new Set(),tourR:'due',tourL:'',acct:null,uid:null,ready:{veh:0,tasks:0},migrated:false};
 let db=null;
 const me=()=>S.acct?S.acct.name:'unbekannt';
@@ -274,12 +274,17 @@ const vname=v=>`${E(v.brand)} ${E(v.model)}`.trim()||'Fahrzeug';
 const SKN=()=>document.documentElement.dataset.skin||'',NSK=()=>!!SKN(),HSK=()=>['vitrine','wegweiser','armatur'].includes(SKN()),
 activeTasks=()=>{const ids=new Set(S.veh.filter(v=>!v.archived&&!paused(v)).map(v=>v.fin));return S.tasks.filter(t=>ids.has(t.fin))};
 const log=(fin,text)=>db.collection('log').add({fin,text,by:me(),at:new Date().toISOString()}).catch(()=>{});
-/* Messwerte: 12V-Spannung, HV-Ladezustand, Reifendruck */
+/* Messwerte: 12V-Spannung, HV-Ladezustand, Reifendruck.
+   Beim Reifendruck gibt es zwei Untergrenzen: stehende Fahrzeuge (tire) und SEF/VFW, die laufend gefahren werden (tireM). */
+const moved=v=>!!v&&(v.role==='sef'||v.role==='vfw'),tireThr=v=>moved(v)?(S.cfg.tireM??2.3):(S.cfg.tire??3.5);
+const measPh=(c,v)=>c==='reifen'&&moved(v)?'z. B. 2,5':MEAS[c].ph;
 const MEAS={
  b12:{u:'V',d:2,lbl:'Gemessene Spannung 12V-Batterie (Volt)',ql:'Gemessene Spannung (Volt)',ph:'z. B. 12,6',max:20,err:'Bitte eine Spannung in Volt eingeben, z. B. 12,6.',thr:()=>S.cfg.v12,td:1,bad:'Bitte Laden!',badS:'Laden!',gl:'Ladegrenze',hint:()=>`Unter ${nf(S.cfg.v12,1)} V muss die Batterie geladen werden.`,warn:'Wert unter der Ladegrenze: Bitte Laden!'},
  hv:{u:'%',d:0,lbl:'Ladezustand HV-Batterie (%)',ql:'Ladezustand HV-Batterie (%)',ph:'z. B. 68',max:100,err:'Bitte einen Prozentwert zwischen 0 und 100 eingeben.',thr:()=>S.cfg.hv,td:0,bad:'Bitte Laden!',badS:'Laden!',gl:'Ladegrenze',hint:()=>`Unter ${nf(S.cfg.hv)} % muss die HV-Batterie geladen werden.`,warn:'Wert unter der Ladegrenze: Bitte Laden!'},
- reifen:{u:'bar',d:1,lbl:'Gemessener Reifendruck (bar)',ql:'Gemessener Reifendruck (bar)',ph:'z. B. 3,5',max:8,err:'Bitte den Reifendruck in bar eingeben, z. B. 3,5.',thr:()=>S.cfg.tire??3.5,td:1,bad:'Bitte Reifendruck erhöhen',badS:'Erhöhen!',gl:'Untergrenze',hint:()=>`Unter ${nf(S.cfg.tire??3.5,1)} bar muss der Reifendruck erhöht werden.`,warn:'Wert unter der Untergrenze: Bitte Reifendruck erhöhen!'}};
-const isMeas=c=>!!MEAS[c],lowV=(c,n)=>n!=null&&isMeas(c)&&n<MEAS[c].thr();
+ reifen:{u:'bar',d:1,lbl:'Gemessener Reifendruck (bar)',ql:'Gemessener Reifendruck (bar)',ph:'z. B. 3,5',max:8,err:'Bitte den Reifendruck in bar eingeben, z. B. 3,5.',thr:v=>tireThr(v),td:1,bad:'Bitte Reifendruck erhöhen',badS:'Erhöhen!',gl:'Untergrenze',hint:v=>`${moved(v)?ROLES[v.role][0]+': ':''}Unter ${nf(tireThr(v),1)} bar muss der Reifendruck erhöht werden.`,warn:'Wert unter der Untergrenze: Bitte Reifendruck erhöhen!'}};
+/* Skala der Reifendruck-Verläufe: bei SEF/VFW tiefer, damit die Grenzlinie nicht am Rand klebt */
+const tireAx=v=>moved(v)?{min:2,max:3.5}:{min:2.5,max:4};
+const isMeas=c=>!!MEAS[c],lowV=(c,n,v)=>n!=null&&isMeas(c)&&n<MEAS[c].thr(v);
 const valOk=(c,n)=>n!=null&&n>=0&&n<=MEAS[c].max;
 /* Einmalig: bei erledigten Reifendruck-Maßnahmen den Wert aus der Bemerkung als Messwert übernehmen */
 function tireFromNote(n){if(!n)return null;const s=String(n).replace(/(\d),(\d)/g,'$1.$2');
@@ -296,7 +301,7 @@ async function tireNoteClean(){if(DEMO||S.cfg.tireNoteMig)return;const ts=RAW.ta
  if(!fail)try{await db.doc('settings/cfg').set({tireNoteMig:new Date().toISOString(),tireNoteMigN:n},{merge:true})}catch(e){}
  if(n)toast(`Bemerkung bei ${n} Reifendruck-Maßnahmen entfernt – der Wert steht jetzt in der Spalte „Reifendruck“.`)}
 function readings(fin){return S.tasks.filter(t=>(!fin||t.fin===fin)&&t.status==='Erledigt'&&isMeas(catOf(t))&&pnum(t.val)!=null).map(t=>({t,cat:catOf(t),v:pnum(t.val),d:t.done||t.due})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
-const low=r=>lowV(r.cat,r.v);
+const low=r=>lowV(r.cat,r.v,r.cat==='reifen'?RAW.veh.find(v=>v.fin===r.t.fin):null);
 /* Hängt die 12V-Batterie gerade am Ladegerät, zählt der letzte (ältere) 12V-Messwert nicht als „Batterie laden“ */
 function battLow(){const last={};readings().filter(r=>r.cat==='b12'||r.cat==='hv').forEach(r=>{const v=veh(r.t.fin);if(!v.archived&&!paused(v)&&!(r.cat==='b12'&&v.chg))last[r.t.fin+r.cat]=r});return[...new Set(Object.values(last).filter(low).map(r=>r.t.fin))]}
 
@@ -322,7 +327,7 @@ $('mod').addEventListener('click',e=>{if(e.target.id==='mod'){if(modalLock)modal
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('alrt').hidden)closeA();else if(!$('mod').hidden){if(modalLock)modalNudge();else closeM()}}});
 function chargeAlert(cat,v,fin){const x=veh(fin),tr=cat==='reifen';$('ab').innerHTML=`<div class="top">${IC.warn}<h3>${tr?'Bitte Reifendruck erhöhen!':'Bitte Laden!'}</h3></div><div class="bd">
  <div class="val num">${valTxt(cat,v)}</div>
- <p style="margin:0">${cat==='b12'?`Die 12V-Batterie liegt unter <b>${nf(S.cfg.v12,1)} V</b>.`:tr?`Der Reifendruck liegt unter <b>${nf(MEAS.reifen.thr(),1)} bar</b>.`:`Die HV-Batterie liegt unter <b>${nf(S.cfg.hv)} %</b>.`}<br>${vname(x)}${vrole(x)} · <span class="mono">${E(fin)}</span></p>
+ <p style="margin:0">${cat==='b12'?`Die 12V-Batterie liegt unter <b>${nf(S.cfg.v12,1)} V</b>.`:tr?`Der Reifendruck liegt unter <b>${nf(MEAS.reifen.thr(x),1)} bar</b>${moved(x)?` (Grenze für ${ROLES[x.role][0]})`:''}.`:`Die HV-Batterie liegt unter <b>${nf(S.cfg.hv)} %</b>.`}<br>${vname(x)}${vrole(x)} · <span class="mono">${E(fin)}</span></p>
  <button class="btn p" style="justify-content:center" onclick="closeA()">Verstanden</button></div>`;$('alrt').hidden=false;mFocus($('ab'));$('ab').querySelector('button').focus()}
 function closeA(){$('alrt').hidden=true;render()}
 let tT;function toast(m,undo){const t=$('toast');t.innerHTML='';const s=document.createElement('span');s.textContent=m;t.appendChild(s);
