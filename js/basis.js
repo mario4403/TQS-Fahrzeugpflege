@@ -23,7 +23,7 @@ const cleanL=(docs,veh)=>docs.filter(d=>okId(d.id)).map(d=>({...cleanD(d.data())
 function cleanCfg(c){c=c||{};const o=cleanD(c),T=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).slice(0,300):undefined;
  for(const k of['wk','v12','hv','tire'])if(k in o){const n=typeof o[k]==='number'?o[k]:parseFloat(String(o[k]).replace(',','.'));if(isFinite(n))o[k]=n;else delete o[k]}
  for(const k of['sites','brandsCustom','brandSel'])if(k in o){const a=T(c[k]);if(a)o[k]=a;else delete o[k]}
- if('hofLay'in o){const m={};for(const[k,l]of Object.entries(c.hofLay&&typeof c.hofLay==='object'?c.hofLay:{}))if(l&&typeof l==='object')m[k]={c:+l.c||0,r:+l.r||0,x:Array.isArray(l.x)?l.x.map(Number).filter(Number.isFinite):[]};o.hofLay=m}
+ if('hofLay'in o){const m={};for(const[k,l]of Object.entries(c.hofLay&&typeof c.hofLay==='object'?c.hofLay:{}))if(l&&typeof l==='object')m[k]={c:+l.c||0,r:+l.r||0,x:Array.isArray(l.x)?l.x.map(String).filter(k=>/^\d{1,2}-\d{1,2}$/.test(k)):[]};o.hofLay=m}
  return o}
 /* Bibliotheken liegen im eigenen Ordner lib/ (nicht auf einem fremden Server) und werden erst bei Bedarf geladen */
 const LIB=p=>new URL('lib/'+p,document.baseURI).href;
