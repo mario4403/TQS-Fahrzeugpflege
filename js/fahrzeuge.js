@@ -200,7 +200,7 @@ const phLade={};const phL=fin=>PHL[fin]?Promise.resolve(PHL[fin]):phLade[fin]=ph
 document.addEventListener('pointerdown',e=>{const im=e.target.closest&&e.target.closest('.vs-w img.photo');if(im&&S.sel&&veh(S.sel).photoL)phL(S.sel).catch(()=>{})},{passive:true});
 async function photoBig(fin){const v=veh(fin);if(!picOf(v))return;
  let o=$('lb');if(!o){o=document.createElement('div');o.id='lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
- o.innerHTML=`<i class="bd"></i><div class="lb-top"><div><b>${vname(v)}${vrole(v)}</b><span class="mono">${E(fin)}</span></div><button class="lb-x" onclick="photoClose()" aria-label="Schließen">×</button></div>
+ o.innerHTML=`<i class="hgr"></i><div class="lb-top"><div><b>${vname(v)}${vrole(v)}</b><span class="mono">${E(fin)}</span></div><button class="lb-x" onclick="photoClose()" aria-label="Schließen">×</button></div>
  <div class="lb-st" id="lbst"><img id="lbim" src="${picOf(v)}" alt="Foto ${E(v.brand)} ${E(v.model)}" draggable="false"></div>
  <div class="lb-hint" id="lbh">${v.photoL?'Große Ansicht wird geladen …':''}${matchMedia('(pointer:coarse)').matches?' Mit zwei Fingern zoomen, doppelt tippen zum Vergrößern.':' Mausrad zum Zoomen, Doppelklick zum Vergrößern.'}</div>`;
  o.hidden=false;sperre();lbWire();lbAuf($('lbim'));histSync();
@@ -208,7 +208,7 @@ async function photoBig(fin){const v=veh(fin);if(!picOf(v))return;
    if($('lbh'))$('lbh').textContent=$('lbh').textContent.replace('Große Ansicht wird geladen …',d?'':'Große Ansicht nicht verfügbar.')}catch(e){if($('lbh'))$('lbh').textContent='Große Ansicht nicht verfügbar (offline?).'}}}
 const okPhotoL=p=>typeof p==='string'&&p.length<1000000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(p);
 function photoClose(){const o=$('lb');if(!o||o.hidden)return;if(mvOn()&&!KEYIN)lbZu(o,$('lbim'));o.hidden=true;o.innerHTML='';sperre()}
-function lbWire(){const st=$('lbst'),im=$('lbim');if(!st)return;let z=1,tx=0,ty=0,last=null,lastTap=0,zug=null;const pts=new Map(),bd=$('lb').querySelector('.bd');
+function lbWire(){const st=$('lbst'),im=$('lbim');if(!st)return;let z=1,tx=0,ty=0,last=null,lastTap=0,zug=null;const pts=new Map(),bd=$('lb').querySelector('.hgr');
  const ap=()=>{z=Math.max(1,Math.min(5,z));const r=st.getBoundingClientRect(),w=im.clientWidth*z,hh=im.clientHeight*z,mx=Math.max(0,(w-r.width)/2),my=Math.max(0,(hh-r.height)/2);
   tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));im.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;st.classList.toggle('zoomed',z>1.01)};
  const zoomAt=(nz,px,py)=>{const r=st.getBoundingClientRect(),cx=px-r.left-r.width/2,cy=py-r.top-r.height/2,f=Math.max(1,Math.min(5,nz))/z;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;z*=f;ap()};

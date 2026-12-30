@@ -122,11 +122,11 @@ function pageIn(m,dir,from,fin){const w=innerWidth<=760,X=w?dir*22:0,Y=X?0:6;
 let KEYIN=false,mGo=0;addEventListener('keydown',e=>{if(!/^(Shift|Control|Alt|Meta)$/.test(e.key))KEYIN=true},true);addEventListener('pointerdown',()=>{KEYIN=false},{passive:true,capture:true});
 const mUp=()=>innerWidth<=760; /* Handy: Fenster kommen von unten */
 function mShow(m,b){b.style.transform='';if(!mvOn()||KEYIN||m.classList.contains('still'))return;/* Schließt gerade ein Fenster, geht es von dort weiter, wo es steht: Hintergrund und Blatt springen nicht zurück an den Anfang */
- const g=document.querySelector('.mgh'),gs=g&&g.lastElementChild,gb=g&&g.querySelector('.bd'),bo=gb?+getComputedStyle(gb).opacity:0,so=gs?+getComputedStyle(gs).opacity:0,gy=gs?gs.getBoundingClientRect().top:0;if(g)g.remove();
- m.querySelector('.bd').animate([{opacity:bo},{opacity:1}],{duration:220*(1-bo)+1,easing:'ease'});
+ const g=document.querySelector('.mgh'),gs=g&&g.lastElementChild,gb=g&&g.querySelector('.hgr'),bo=gb?+getComputedStyle(gb).opacity:0,so=gs?+getComputedStyle(gs).opacity:0,gy=gs?gs.getBoundingClientRect().top:0;if(g)g.remove();
+ m.querySelector('.hgr').animate([{opacity:bo},{opacity:1}],{duration:220*(1-bo)+1,easing:'ease'});
  if(mUp()){const h=b.offsetHeight,y=gs?Math.max(0,Math.min(h,gy-b.getBoundingClientRect().top)):h;b.animate([{transform:`translateY(${y}px)`},{transform:'none'}],{duration:Math.max(220,380*Math.sqrt(y/h)),easing:EZ.sheet})}
  else{b.animate([{transform:gs?'translateY(3px) scale(.99)':'translateY(10px) scale(.975)'},{transform:'none'}],{duration:220,easing:EZ.out});b.animate([{opacity:so},{opacity:1}],{duration:110,easing:'ease'})}}
-function geist(m,b){const c=getComputedStyle(b),von={transform:c.transform==='none'?'translateY(0px)':c.transform,opacity:c.opacity},d=m.querySelector('.bd'),bo=getComputedStyle(d).opacity,sy=m.scrollTop,roll=[...b.querySelectorAll('*')].filter(e=>e.scrollTop>0).map(e=>[e,e.scrollTop]);
+function geist(m,b){const c=getComputedStyle(b),von={transform:c.transform==='none'?'translateY(0px)':c.transform,opacity:c.opacity},d=m.querySelector('.hgr'),bo=getComputedStyle(d).opacity,sy=m.scrollTop,roll=[...b.querySelectorAll('*')].filter(e=>e.scrollTop>0).map(e=>[e,e.scrollTop]);
  const g=m.cloneNode(false),s=b.cloneNode(false),k=d.cloneNode(false);g.hidden=false;g.className='mgh';g.inert=true;g.setAttribute('aria-hidden','true');while(b.firstChild)s.append(b.firstChild);s.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
  /* steht hinter dem echten Fenster im Dokument, damit $('mod') und $('mb') immer das echte finden */
  g.append(k,s);m.after(g);g.scrollTop=sy;roll.forEach(([e,y])=>{e.scrollTop=y});
@@ -134,7 +134,7 @@ function geist(m,b){const c=getComputedStyle(b),von={transform:c.transform==='no
  k.animate([{opacity:bo},{opacity:0}],{duration:mUp()?ms:150,easing:'ease',fill:'forwards'});
  s.animate(mUp()?[von,{transform:'translateY(100%)',opacity:1}]:[von,{transform:'translateY(4px) scale(.985)',opacity:0}],{duration:ms,easing:mUp()&&mGo>0?'cubic-bezier(.3,.55,.5,1)':mUp()?EZ.sheet:'ease',fill:'forwards'}).finished.catch(()=>{}).then(()=>g.remove());mGo=0}
 function mClose(m,b){if(!m.hidden&&b.firstChild&&mvOn()&&!KEYIN&&!m.classList.contains('still'))geist(m,b);b.getAnimations().forEach(a=>a.cancel());m.hidden=true;b.innerHTML='';b.style.transform='';bdOf(m).style.opacity=''}
-const bdOf=m=>m.querySelector('.bd'),mHide=()=>mClose($('mod'),$('mb')),aHide=()=>mClose($('alrt'),$('ab'));
+const bdOf=m=>m.querySelector('.hgr'),mHide=()=>mClose($('mod'),$('mb')),aHide=()=>mClose($('alrt'),$('ab'));
 
 /* ---------- Feder ----------
    Nach dem Loslassen übernimmt eine Feder mit dem Tempo des Fingers. Die Bahn wird vorab berechnet und dem Browser als Bilder übergeben:
@@ -167,11 +167,11 @@ function blatt(root,hole){let W=null;
 let lbT=0;const lbQ=()=>{const e=document.querySelector('#main .vs-w img.photo'),r=rOf(e);return r?{e,r}:null};
 const lbQ1=weg=>{const q=lbQ();if(q)q.e.style.visibility=weg?'hidden':''}; /* solange das Bild am Finger hängt, ist sein Platz in der Akte leer */
 const lbLage=(q,r)=>{const w=Math.min(q.width,q.height*r.width/r.height);return`translate(${q.left+q.width/2-r.left-r.width/2}px,${q.top+q.height/2-r.top-r.height/2}px) scale(${w/r.width})`};
-function lbAuf(im){const q=lbQ();if(!mvOn()||KEYIN)return;im.parentNode.parentNode.querySelectorAll('.bd,.lb-top,.lb-hint').forEach(e=>fadeIn(e,220));if(!q)return void fadeIn(im,180);
+function lbAuf(im){const q=lbQ();if(!mvOn()||KEYIN)return;im.parentNode.parentNode.querySelectorAll('.hgr,.lb-top,.lb-hint').forEach(e=>fadeIn(e,220));if(!q)return void fadeIn(im,180);
  im.style.visibility='hidden';im.decode().catch(()=>{}).then(()=>{im.style.visibility='';const r=im.getBoundingClientRect();if(!im.isConnected||!r.width)return;im.animate([{transform:lbLage(q.r,r)},{transform:'none'}],{duration:320,easing:EZ.sheet});q.e.style.visibility='hidden';lbT=setTimeout(()=>{q.e.style.visibility=''},260)})}
 /* Größeres Foto nachgeladen: ohne Sprung in der Größe */
 function lbTausch(im,src){const a=im.getBoundingClientRect(),i=new Image();i.src=src;i.decode().catch(()=>{}).then(()=>{if(!im.isConnected)return;im.src=src;return im.decode().catch(()=>{}).then(()=>{const b=im.getBoundingClientRect();if(mvOn()&&!im.style.transform&&b.width&&Math.abs(a.width-b.width)>2)im.animate([{transform:lbLage(a,b)},{transform:'none'}],{duration:220,easing:EZ.out})})})}
-function lbZu(o,im){const r=im.getBoundingClientRect(),q=lbQ(),g=document.createElement('div'),bd=o.querySelector('.bd'),bo=getComputedStyle(bd).opacity;g.className='lbg';g.inert=true;g.setAttribute('aria-hidden','true');
+function lbZu(o,im){const r=im.getBoundingClientRect(),q=lbQ(),g=document.createElement('div'),bd=o.querySelector('.hgr'),bo=getComputedStyle(bd).opacity;g.className='lbg';g.inert=true;g.setAttribute('aria-hidden','true');
  im.removeAttribute('id');im.getAnimations().forEach(a=>a.cancel());im.style.cssText=`position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;max-width:none;max-height:none`;g.append(bd,im);document.body.append(g);clearTimeout(lbT);
  bd.animate([{opacity:bo},{opacity:0}],{duration:200,easing:'ease',fill:'forwards'});if(q)q.e.style.visibility='hidden';
  (q?im.animate([{transform:'none'},{transform:lbLage(q.r,r)}],{duration:260,easing:EZ.sheet,fill:'forwards'}):im.animate([{transform:'none',opacity:1},{transform:'scale(.95)',opacity:0}],{duration:150,easing:EZ.out,fill:'forwards'})).finished.catch(()=>{}).then(()=>{if(q)q.e.style.visibility='';g.remove()})}
