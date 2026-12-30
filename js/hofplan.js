@@ -61,7 +61,7 @@ function hofPage(){const Z=HOFZ=hofZones(),T=TD(),stOf={},route=[];
  const tile=(s,z)=>{if(s.off)return'<div class="hs off" aria-hidden="true" title="kein Stellplatz"></div>';const v=s.vs[0],free=!v,sel=v&&s.vs.some(x=>x.fin===S.hofSel),tgt=mv&&free&&!!s.spot&&(s.grid||s.spot!==place(mv))&&(!z.site||z.site===siteOf(mv)),k=v?stOf[v.fin].k:'',n=v?rn(v.fin):0,dim=v&&!s.vs.some(hofMatch);
   const da=`data-spot="${E(s.spot)}" data-site="${E(z.site)}"${s.loose?' data-loose="1"':''}${s.grid?` data-pos="${s.pos}"`:''}`,nm=v?s.vs.map(x=>vname(x)+' '+x.fin.slice(-6)).join(', '):'',wo=s.spot?E(s.spot)+(s.grid?`, Reihe ${Math.floor(s.pos/s.c)+1}, Platz ${s.pos%s.c+1}`:''):'ohne Stellplatz';
   if(free)return`<button class="hs free${tgt?' tgt':''}" ${da} onclick="hofTap(this)" ${tgt?'':'tabindex="-1" aria-disabled="true"'} title="${wo} · frei" aria-label="${wo}, frei${tgt?', hierher umparken':''}">${tgt?'<span class="here">Hierher</span>':s.lab||s.grid?'':'<span class="here fr">frei</span>'}${s.lab?`<span class="lab">${E(s.lab)}</span>`:''}</button>`;
-  return`<button class="hs full st-${k}${sel?' sel':''}${dim?' dim':''}${mv&&mv.fin===v.fin?' moving':''}" ${da} data-fin="${v.fin}" onclick="hofTap(this)" aria-pressed="${!!sel}"
+  return`<button data-k="h:${v.fin}" class="hs full st-${k}${sel?' sel':''}${dim?' dim':''}${mv&&mv.fin===v.fin?' moving':''}" ${da} data-fin="${v.fin}" onclick="hofTap(this)" aria-pressed="${!!sel}"
    title="${nm} · ${wo} · ${HOFL[k]}" aria-label="${E(v.model||v.brand)||'–'} ${E(v.fin.slice(-6))}${s.lab?' '+E(s.lab):''}, ${E(v.brand)}, ${wo}, ${HOFL[k]}${v.chg?', am Ladegerät':''}${s.vs.length>1?`, ${s.vs.length} Fahrzeuge auf diesem Platz`:''}${n&&S.hofRoute?`, Rundgang Nummer ${n}`:''}">
    <span class="hs-b">${S.hofV==='oben'?hofCar(v):carSVG(v)}${v.chg?`<i class="plug" title="am Ladegerät">${IC.b12}</i>`:''}${s.vs.length>1?`<i class="dup" data-n="${s.vs.length}" title="${s.vs.length} Fahrzeuge auf diesem Platz"></i>`:''}${n&&S.hofRoute&&!mv?`<i class="rn" data-n="${n}"></i>`:''}</span><i class="hs-l"></i>
    <span class="hs-t"><b>${E(v.model||v.brand)||'–'}</b> <span>${E(v.fin.slice(-6))}${s.lab?` <em class="lab">${E(s.lab)}</em>`:''}</span></span></button>`};
@@ -95,7 +95,10 @@ function hofPage(){const Z=HOFZ=hofZones(),T=TD(),stOf={},route=[];
  <div class="hof v-${S.hofV}${sv?' has-sel':''}${mv?' is-move':''}${oz?'':' is-ov'}">${oz?`<div class="hof-lot one" id="hlot">${zone(oz)}<svg class="hroute" id="hroute" data-own aria-hidden="true"></svg></div>`:`<div class="hov" id="hlot">${Z.map(card).join('')}</div>`}<aside class="hpanel${sv?' open':''}">${panel}</aside></div>`:`<section class="panel"><p class="empty">Noch keine Fahrzeuge. Trage bei den Fahrzeugen einen Stellplatz ein, z. B. „GW Platz“ oder „Halle 2 · 14“ – dann erscheint hier der Hofplan.</p></section>`}`}
 
 /* Route als gestrichelte Linie durch die nummerierten Fahrzeuge (nur sichtbare Plätze) */
-function hofDraw(){const lot=$('hlot'),svg=$('hroute');if(!lot||!svg)return;hofScroll(lot);const L=lot.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${L.width} ${L.height}`);
+function hofDraw(){const lot=$('hlot'),svg=$('hroute'),pn=document.querySelector('#main .hpanel');
+ /* Berührungen nur hier abfangen: So rollen alle anderen Seiten, ohne auf die App zu warten */
+ if(lot&&!lot._tm){lot._tm=1;lot.addEventListener('touchmove',hdFinger,{passive:false})}if(pn&&!pn._tm){pn._tm=1;blatt(pn,()=>pn.matches('.open')?{b:pn,sb:pn,zu(){S.hofSel=null;render()}}:null)}
+ if(!lot||!svg)return;hofScroll(lot);const L=lot.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${L.width} ${L.height}`);
  if(!S.hofRoute||S.hofMove){svg.innerHTML='';return}
  const pts=[...lot.querySelectorAll('.hs .rn')].filter(e=>e.offsetParent).map(e=>({n:+e.dataset.n,r:e.closest('.hs').getBoundingClientRect()})).sort((a,b)=>a.n-b.n).map(p=>[p.r.left-L.left+p.r.width/2,p.r.top-L.top+p.r.height/2]);
  svg.innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.map(Math.round).join(',')).join(' ')}"/>`:''}
@@ -129,12 +132,15 @@ async function hofPut(fin,spot,ref,after,pos){const v=veh(fin);if(!v.fin||!spot)
  else if(loose){const l=S.veh.filter(x=>!x.archived&&x.fin!==fin&&place(x)===spot&&siteOf(x)===siteOf(v)).sort(hofOrd);let i=ref?l.findIndex(x=>x.fin===ref):-1;i=i<0?l.length:i+(after?1:0);l.splice(i,0,v);
   l.forEach((x,j)=>{if(x.ord!==j){keep(x);const c=ch.find(c=>c[0]===x);if(c)c[1].ord=j;else ch.push([x,{ord:j}])}})}
  if(!ch.length)return hofMoveEnd();
- try{await Promise.all(ch.map(([x,d])=>db.doc('vehicles/'+x.fin).update(d)))}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
- ch.forEach(([x,d])=>Object.assign(x,d));if(!same)log(fin,`Umgeparkt: ${was||'–'} → ${spot}`);
- S.hofMove=null;S.hofSel=fin;render();
+ /* Sofort zeigen, dann speichern. Lehnt der Server ab, steht alles wieder wie vorher. */
+ const zurueck=()=>{old.forEach((o,f)=>{const x=veh(f);x.loc=o.loc;x.spot=o.spot;x.ord=o.ord});render()};
+ ch.forEach(([x,d])=>Object.assign(x,d));
+ /* Am Handy läge das Seitenteil über dem Plan: nach dem Ziehen nur zeigen, wenn es für dieses Auto schon offen war */
+ S.hofSel=innerWidth>1100||S.hofMove===fin||S.hofSel===fin?fin:null;S.hofMove=null;render();
+ if((await writeAll(ch.map(([x,d])=>['update','vehicles/'+x.fin,d]))).size){zurueck();return toast('Speichern nicht möglich: keine Schreibrechte.')}
+ if(!same)log(fin,`Umgeparkt: ${was||'–'} → ${spot}`);
  const nm=vname(v).replace(/&amp;/g,'&');
- toast(same?(L?'Platz gespeichert.':'Reihenfolge gespeichert.'):`${nm} steht jetzt auf ${spot}.`,async()=>{await Promise.all([...old].map(([f,o])=>db.doc('vehicles/'+f).update(o)));
-  old.forEach((o,f)=>{const x=veh(f);x.loc=o.loc;x.spot=o.spot;x.ord=o.ord});if(!same)log(fin,`Umparken rückgängig: zurück auf ${was||'–'}`);render()})}
+ toast(same?(L?'Platz gespeichert.':'Reihenfolge gespeichert.'):`${nm} steht jetzt auf ${spot}.`,async()=>{await writeAll([...old].map(([f,o])=>['update','vehicles/'+f,o]));if(!same)log(fin,`Umparken rückgängig: zurück auf ${was||'–'}`);zurueck()})}
 function hofShift(fin,d){const l=hofLoose(veh(fin)),i=l.findIndex(x=>x.fin===fin),j=i+d;if(i<0||j<0||j>=l.length)return;hofPut(fin,place(veh(fin)),l[j].fin,d>0)}
 
 /* Ziehen mit Maus (sofort) oder Finger (kurz halten): auf freien Platz = umparken, auf ein Auto ohne Platznummer = davor/dahinter einreihen */
@@ -142,23 +148,38 @@ let HD=null;
 function hdTargets(){const v=veh(HD.fin),me=place(v),st=siteOf(v);
  document.querySelectorAll('#hlot .hs,.hztabs button[data-spot]').forEach(t=>{const sp=t.dataset.spot,g=t.dataset.pos!=null,site=!t.dataset.site||t.dataset.site===st;if(!sp||!site)return;
   if(!t.dataset.fin){if(g||sp!==me)t.classList.add('tgt')}else if(t.dataset.fin!==HD.fin){if(g){if(sp===me)t.classList.add('tgt')}else if(t.dataset.loose)t.classList.add('rtgt')}})}
-function hdStart(){if(!HD||HD.on)return;HD.on=true;hofNoClick=Date.now()+400;const r=HD.el.getBoundingClientRect(),g=document.createElement('div');g.className='hghost v-'+S.hofV;g.innerHTML=HD.el.querySelector('.hs-b').outerHTML;g.style.width=Math.max(70,r.width*.9)+'px';document.body.appendChild(g);HD.g=g;
- HD.el.classList.add('moving');document.body.classList.add('hof-drag');hdTargets();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}hdMove(HD.x,HD.y)}
+function hdStart(){if(!HD||HD.on)return;HD.on=true;hofNoClick=Date.now()+400;const r=HD.el.getBoundingClientRect(),g=document.createElement('div'),i=document.createElement('div');g.className='hghost v-'+S.hofV;i.innerHTML=HD.el.querySelector('.hs-b').outerHTML;g.append(i);g.style.width=r.width+'px';
+ /* Das Auto bleibt an der Stelle unter dem Zeiger, an der es gegriffen wurde; am Finger etwas höher, damit man es sieht */
+ HD.ox=HD.x0-r.left;HD.oy=HD.y0-r.top+(HD.touch?26:0);HD.r=r;HD.i=i;HD.P=[];g.style.transform=`translate(${r.left}px,${r.top}px)`;document.body.appendChild(g);HD.g=g;i.offsetWidth;g.classList.add('hoch');
+ HD.el.classList.add('moving');document.body.classList.add('hof-drag');hdTargets();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}/* solange gezogen wird, zeichnen neue Daten den Plan nicht um */holdR=Date.now()+6e4;hdMove(HD.x,HD.y);requestAnimationFrame(hdRoll)}
 function hdClear(){document.querySelectorAll('.hs.over,.hs.ins-b,.hs.ins-a,.hztabs .over').forEach(t=>t.classList.remove('over','ins-b','ins-a'))}
-function hdMove(x,y){HD.x=x;HD.y=y;if(!HD.on)return;HD.g.style.left=x+'px';HD.g.style.top=y+'px';hdClear();HD.t=null;
+function hdMove(x,y){HD.x=x;HD.y=y;if(!HD.on)return;HD.P.push([performance.now(),x]);if(HD.P.length>12)HD.P.shift();HD.g.style.transform=`translate(${x-HD.ox}px,${y-HD.oy}px)`;
+ /* neigt sich leicht in die Richtung, in die es gezogen wird */if(!RM())HD.i.style.transform=`scale(1.06) rotate(${Math.max(-5,Math.min(5,tempo(HD.P)*7)).toFixed(2)}deg)`;hdClear();HD.t=null;
  const el=document.elementFromPoint(x,y),t=el&&el.closest('.hs.tgt,.hs.rtgt,.hztabs button.tgt');
- if(t){if(t.classList.contains('rtgt')){const r=t.getBoundingClientRect(),after=x>r.left+r.width/2;t.classList.add(after?'ins-a':'ins-b');HD.t={spot:t.dataset.spot,ref:t.dataset.fin,after}}else{t.classList.add('over');HD.t={spot:t.dataset.spot,pos:t.dataset.pos!=null?+t.dataset.pos:null}}}
- const m=60,sc=document.querySelector('#hlot .hscroll');if(y<m)scrollBy(0,-12);else if(y>innerHeight-m)scrollBy(0,12);
- if(sc){const r=sc.getBoundingClientRect();if(x<r.left+36)sc.scrollLeft-=14;else if(x>r.right-36)sc.scrollLeft+=14}}
-function hdEnd(drop){if(!HD)return;clearTimeout(HD.tm);const h=HD;HD=null;if(!h.on)return;h.g.remove();document.body.classList.remove('hof-drag');hdClear();
- document.querySelectorAll('#hlot .tgt,#hlot .rtgt,#hlot .moving,.hztabs .tgt').forEach(t=>t.classList.remove('tgt','rtgt','moving'));hofNoClick=Date.now()+400;
- if(drop&&h.t)hofPut(h.fin,h.t.spot,h.t.ref,h.t.after,h.t.pos)}
+ if(t){if(t.classList.contains('rtgt')){const r=t.getBoundingClientRect(),after=x>r.left+r.width/2;t.classList.add(after?'ins-a':'ins-b');HD.t={spot:t.dataset.spot,ref:t.dataset.fin,after}}else{t.classList.add('over');HD.t={spot:t.dataset.spot,pos:t.dataset.pos!=null?+t.dataset.pos:null,b:t.closest('.hztabs')?t:null}}}
+}
+/* Am Rand rollt der Plan weiter, solange das Auto dort gehalten wird, je näher am Rand, desto schneller */
+function hdRoll(){if(!HD||!HD.on)return;const{x,y}=HD,sc=document.querySelector('#hlot .hscroll'),k=d=>Math.max(0,Math.min(1,d))*13;let dx=0,dy=k((64-y)/64)*-1||k((y-innerHeight+64)/64);
+ if(sc){const r=sc.getBoundingClientRect();dx=k((r.left+40-x)/40)*-1||k((x-r.right+40)/40)}
+ const a=scrollY,b=sc?sc.scrollLeft:0;if(dy)scrollBy({top:dy,behavior:'instant'});if(dx&&sc)sc.scrollLeft+=dx;if(scrollY!==a||(sc&&sc.scrollLeft!==b))hdMove(x,y);requestAnimationFrame(hdRoll)}
+/* Loslassen: Das Abbild setzt sich auf den Platz des Autos (dem neuen oder, wenn nichts getroffen wurde, dem alten). Das Auto darunter erscheint, sobald es sitzt. */
+function hdLand(h,X,Y){const e=document.querySelector(`#hlot .hs[data-k="h:${h.fin}"]`),r=e&&e.getBoundingClientRect(),b=r&&e.querySelector('.hs-b'),von={transform:`translate(${X}px,${Y}px)`};
+ if(!r||!r.width)return h.g.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}).finished.catch(()=>{}).then(()=>h.g.remove());
+ b.style.visibility='hidden';h.g.classList.remove('hoch');h.i.style.transform='';
+ h.g.animate([von,{transform:`translate(${r.left}px,${r.top}px)`}],{duration:240,easing:EZ.out,fill:'forwards'}).finished.catch(()=>{}).then(()=>{b.style.visibility='';h.g.remove()})}
+function hdEnd(drop){if(!HD)return;clearTimeout(HD.tm);const h=HD;HD=null;if(!h.on)return;document.body.classList.remove('hof-drag');hdClear();holdR=0;const X=h.x-h.ox,Y=h.y-h.oy,an=mvOn(),los=drop&&h.t,tab=los&&h.t.b,r=tab&&tab.getBoundingClientRect();
+ document.querySelectorAll('#hlot .tgt,#hlot .rtgt,.hztabs .tgt').forEach(t=>t.classList.remove('tgt','rtgt'));hofNoClick=Date.now()+400;
+ if(los){mvOhne=an&&!tab?'h:'+h.fin:'';hofPut(h.fin,h.t.spot,h.t.ref,h.t.after,h.t.pos);mvOhne=''}
+ document.querySelectorAll('#hlot .moving').forEach(t=>t.classList.remove('moving'));
+ if(!an)h.g.remove();else if(!tab)hdLand(h,X,Y);
+ else/* auf den Reiter eines anderen Platzes gezogen: Das Auto verschwindet darin */h.g.animate([{transform:`translate(${X}px,${Y}px)`,opacity:1},{transform:`translate(${r.left+r.width/2-h.r.width*.12}px,${r.top}px) scale(.24)`,opacity:0}],{duration:240,easing:EZ.out,fill:'forwards'}).finished.catch(()=>{}).then(()=>h.g.remove());
+ soon()}
 document.addEventListener('mousedown',e=>{const t=e.button===0&&!S.hofMove&&e.target.closest('#hlot .hs.full');if(!t)return;e.preventDefault();HD={fin:t.dataset.fin,el:t,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,on:false}});
 document.addEventListener('mousemove',e=>{if(!HD||HD.touch)return;if(!HD.on&&Math.hypot(e.clientX-HD.x0,e.clientY-HD.y0)>6){HD.x=e.clientX;HD.y=e.clientY;hdStart()}if(HD&&HD.on)hdMove(e.clientX,e.clientY)});
 document.addEventListener('mouseup',()=>{if(HD&&!HD.touch)hdEnd(true)});
 document.addEventListener('touchstart',e=>{const t=!S.hofMove&&e.touches.length===1&&e.target.closest('#hlot .hs.full');if(!t)return;const p=e.touches[0];
  HD={fin:t.dataset.fin,el:t,x0:p.clientX,y0:p.clientY,x:p.clientX,y:p.clientY,on:false,touch:true};HD.tm=setTimeout(hdStart,300)},{passive:true});
-document.addEventListener('touchmove',e=>{if(!HD||!HD.touch)return;const p=e.touches[0];if(!HD.on){if(Math.hypot(p.clientX-HD.x0,p.clientY-HD.y0)>8){clearTimeout(HD.tm);HD=null}return}e.preventDefault();hdMove(p.clientX,p.clientY)},{passive:false});
+function hdFinger(e){if(!HD||!HD.touch)return;const p=e.touches[0];if(!HD.on){if(Math.hypot(p.clientX-HD.x0,p.clientY-HD.y0)>8){clearTimeout(HD.tm);HD=null}return}e.preventDefault();hdMove(p.clientX,p.clientY)}
 document.addEventListener('touchend',e=>{if(HD&&HD.touch){if(HD.on)e.preventDefault();hdEnd(true)}},{passive:false});
 document.addEventListener('touchcancel',()=>{if(HD&&HD.touch)hdEnd(false)});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hlot .hs'))e.preventDefault()});

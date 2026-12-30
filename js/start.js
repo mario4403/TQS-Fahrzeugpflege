@@ -68,7 +68,7 @@ function noteForm(fin){const vs=S.veh.filter(v=>!v.archived).sort((a,b)=>vname(a
  <div class="nrow">${fin===undefined?`<select id="nfin" aria-label="Fahrzeug"><option value="">Ohne Fahrzeug (allgemein)</option>${vs.map(v=>`<option value="${v.fin}" ${S.nFin===v.fin?'selected':''}>${E(vname(v))}${vroleT(v)} · …${v.fin.slice(-6)}${v.plate?' · '+E(v.plate):''}</option>`).join('')}</select>`:`<input type="hidden" id="nfin" value="${fin}">`}
  <span style="flex:1"></span><button class="btn p" id="nsv" onclick="saveNote()">${IC.plus} Notiz speichern</button></div></div>`}
 function noteList(ns,showVeh){if(!ns.length)return'<p class="empty">Noch keine Notizen.</p>';
- return`<div class="nlist">${ns.map(n=>{const v=n.fin?veh(n.fin):null,mine=n.uid===(S.acct&&S.acct.uid);return`<article class="note" data-k="n:${n._id}">
+ return`<div class="nlist">${ns.map(n=>{const v=n.fin?veh(n.fin):null,mine=n.uid===(S.acct&&S.acct.uid);return`<article class="note" data-k="n:${n._id}" data-sw="${n._id}" data-swr="nedit" data-swl="ndel">
  <div class="nhd">${showVeh?(v&&v.fin?`<button class="link" onclick="openVeh('${v.fin}');S.tab='notes';render()">${IC.car} ${E(vname(v))}${vrole(v)} <span class="mono muted">…${v.fin.slice(-6)}</span></button>`:'<span class="muted">Allgemein</span>'):''}
  <span class="muted">${E(n.by||'')} · ${new Date(n.at).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})}${n.upd?' · bearbeitet':''}</span><span style="flex:1"></span>
  ${dd(IC.more,[[IC.edit,'Bearbeiten',`noteEdit('${n._id}')`],[IC.trash||'','Löschen',`delNote('${n._id}')`,'d']],{b:'sm ghost',title:'Notiz bearbeiten oder löschen'})}</div>
@@ -82,9 +82,9 @@ function notesPage(){const q=(S.nq||'').toLowerCase(),f=S.nF||'';
  <div class="tools"><input id="nq" placeholder="Notizen durchsuchen …" value="${E(S.nq||'')}"><select id="nF" aria-label="Fahrzeug filtern"><option value="">Alle Notizen (${S.notes.length})</option><option value="none" ${f==='none'?'selected':''}>Ohne Fahrzeug</option>${vs.map(v=>`<option value="${v.fin}" ${f===v.fin?'selected':''}>${E(vname(v))}${vroleT(v)} · …${v.fin.slice(-6)}</option>`).join('')}</select></div>
  <section class="panel"><div class="pb">${noteList(ns,1)}</div></section>`}
 async function saveNote(){const t=$('ntx').value.trim(),fin=$('nfin')?$('nfin').value:'';if(!t){$('ntx').focus();return toast('Bitte zuerst eine Notiz schreiben.')}
- const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),n={text:t,fin,site:fin?siteOf(veh(fin)):(S.site!=='*'?S.site:SITES()[0]),by:me(),uid:S.acct.uid,at:new Date().toISOString()};
+ if($('nsv').disabled)return;const id=S.nId=S.nId||newId(),n={text:t,fin,site:fin?siteOf(veh(fin)):(S.site!=='*'?S.site:SITES()[0]),by:me(),uid:S.acct.uid,at:new Date().toISOString()};
  busy('nsv',true,'Speichern …');try{await db.doc('notes/'+id).set(n)}catch(e){busy('nsv',false,'Notiz speichern');return toast('Speichern nicht möglich: keine Schreibrechte (Firestore-Regeln für „notes“ fehlen?).')}
- S.nFin=fin;delete S.nDraft[S.view+'|'+S.sel];render();toast('Notiz gespeichert.')}
+ S.nFin=fin;S.nId='';delete S.nDraft[S.view+'|'+S.sel];render();toast('Notiz gespeichert.')}
 function noteEdit(id){const n=RAW.notes.find(x=>x._id===id);if(!n)return;
  modal(`<header><div style="flex:1"><h3>Notiz bearbeiten</h3><span class="muted">${n.fin?E(vname(veh(n.fin))):'Allgemein'}</span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><textarea id="netx" rows="6" maxlength="4000" style="width:100%">${E(n.text)}</textarea></div>
@@ -92,8 +92,10 @@ function noteEdit(id){const n=RAW.notes.find(x=>x._id===id);if(!n)return;
 async function saveNoteEdit(id){const t=$('netx').value.trim();if(!t)return toast('Die Notiz ist leer. Zum Entfernen bitte „Löschen“ verwenden.');
  busy('nesv',true,'Speichern …');try{await db.doc('notes/'+id).update({text:t,upd:new Date().toISOString(),updBy:me()})}catch(e){busy('nesv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
  const n=RAW.notes.find(x=>x._id===id);if(n){n.text=t;n.upd=1}closeM();render();toast('Notiz gespeichert.')}
-async function delNote(id){if(!confirm('Notiz wirklich löschen?'))return;try{await db.doc('notes/'+id).delete()}catch(e){return toast('Löschen nicht möglich: keine Schreibrechte.')}
- RAW.notes=RAW.notes.filter(x=>x._id!==id);render();toast('Notiz gelöscht.')}
+/* Eigene Notiz: sofort weg, mit „Rückgängig“. Die eines Kollegen erst nach Rückfrage (die Regeln erlauben nur ihm, sie wieder anzulegen) */
+async function delNote(id){const n=RAW.notes.find(x=>x._id===id);if(!n)return;const mine=n.uid&&n.uid===S.acct.uid;if(!mine&&!confirm(`Die Notiz${n.by?' von '+n.by:''} wirklich löschen?`))return;const{_id,...d}=n;
+ RAW.notes=RAW.notes.filter(x=>x._id!==id);render();try{await db.doc('notes/'+id).delete()}catch(e){RAW.notes.push(n);render();return toast('Löschen nicht möglich: keine Schreibrechte.')}
+ toast('Notiz gelöscht.',mine?async()=>{await db.doc('notes/'+id).set(d)}:null)}
 function goVeh(f){S.fl=f;S.q='';go('veh_l')}
 /* Nochmal auf dieselbe Seite: nach oben rollen, im Hofplan zurück zur Übersicht */
 function go(v){const same=S.view===v;if(same&&v==='hof'&&S.hofZ){S.hofZ='';S.hofSel=S.hofMove=null;return render({dir:-1,scroll:()=>scrollTo(0,0)})}S.view=v;render();if(same&&scrollY>0)scrollTo({top:0,behavior:RM()?'auto':'smooth'})}
@@ -120,10 +122,12 @@ function navApply(st){S.view=st.view||'dash';S.sel=st.sel||null;S.tab=st.tab||'p
 addEventListener('pagehide',navSave);
 /* Titel des Fensters: die aktuelle Seite, beim Fahrzeug sein Name */
 function pageT(){if(S.view==='veh'){const v=veh(S.sel);if(v.fin)return[v.brand,v.model].filter(Boolean).join(' ')||'Fahrzeug'}return{dash:'Start',tour:'Rundgang',hof:'Hofplan',cal:'Kalender',veh_l:'Fahrzeuge',veh:'Fahrzeug',notes:'Notizen',pk:'Pickerl',prob:'Probleme',set:'Einstellungen',team:'Mitarbeiter',stat:'Auswertung'}[S.view]||'Start'}
+/* Zahlen im Menü und der Fortschritt im Rundgang zählen beim Abhaken sofort mit, auch wenn die Liste noch still hält */
+function zahlen(){applySite();renderNav({bg:1});const e=S.view==='tour'&&document.querySelector('#main .tpg');if(e){const d=tourDn(),n=tourTs().filter(t=>!S.tourL||placeZone(veh(t.fin))===S.tourL).length;morphEl(e,tourPg(d,d+n),{roll:mvOn()})}}
 /* o.bg: neue Daten im Hintergrund (nichts zurücksetzen, was gerade jemand eingibt) · o.still: Tippen in einem Suchfeld (nichts bewegen) */
 function render(o){o=o||{};if(!db||!S.acct||$('app').hidden)return;navSave();
  /* Gerade wird abgehakt oder ein Schalter verwandelt sich: Daten aus dem Hintergrund so lange zurückhalten */
- if(o.bg&&(Date.now()<holdR||chgAnim)){clearTimeout(rT);rT=setTimeout(()=>render(o),Math.max(60,holdR-Date.now()+20));return}
+ if(o.bg&&(Date.now()<holdR||chgAnim)){if(Date.now()<holdR)zahlen();clearTimeout(rT);rT=setTimeout(()=>render(o),Math.max(60,holdR-Date.now()+20));return}
  if(sdWasSet&&S.view!=='set'&&sdDirty()){if(confirm('Es gibt ungespeicherte Änderungen in den Einstellungen. Verwerfen?')){if(S.sd.theme)applyTheme(getTheme());S.sd=null}else S.view='set'}sdWasSet=S.view==='set';applySite();
  if(S.pickSite){$('sitepick').hidden=false;$('sitepick').innerHTML=sitePickHtml();return}if(!$('mod').hidden||!$('alrt').hidden){blocked=true;return}
  S.vis=[];if(S.selMode&&S.selKey!==S.view+'|'+S.sel+'|'+S.tab){S.selMode=false;S.pick=new Set()}
@@ -137,7 +141,7 @@ function render(o){o=o||{};if(!db||!S.acct||$('app').hidden)return;navSave();
  document.title=pageT()+' – Fahrzeugpflege';$('main').dataset.view=S.view;
  histKeep();pageDraw(demoBar()+devBar()+aboBar()+f()+(S.selMode?selBar():''),pKey(),o);
  document.querySelectorAll('#main input[data-mixed="true"]').forEach(e=>e.indeterminate=true);document.body.classList.toggle('has-sel',S.selMode);
- if(sg)segPlay(sg);if(S.view==='hof')requestAnimationFrame(hofDraw);fBack(fm);histSync()}
+ if(sg)segPlay(sg);if(S.view==='hof')requestAnimationFrame(hofDraw);if(TS.length)tsHoch();if(S.view==='cal')calMv(o.still||o.bg);if(S.view==='veh'&&mUp()&&!ls.get('tqsWisch'))setTimeout(swZeig,900);fBack(fm);histSync()}
 document.addEventListener('input',e=>{const k={q:'q',nq:'nq',pkq:'pkQ',hq:'hofQ'}[e.target.id];if(k){S[k]=e.target.value;render({still:1})}else if(e.target.id==='ntx')S.nDraft[S.view+'|'+S.sel]=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fl'){S.fl=e.target.value==='all'?'':e.target.value;render()}else if(e.target.id==='nF'){S.nF=e.target.value;render()}else if(e.target.id==='nfin')S.nFin=e.target.value});
 

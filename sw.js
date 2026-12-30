@@ -2,7 +2,7 @@
    Die Daten (Fahrzeuge, Maßnahmen) speichert Firebase offline selbst. */
 const N='71',V='tqs-shell-v'+N,L='tqs-lib'; // L: große Bibliotheken aus lib/ (Ordnername enthält die Version) bleiben über Updates hinweg gespeichert
 const SHELL=['./','./index.html',...['css/app.css','css/vitrine.css',
- ...['zeichnungen','bewegung','basis','konto','verwaltung','fahrzeuge','import','pdf','ansichten','einstellungen','scan','hofplan','schluessel','arbeitsliste','vitrine','aktualisieren','suche','verlauf','start'].map(x=>'js/'+x+'.js')].map(x=>'./'+x+'?v='+N),
+ ...['zeichnungen','basis','bewegung','konto','verwaltung','fahrzeuge','import','pdf','ansichten','einstellungen','scan','hofplan','schluessel','arbeitsliste','vitrine','aktualisieren','suche','verlauf','start'].map(x=>'js/'+x+'.js')].map(x=>'./'+x+'?v='+N),
  './fonts/red-hat-text.woff2','./fonts/red-hat-text-ext.woff2','./manifest.webmanifest','./favicon-32.png','./favicon-192.png','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 const FB=['app','auth','firestore'].map(x=>'./lib/firebase-10.12.2/firebase-'+x+'-compat.js'); // ohne diese Dateien startet die App offline nicht
 const NEU=u=>new Request(u,{cache:u.includes('?v=')?'default':'no-cache'}); // Dateien ohne Version nie aus dem Browser-Zwischenspeicher übernehmen

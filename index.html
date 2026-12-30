@@ -120,15 +120,15 @@ const APP_HOSTS=['mario4403.github.io','tqs-fahrzeugpflege.web.app','tqs-fahrzeu
 </div>
 
 <div id="app" hidden><nav id="nav"></nav><main id="main"></main><div id="tabbar" role="navigation" aria-label="Hauptnavigation"></div></div>
-<div id="mod" hidden><div class="sheet" id="mb" role="dialog" aria-modal="true" aria-label="Fenster" tabindex="-1"></div></div>
-<div id="alrt" hidden><div class="alert-box" id="ab" role="alertdialog" aria-modal="true" aria-label="Warnung" tabindex="-1"></div></div>
-<div id="toast" hidden></div>
+<div id="mod" hidden><i class="bd"></i><div class="sheet" id="mb" role="dialog" aria-modal="true" aria-label="Fenster" tabindex="-1"></div></div>
+<div id="alrt" hidden><i class="bd"></i><div class="alert-box" id="ab" role="alertdialog" aria-modal="true" aria-label="Warnung" tabindex="-1"></div></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="offl" hidden><span class="dot"></span><span>Offline: Änderungen werden gespeichert und übertragen, sobald wieder Netz da ist.</span></div>
 
 <script>const APPV='71'; /* Version: bei jeder Änderung hier, in den ?v= unten und in sw.js erhöhen */</script>
 <script defer src="js/zeichnungen.js?v=71"></script>
-<script defer src="js/bewegung.js?v=71"></script>
 <script defer src="js/basis.js?v=71"></script>
+<script defer src="js/bewegung.js?v=71"></script>
 <script defer src="js/konto.js?v=71"></script>
 <script defer src="js/verwaltung.js?v=71"></script>
 <script defer src="js/fahrzeuge.js?v=71"></script>

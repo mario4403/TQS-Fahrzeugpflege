@@ -73,7 +73,7 @@ function sdBarHtml(){const d=sdDirty();return`<div id="sdbar" class="sdbar${d?' 
 function sdCfg(p,quiet){S.sd=S.sd||{};S.sd.cfg={...(S.sd.cfg||{}),...p};sdClean();quiet?sdBar():render()}
 function sdRem(p,quiet){S.sd=S.sd||{};S.sd.rem={...(S.sd.rem||{}),...p};sdClean();quiet?sdBar():render()}
 function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
-function sdTheme(t){S.sd=S.sd||{};S.sd.theme=t;applyTheme(t);sdClean();render()}
+function sdTheme(t){tonWisch(t==='auto'?matchMedia('(prefers-color-scheme:dark)').matches:t==='dark',()=>{S.sd=S.sd||{};S.sd.theme=t;applyTheme(t);sdClean();render()})}
 function sdReset(){if(S.sd&&S.sd.theme)applyTheme(getTheme());S.sd=null;render();toast('Änderungen verworfen.')}
 async function sdSave(){const d=S.sd;if(!d)return;if(d.cfg&&Object.keys(d.cfg).length&&needAdmin())return;const cfg={...(d.cfg||{})},nums={wk:[7,365],v12:[5,20],hv:[0,100],tire:[0,8],tireM:[0,8]};
  for(const k in nums)if(k in cfg){const n=+cfg[k];if(!isFinite(n)||n<nums[k][0]||n>nums[k][1])return toast('Bitte einen gültigen Wert eintragen ('+({wk:'Intervall',v12:'12V-Grenze',hv:'HV-Grenze',tire:'Reifendruck',tireM:'Reifendruck SEF/VFW'})[k]+').');cfg[k]=n}

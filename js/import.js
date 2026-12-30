@@ -271,6 +271,6 @@ async function impSave(){if(!impData)return;const all=[...document.querySelector
  await pool(add.map(r=>async()=>{const v=RAW.veh.find(x=>x.fin===r.fin);try{if(v)ac(await applyHistory(v,r.ents,'over',src))}catch(e){console.error(e);fail++}b.textContent=`Übernehmen … ${++step} / ${tot}`}),4);
  if(!done&&!add.length)return $('imperr').textContent='Speichern nicht möglich: keine Schreibrechte.';
  const nm=sum.done+sum.extra;
- log('',`Fahrzeugliste importiert aus „${impData.file}“: ${done} ${done===1?'Fahrzeug':'Fahrzeuge'}${nm?`, ${nm} bisherige Maßnahmen`:''}${sum.old?`, ${sum.old} Termine vor der Übernahme abgelegt`:''}${sum.catch?`, ${sum.catch} Nachholtermine`:''}`);$('mod').hidden=true;$('mb').innerHTML='';
+ log('',`Fahrzeugliste importiert aus „${impData.file}“: ${done} ${done===1?'Fahrzeug':'Fahrzeuge'}${nm?`, ${nm} bisherige Maßnahmen`:''}${sum.old?`, ${sum.old} Termine vor der Übernahme abgelegt`:''}${sum.catch?`, ${sum.catch} Nachholtermine`:''}`);mHide();
  const miss=docs.filter(d=>missingOf(d.v).length).length;S.view='veh_l';S.fl=miss?'miss':'';render();
  toast([done?`${done} ${done===1?'Fahrzeug':'Fahrzeuge'} angelegt`:'',nm?`${nm} ${nm===1?'Maßnahme':'Maßnahmen'} übernommen`:'',sum.catch?`${sum.catch} ${sum.catch===1?'Nachholtermin':'Nachholtermine'} in den nächsten 7 Tagen`:'',miss?`${miss} mit fehlenden Daten`:'',fail?`${fail} fehlgeschlagen`:''].filter(Boolean).join(' · ')+'.')}

@@ -11,14 +11,15 @@ function taskModal(id){const t=S.tasks.find(x=>x._id===id);if(!t)return;const v=
   <label class="f full">Mitarbeiter:in<input id="tw" value="${E(t.who||me())}"></label>
   <label class="f full">Bemerkung<textarea id="tn" rows="2">${E(t.note)}</textarea></label></div>
  </div>
- <footer>${t.manual?`<button class="btn" style="margin-right:auto;color:var(--ba)" onclick="delManual('${t._id}')">Löschen</button>`:t.status!=='Erledigt'&&t.due<TD()?`<button class="btn" style="margin-right:auto;color:var(--ba)" onclick="closeM();removeTasks(['${t._id}'])">Löschen</button>`:''}<button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" onclick="saveTask('${t._id}')">Speichern</button></footer>`);
+ <footer>${t.manual?`<button class="btn" style="margin-right:auto;color:var(--ba)" onclick="delManual('${t._id}')">Löschen</button>`:t.status!=='Erledigt'&&t.due<TD()?`<button class="btn" style="margin-right:auto;color:var(--ba)" onclick="closeM();removeTasks(['${t._id}'])">Löschen</button>`:''}<button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="tsv" onclick="saveTask('${t._id}')">Speichern</button></footer>`);
  if(bat){const chk=()=>{const n=pnum($('tv').value);$('tvw').textContent=lowV(c,n,v)?MEAS[c].warn:''};$('tv').addEventListener('input',chk);chk()}}
 async function saveTask(id){const t=S.tasks.find(x=>x._id===id),c=catOf(t),bat=isMeas(c),s=$('ts').value;let d=$('td').value;if(s==='Erledigt'&&!d)d=TD();
  let val='';if(bat){const raw=$('tv').value.trim();if(raw){const n=pnum(raw);if(!valOk(c,n)){$('tvw').textContent=MEAS[c].err;return}val=String(n)}}
- try{await db.doc('tasks/'+id).update({status:s,done:s==='Erledigt'?d:'',who:$('tw').value,val,note:$('tn').value,cat:c});}catch(e){toast('Speichern nicht möglich: keine Schreibrechte.');return}
- log(t.fin,`${t.title}: ${s}${val?' ('+valTxt(c,val)+')':''}`);
- $('mod').hidden=true;$('mb').innerHTML='';
- const n=pnum(val);if(lowV(c,n,veh(t.fin)))chargeAlert(c,n,t.fin);else{toast('Gespeichert.');render()}}
+ const neu={status:s,done:s==='Erledigt'?d:'',who:$('tw').value,val,note:$('tn').value,cat:c},alt={status:t.status||'Offen',done:t.done||'',who:t.who||'',val:t.val||'',note:t.note||'',cat:c};busy('tsv',true);
+ try{await db.doc('tasks/'+id).update(neu)}catch(e){busy('tsv',false);toast('Speichern nicht möglich: keine Schreibrechte.');return}
+ log(t.fin,`${t.title}: ${s}${val?' ('+valTxt(c,val)+')':''}`);mHide();mReturn();if(s==='Erledigt'&&t.status!==s)tick([id]);
+ const n=pnum(val);if(lowV(c,n,veh(t.fin)))chargeAlert(c,n,t.fin);else soon();
+ toast(s==='Erledigt'&&alt.status!==s?`„${t.title}“ erledigt${val?' · '+valTxt(c,val):''}`:'Gespeichert.',async()=>{await db.doc('tasks/'+id).update(alt);log(t.fin,`${t.title}: Änderung rückgängig gemacht`)})}
 
 /* ---------- Eigene Maßnahme (außerhalb des TQS-Intervalls) ---------- */
 const MANUAL=[['reinigung','Fahrzeugwäsche'],['b12','12V-Batterie prüfen / laden'],['hv','HV-Batterie prüfen / laden'],['reifen','Reifendruck kontrollieren'],['bremse','Bremsen freibremsen'],['folie','Folie applizieren'],['sonst','Sonstige Maßnahme']];
@@ -35,7 +36,7 @@ function manualModal(fin){const v=veh(fin);if(!v.fin)return;
   <label class="f full">Mitarbeiter:in<input id="mw" value="${E(me())}"></label>
   <label class="f full">Bemerkung<textarea id="mn" rows="2"></textarea></label>
  </div><span class="hint">Eigene Maßnahmen ändern den TQS-Pflegeplan nicht und werden bei einer Neuberechnung nicht gelöscht.</span></div>
- <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" onclick="saveManual('${fin}')">Hinzufügen</button></footer>`);
+ <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="mnsv" onclick="saveManual('${fin}')">Hinzufügen</button></footer>`);manualModal.k='m'+newId();
  let last=opts[0][1];
  const upd=()=>{const o=opts[+$('mc').value],c=o[0],bat=isMeas(c),done=$('ms').value==='Erledigt';
   if($('mt').value===last||!$('mt').value.trim())$('mt').value=o[1];last=o[1];
@@ -45,15 +46,15 @@ function manualModal(fin){const v=veh(fin);if(!v.fin)return;
  manualModal.opts=opts}
 async function saveManual(fin){const o=manualModal.opts[+$('mc').value],c=o[0],bat=isMeas(c),done=$('ms').value==='Erledigt',d=$('md').value||TD(),title=$('mt').value.trim()||o[1];
  let val='';if(bat&&done){const raw=$('mv').value.trim();if(raw){const n=pnum(raw);if(!valOk(c,n)){$('mvx').textContent=MEAS[c].err;return}val=String(n)}}
- const k='m'+Date.now().toString(36),id=fin+'_'+k;
- try{await db.doc('tasks/'+id).set({fin,k,cat:c,title,when:'Eigene Maßnahme',manual:true,due:d,status:done?'Erledigt':'Offen',done:done?d:'',who:$('mw').value,val,note:$('mn').value,by:me(),created:new Date().toISOString()})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
+ const k=manualModal.k,id=fin+'_'+k;busy('mnsv',true);
+ try{await db.doc('tasks/'+id).set({fin,k,cat:c,title,when:'Eigene Maßnahme',manual:true,due:d,status:done?'Erledigt':'Offen',done:done?d:'',who:$('mw').value,val,note:$('mn').value,by:me(),created:new Date().toISOString()})}catch(e){busy('mnsv',false);return toast('Speichern nicht möglich: keine Schreibrechte.')}
  log(fin,`Eigene Maßnahme ${done?'durchgeführt':'geplant'}: ${title}${val?' ('+valTxt(c,val)+')':''}`);
  if(done&&S.planF==='open')S.planF='all';
- $('mod').hidden=true;$('mb').innerHTML='';
- const n=pnum(val);if(lowV(c,n,veh(fin)))chargeAlert(c,n,fin);else{toast('Maßnahme hinzugefügt.');render()}}
-async function removeTasks(ids){const ts=ids.map(id=>S.tasks.find(t=>t._id===id)).filter(t=>t&&t.status!=='Erledigt');if(!ts.length)return;
+ mHide();mReturn();const n=pnum(val);if(lowV(c,n,veh(fin)))chargeAlert(c,n,fin);else render();
+ toast('Maßnahme hinzugefügt.',async()=>{await db.doc('tasks/'+id).delete();log(fin,'Eigene Maßnahme wieder entfernt: '+title)})}
+async function removeTasks(ids){const ts=ids.map(id=>S.tasks.find(t=>t._id===id)).filter(t=>t&&t.status!=='Erledigt');if(!ts.length)return;tick(ts.map(t=>t._id),'li-del');
  const now=new Date().toISOString(),bad=await writeAll(ts.map(t=>[...(t.manual?['delete','tasks/'+t._id,undefined]:['update','tasks/'+t._id,{removed:true,removedAt:now,removedBy:me()}]),t.fin,`Überfällige Maßnahme gelöscht: ${t.title} (geplant ${fmt(t.due)})`])),done=ts.filter(t=>!bad.has('tasks/'+t._id));
- if(done.length<ts.length)toast('Löschen nicht möglich: keine Schreibrechte.');
+ if(done.length<ts.length){holdR=0;render();toast('Löschen nicht möglich: keine Schreibrechte.')}soon();
  if(!done.length)return;
  toast(done.length===1?`„${done[0].title}“ gelöscht`:`${done.length} Maßnahmen gelöscht`,async()=>{
   await writeAll(done.map(t=>{const{_id,...d}=t;return[...(t.manual?['set','tasks/'+_id,d]:['update','tasks/'+_id,{removed:false,removedAt:'',removedBy:''}]),t.fin,`Löschen rückgängig gemacht: ${t.title}`]}));toast('Wiederhergestellt.')})}
@@ -61,9 +62,9 @@ async function restoreTasks(ids){const ts=ids.map(id=>(S.taskAll||[]).find(t=>t.
  const bad=await writeAll(ts.map(t=>['update','tasks/'+t._id,{removed:false,removedAt:'',removedBy:''},t.fin,`Gelöschte Maßnahme wiederhergestellt: ${t.title}`]));if(bad.size===ts.length)return toast('Wiederherstellen nicht möglich: keine Schreibrechte.');
  const fins=[...new Set(ts.map(t=>t.fin))];for(const f of fins){const v=veh(f);if(v.fin)await sync(v)}
  toast(ts.length===1?`„${ts[0].title}“ wiederhergestellt`:`${ts.length} Maßnahmen wiederhergestellt`)}
-async function delManual(id){const t=S.tasks.find(x=>x._id===id);if(!t||!t.manual)return;if(!confirm('Diese eigene Maßnahme wirklich löschen?'))return;
- try{await db.doc('tasks/'+id).delete()}catch(e){return toast('Löschen nicht möglich: keine Schreibrechte.')}
- log(t.fin,'Eigene Maßnahme gelöscht: '+t.title);closeM();toast('Gelöscht.')}
+async function delManual(id){const t=S.tasks.find(x=>x._id===id);if(!t||!t.manual)return;const{_id,...d}=t;closeM();tick([id],'li-del');
+ try{await db.doc('tasks/'+id).delete()}catch(e){holdR=0;render();return toast('Löschen nicht möglich: keine Schreibrechte.')}
+ log(t.fin,'Eigene Maßnahme gelöscht: '+t.title);soon();toast(`„${t.title}“ gelöscht`,async()=>{await db.doc('tasks/'+id).set(d);log(t.fin,'Löschen rückgängig gemacht: '+t.title)})}
 
 /* ---------- Fahrzeug-Modal ---------- */
 /* Marken: Gesamtliste (markenoffen), im Formular als feste Auswahl; welche angezeigt werden, steht in den Einstellungen */
@@ -196,33 +197,37 @@ function vehModal(fin,pre){if(!fin&&demoFull())return;if(!fin&&vFree()<1)return 
 const PHL={};/* geladene große Fotos */
 async function photoBig(fin){const v=veh(fin);if(!picOf(v))return;
  let o=$('lb');if(!o){o=document.createElement('div');o.id='lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
- o.innerHTML=`<div class="lb-top"><div><b>${vname(v)}${vrole(v)}</b><span class="mono">${E(fin)}</span></div><button class="lb-x" onclick="photoClose()" aria-label="Schließen">×</button></div>
+ o.innerHTML=`<i class="bd"></i><div class="lb-top"><div><b>${vname(v)}${vrole(v)}</b><span class="mono">${E(fin)}</span></div><button class="lb-x" onclick="photoClose()" aria-label="Schließen">×</button></div>
  <div class="lb-st" id="lbst"><img id="lbim" src="${picOf(v)}" alt="Foto ${E(v.brand)} ${E(v.model)}" draggable="false"></div>
  <div class="lb-hint" id="lbh">${v.photoL?'Große Ansicht wird geladen …':''}${matchMedia('(pointer:coarse)').matches?' Mit zwei Fingern zoomen, doppelt tippen zum Vergrößern.':' Mausrad zum Zoomen, Doppelklick zum Vergrößern.'}</div>`;
- o.hidden=false;document.body.classList.add('mopen');lbWire();histSync();
+ o.hidden=false;sperre();lbWire();lbAuf($('lbim'));histSync();
  if(v.photoL){try{let d=PHL[fin];if(!d){const s=await db.doc('photos/'+fin).get();d=s.exists&&s.data().data;if(okPhotoL(d))PHL[fin]=d;else d=null}
-   if(d&&$('lbim')){const i=new Image();i.onload=()=>{if($('lbim'))$('lbim').src=d};i.src=d}
+   if(d&&$('lbim'))lbTausch($('lbim'),d);
    if($('lbh'))$('lbh').textContent=$('lbh').textContent.replace('Große Ansicht wird geladen …',d?'':'Große Ansicht nicht verfügbar.')}catch(e){if($('lbh'))$('lbh').textContent='Große Ansicht nicht verfügbar (offline?).'}}}
 const okPhotoL=p=>typeof p==='string'&&p.length<1000000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(p);
-function photoClose(){const o=$('lb');if(o){o.hidden=true;o.innerHTML=''}document.body.classList.toggle('mopen',!!($('mod')&&!$('mod').hidden))}
-function lbWire(){const st=$('lbst'),im=$('lbim');if(!st)return;let z=1,tx=0,ty=0,last=null,lastTap=0;const pts=new Map();
+function photoClose(){const o=$('lb');if(!o||o.hidden)return;if(mvOn()&&!KEYIN)lbZu(o,$('lbim'));o.hidden=true;o.innerHTML='';sperre()}
+function lbWire(){const st=$('lbst'),im=$('lbim');if(!st)return;let z=1,tx=0,ty=0,last=null,lastTap=0,zug=null;const pts=new Map(),bd=$('lb').querySelector('.bd');
  const ap=()=>{z=Math.max(1,Math.min(5,z));const r=st.getBoundingClientRect(),w=im.clientWidth*z,hh=im.clientHeight*z,mx=Math.max(0,(w-r.width)/2),my=Math.max(0,(hh-r.height)/2);
   tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));im.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;st.classList.toggle('zoomed',z>1.01)};
  const zoomAt=(nz,px,py)=>{const r=st.getBoundingClientRect(),cx=px-r.left-r.width/2,cy=py-r.top-r.height/2,f=Math.max(1,Math.min(5,nz))/z;tx=cx-(cx-tx)*f;ty=cy-(cy-ty)*f;z*=f;ap()};
  const mid=()=>{const a=[...pts.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
- st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now(),x0:e.clientX,y0:e.clientY});last=pts.size===2?mid():{x:e.clientX,y:e.clientY}});
+ st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now(),x0:e.clientX,y0:e.clientY});if(pts.size===2&&zug){zug=null;bd.style.opacity='';lbQ1();ap()}last=pts.size===2?mid():{x:e.clientX,y:e.clientY}});
  st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;
   if(pts.size===2){const m=mid();if(last&&last.d){tx+=m.x-last.x;ty+=m.y-last.y;zoomAt(z*m.d/last.d,m.x,m.y)}last=m}
-  else if(pts.size===1&&last&&z>1){tx+=e.clientX-last.x;ty+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};ap()}});
+  else if(pts.size===1&&last&&z>1.01){tx+=e.clientX-last.x;ty+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};ap()}
+  /* Finger zieht das Bild nach oben oder unten weg: Es folgt dem Finger, der Hintergrund wird durchsichtig */
+  else if(pts.size===1&&e.pointerType!=='mouse'){const dx=p.x-p.x0,dy=p.y-p.y0;if(!zug&&(Math.hypot(dx,dy)<9||Math.abs(dy)<Math.abs(dx)))return;if(!zug){zug=[];lbQ1(1)}zug.push([e.timeStamp,e.clientY]);const f=Math.min(1,Math.abs(dy)/(st.clientHeight*.6));im.style.transform=`translate(${dx}px,${dy}px) scale(${1-f*.2})`;bd.style.opacity=String(1-f*.9)}});
  const up=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);
+  if(zug&&p){const v=tempo(zug),dy=p.y-p.y0,t=im.style.transform;zug=null;last=null;if(e.type!=='pointercancel'&&(Math.abs(dy)>90||(Math.abs(v)>.45&&Math.abs(dy)>14&&v*dy>0)))return photoClose();
+   bd.style.opacity='';lbQ1();im.style.transform='';if(mvOn())im.animate([{transform:t},{transform:'none'}],{duration:260,easing:EZ.out});return}
   if(p&&!pts.size&&Math.hypot(p.x-p.x0,p.y-p.y0)<8&&Date.now()-p.t<300){const now=Date.now();
    if(now-lastTap<320){zoomAt(z>1.01?1:2.5,e.clientX,e.clientY);if(z<=1.01){tx=ty=0;ap()}lastTap=0}
    else{lastTap=now;const onImg=e.target===im;setTimeout(()=>{if(lastTap===now&&!onImg&&z<=1.01)photoClose()},330)}}
-  const a=[...pts.values()];last=a.length===1?{x:a[0].x,y:a[0].y}:null};
+  const a=[...pts.values()];last=a.length===1?{x:a[0].x0=a[0].x,y:a[0].y0=a[0].y}:null};
  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
  st.addEventListener('wheel',e=>{e.preventDefault();zoomAt(z*Math.exp(-e.deltaY*.0018),e.clientX,e.clientY)},{passive:false})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lb')&&!$('lb').hidden)photoClose()});
-document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest(':is(.vhero,.vs-w,.ws-c,.as-c) img.photo');if(im&&S.sel)photoBig(S.sel)});
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.vs-w img.photo');if(im&&S.sel)photoBig(S.sel)});
 
 /* ---------- Foto: laden, Ausschnitt wählen, verkleinern ----------
    Ausgabe 520×240 (gleiches Seitenverhältnis wie alle Anzeigen), JPEG meist 30–70 KB, direkt beim Fahrzeug gespeichert */
@@ -374,7 +379,7 @@ async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();
  if(S.site!=='*'&&siteOf(v)!==S.site){S.site=siteOf(v);try{localStorage.setItem('tqsSite',S.site)}catch(e){}setTimeout(()=>toast(`Standort gewechselt: ${S.site}`),900)}
  log(fin,old?'Stammdaten geändert':'Fahrzeug angelegt');if(!f.used&&f.hand&&(f.hand!==o.hand||(f.hand==='done'&&f.handAt!==o.handAt)))log(fin,f.hand==='done'?`Übergabe erledigt am ${fmt(f.handAt)}`:'Übergabe ausständig');if(hasKm(f)&&(!old||+o.km!==f.km||!hasKm(o)))log(fin,`Kilometerstand: ${kmFmt(f.km)} km`);const r=await sync(v);
  let hr=null;if(pm&&pm!=='over'&&(!old||!o.deliv))hr=await applyHistory(v,[],pm);
- $('mod').hidden=true;$('mb').innerHTML='';if(!old){S.sel=fin;S.view='veh';S.tab='plan'}render();
+ mHide();if(!old){S.sel=fin;S.view='veh';S.tab='plan'}render();
  toast((old?`Gespeichert · Pflegeplan aktualisiert (+${r.add} / −${r.del})`:`Fahrzeug angelegt · ${r.total} Pflegetermine bis ${fmt(planEnd(v))} eingetragen`)+(hr&&hr.old?` · ${hr.old} vergangene ${hr.old===1?'Termin':'Termine'} abgelegt${hr.catch?`, ${hr.catch} ${hr.catch===1?'Nachholtermin':'Nachholtermine'} in den nächsten 7 Tagen`:''}`:''))}
 document.addEventListener('input',e=>{if(['vb','vm','vv','vbody','vcol','vcn','vcc','vd','c1','c3','c4','vused','vnew','vsef','vvfw','vchg'].includes(e.target.id)){if(e.target.dataset.auto){delete e.target.dataset.auto;const b=e.target.closest('label')&&e.target.closest('label').querySelector('.autob');if(b)b.remove()}if(e.target.id==='vm'||e.target.id==='vv')modelHook();vPrev()}});
 /* 'vb' und 'vm' auch hier: Die Marke leert erst beim change-Ereignis ein unpassendes Modell, danach muss die Vorschau neu gezeichnet werden */
@@ -466,7 +471,7 @@ function kmModal(fin){const v=veh(fin);if(!v.fin)return;
 async function saveKm(fin){const v=veh(fin);curV=v;const f=kmF($('kmv').value);curV=null;if(Number.isNaN(f.km))return $('kmerr').textContent='Bitte nur eine Zahl eintragen, z. B. 12500.';
  if(f.km!==''&&hasKm(v)&&f.km<+v.km&&!confirm(`Der neue Stand (${kmFmt(f.km)} km) ist niedriger als der bisherige (${kmFmt(v.km)} km). Trotzdem speichern?`))return;
  busy('kmsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update(f)}catch(e){busy('kmsv',false,'Speichern');return $('kmerr').textContent='Speichern nicht möglich: keine Schreibrechte.'}
- Object.assign(v,f);if(f.km!=='')log(fin,`Kilometerstand: ${kmFmt(f.km)} km`);$('mod').hidden=true;$('mb').innerHTML='';render();toast(f.km===''?'Kilometerstand entfernt.':`Kilometerstand ${kmFmt(f.km)} km gespeichert.`)}
+ Object.assign(v,f);if(f.km!=='')log(fin,`Kilometerstand: ${kmFmt(f.km)} km`);mHide();render();toast(f.km===''?'Kilometerstand entfernt.':`Kilometerstand ${kmFmt(f.km)} km gespeichert.`)}
 function spotModal(fin){const v=veh(fin);if(!v.fin)return;
  modal(`<header><div style="flex:1"><h3>Umparken</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><label class="f">Stellplatz<input id="sps" list="spots2" value="${E(place(v))}" placeholder="z. B. GW Platz oder Halle 2 · 14"><datalist id="spots2">${uniq(S.veh.map(place)).map(x=>`<option value="${E(x)}">`).join('')}</datalist></label>
@@ -474,8 +479,9 @@ function spotModal(fin){const v=veh(fin);if(!v.fin)return;
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="spsv" onclick="saveSpot('${fin}')">Speichern</button></footer>`);setTimeout(()=>{const i=$('sps');if(i){i.focus();i.select()}},50);
  $('sps').addEventListener('keydown',e=>{if(e.key==='Enter')saveSpot(fin)})}
 async function saveSpot(fin){const v=veh(fin),loc='',spot=$('sps').value.trim();if(spot===place(v)&&!v.loc)return closeM();
- busy('spsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update({loc,spot,site:siteOf(v)})}catch(e){busy('spsv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
- log(fin,`Umgeparkt: ${place(v)||'–'} → ${spot||'–'}`);v.site=siteOf(v);v.loc=loc;v.spot=spot;closeM();toast('Stellplatz gespeichert.')}
+ const alt={loc:v.loc||'',spot:v.spot||'',site:v.site||''},von=place(v);busy('spsv',true,'Speichern …');try{await db.doc('vehicles/'+fin).update({loc,spot,site:siteOf(v)})}catch(e){busy('spsv',false,'Speichern');return toast('Speichern nicht möglich: keine Schreibrechte.')}
+ log(fin,`Umgeparkt: ${von||'–'} → ${spot||'–'}`);v.site=siteOf(v);v.loc=loc;v.spot=spot;closeM();
+ toast('Stellplatz gespeichert.',async()=>{await db.doc('vehicles/'+fin).update(alt);Object.assign(veh(fin),alt);log(fin,`Umparken rückgängig: zurück auf ${von||'–'}`);render()})}
 function delVehModal(fin){const v=veh(fin);if(!v.fin||!v.archived)return;const key=fin.slice(-6),n=RAW.tasks.filter(t=>t.fin===fin).length,np=RAW.prob.filter(p=>p.fin===fin).length;
  modal(`<header><div style="flex:1"><h3>Fahrzeug endgültig löschen</h3><span class="muted">${vname(v)}${vrole(v)} · <span class="mono">${E(fin)}</span></span></div><button class="x" onclick="closeM()" aria-label="Schließen">×</button></header>
  <div class="sb"><p class="msg err" style="display:block">Das kann <b>nicht rückgängig</b> gemacht werden.</p>
@@ -489,8 +495,10 @@ async function delVeh(fin){const v=veh(fin);if(!v.fin||!v.archived)return;busy('
  try{if((await writeAll(ops)).size)throw new Error('nicht alles gelöscht');
   await db.doc('photos/'+fin).delete().catch(()=>{});await db.doc('vehicles/'+fin).delete()}
  catch(e){console.error(e);busy('dvsv',false,'Endgültig löschen');return $('dverr').textContent='Löschen nicht möglich: keine Berechtigung (Firestore-Regeln) oder keine Verbindung.'}
- delete PHL[fin];$('mod').hidden=true;$('mb').innerHTML='';S.sel=null;S.view='veh_l';render();toast('Fahrzeug gelöscht.')}
-async function archive(fin){const v=veh(fin);if(v.archived&&vFree()<1)return limitModal('Das Fahrzeug kann erst wieder aktiviert werden, wenn ein Platz frei ist.');v.archived=!v.archived;await db.doc('vehicles/'+fin).update({archived:v.archived});log(fin,v.archived?'Archiviert':'Reaktiviert');await sync(v);toast(v.archived?'Archiviert. Offene Termine wurden entfernt.':'Reaktiviert. Pflegeplan neu erstellt.')}
+ delete PHL[fin];mHide();S.sel=null;S.view='veh_l';render();toast('Fahrzeug gelöscht.')}
+async function archive(fin){const v=veh(fin);if(!v.fin)return;if(v.archived&&vFree()<1)return limitModal('Das Fahrzeug kann erst wieder aktiviert werden, wenn ein Platz frei ist.');const an=!v.archived;
+ try{await db.doc('vehicles/'+fin).update({archived:an})}catch(e){return toast('Speichern nicht möglich: keine Schreibrechte.')}
+ v.archived=an;render();log(fin,an?'Archiviert':'Reaktiviert');await sync(v);toast(an?'Archiviert. Offene Termine wurden entfernt.':'Reaktiviert. Pflegeplan neu erstellt.',()=>archive(fin))}
 
 /* Verwendung: höchstens eine Option */
 function roleOne(el){if(el.checked)document.querySelectorAll('input[name="vrole"]').forEach(x=>{if(x!==el)x.checked=false})}

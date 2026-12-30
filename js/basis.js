@@ -235,6 +235,8 @@ async function pool(fns,n){let i=0;const run=async()=>{while(i<fns.length){const
 /* Viele Änderungen auf einmal als ein Paket senden (eine Anfrage statt hunderter), samt Einträgen für die Historie.
    Lehnt der Server ein Paket ab, einzeln nachfassen: So geht nur verloren, was wirklich nicht erlaubt ist.
    ops: [['set'|'update'|'delete', 'tasks/…', Daten, FIN, Text für die Historie], …] · Ergebnis: Pfade, die nicht gespeichert wurden */
+/* Kennung für einen neuen Eintrag. Sie entsteht beim Öffnen des Fensters: Wird zweimal auf „Speichern“ getippt, ist es trotzdem nur ein Eintrag */
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const logDoc=(fin,text)=>({fin,text,by:me(),at:new Date().toISOString()});
 async function writeAll(ops){const bad=new Set();for(let i=0;i<ops.length;i+=200){const part=ops.slice(i,i+200);
   try{const b=db.batch();part.forEach(([m,p,d,f,t])=>{m==='delete'?b.delete(db.doc(p)):b[m](db.doc(p),d);if(t)b.set(db.collection('log').doc(),logDoc(f,t))});await b.commit()}
@@ -323,7 +325,7 @@ const low=r=>lowV(r.cat,r.v,r.cat==='reifen'?RAW.veh.find(v=>v.fin===r.t.fin):nu
 /* Hängt die 12V-Batterie gerade am Ladegerät, zählt der letzte (ältere) 12V-Messwert nicht als „Batterie laden“ */
 function battLow(){const last={};readings().filter(r=>r.cat==='b12'||r.cat==='hv').forEach(r=>{const v=veh(r.t.fin);if(!v.archived&&!paused(v)&&!(r.cat==='b12'&&v.chg))last[r.t.fin+r.cat]=r});return[...new Set(Object.values(last).filter(low).map(r=>r.t.fin))]}
 
-/* ---------- Modal / Alert / Toast ---------- */
+/* ---------- Fenster und Warnung (Bewegung und Meldungen: js/bewegung.js) ---------- */
 let modalLock=false;
 /* Tastatur: Beim Öffnen springt der Fokus ins Fenster, Tab bleibt darin, beim Schließen geht er zurück zur Stelle davor.
    Die Seite wird bei jeder Änderung neu gezeichnet, deshalb wird das Element über seinen onclick-Text wiedergefunden. */
@@ -337,9 +339,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=!$('alrt
  const l=[...m.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent);if(!l.length)return e.preventDefault();
  const a=document.activeElement,i=l.indexOf(a);if(e.shiftKey?i<=0:i===l.length-1||!m.contains(a)){e.preventDefault();l[e.shiftKey?l.length-1:0].focus()}});
 /* o.cls: eigene Klasse des Fensters · o.still: ohne Bewegung öffnen (Tastatur) */
-function modal(h,o={}){modalLock=false;$('mb').className='sheet'+(o.cls?' '+o.cls:'');$('mod').classList.toggle('still',!!o.still);$('mb').innerHTML=h;$('mod').hidden=false;$('mb').scrollTop=0;const s=$('mb').querySelector('.sb');if(s)s.scrollTop=0;mFocus($('mb'))}
-['mod','alrt'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(()=>document.body.classList.toggle('mopen',['mod','alrt'].some(i=>{const x=document.getElementById(i);return x&&!x.hidden}))).observe(el,{attributes:true,attributeFilter:['hidden']})});
-function closeM(){modalLock=false;if(typeof stopScan==='function')stopScan();$('mod').hidden=true;$('mb').innerHTML='';render();mReturn()}
+function modal(h,o={}){const neu=$('mod').hidden;modalLock=false;$('mb').className='sheet'+(o.cls?' '+o.cls:'');$('mod').classList.toggle('still',!!o.still);$('mb').innerHTML=h;$('mod').hidden=false;$('mb').scrollTop=0;const s=$('mb').querySelector('.sb');if(s)s.scrollTop=0;if(neu)mShow($('mod'),$('mb'));mFocus($('mb'))}
+/* Seite hinter einem offenen Fenster festhalten. Am PC verschwindet dabei der Rollbalken: Seine Breite bleibt als Rand stehen, damit nichts zur Seite springt. */
+function sperre(){const an=['mod','alrt','lb'].some(i=>$(i)&&!$(i).hidden),b=document.body;if(an===b.classList.contains('mopen'))return;const w=innerWidth-document.documentElement.clientWidth;b.classList.toggle('mopen',an);b.style.paddingRight=an&&w>0?w+'px':''}
+['mod','alrt'].forEach(id=>new MutationObserver(sperre).observe($(id),{attributes:true,attributeFilter:['hidden']}));
+function closeM(){modalLock=false;if(typeof stopScan==='function')stopScan();mHide();render();mReturn()}
 /* Gesperrte Fenster (Fahrzeug anlegen/bearbeiten) schließen nur über „Abbrechen“ – Klick daneben oder Esc wackelt nur kurz */
 function modalNudge(){const b=$('mb');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}
 $('mod').addEventListener('click',e=>{if(e.target.id==='mod'){if(modalLock)modalNudge();else closeM()}});
@@ -347,12 +351,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('alrt').hidde
 function chargeAlert(cat,v,fin){const x=veh(fin),tr=cat==='reifen';$('ab').innerHTML=`<div class="top">${IC.warn}<h3>${tr?'Bitte Reifendruck erhöhen!':'Bitte Laden!'}</h3></div><div class="bd">
  <div class="val num">${valTxt(cat,v)}</div>
  <p style="margin:0">${cat==='b12'?`Die 12V-Batterie liegt unter <b>${nf(S.cfg.v12,1)} V</b>.`:tr?`Der Reifendruck liegt unter <b>${nf(MEAS.reifen.thr(x),1)} bar</b>${moved(x)?` (Grenze für ${ROLES[x.role][0]})`:''}.`:`Die HV-Batterie liegt unter <b>${nf(S.cfg.hv)} %</b>.`}<br>${vname(x)}${vrole(x)} · <span class="mono">${E(fin)}</span></p>
- <button class="btn p" style="justify-content:center" onclick="closeA()">Verstanden</button></div>`;$('alrt').hidden=false;mFocus($('ab'));$('ab').querySelector('button').focus()}
-function closeA(){$('alrt').hidden=true;render()}
-let tT;function toast(m,undo){const t=$('toast');t.innerHTML='';const s=document.createElement('span');s.textContent=m;t.appendChild(s);
- if(undo){const b=document.createElement('button');b.className='undo';b.textContent='Rückgängig';b.onclick=async()=>{t.hidden=true;clearTimeout(tT);try{await undo()}catch(e){toast('Rückgängig nicht möglich.')}};t.appendChild(b)}
- t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,undo?8000:3600)}
-
+ <button class="btn p" style="justify-content:center" onclick="closeA()">Verstanden</button></div>`;const zu=$('alrt').hidden;$('alrt').hidden=false;if(zu)mShow($('alrt'),$('ab'));mFocus($('ab'));$('ab').querySelector('button').focus()}
+function closeA(){aHide();render()}
 
 /* ---------- Eingabelänge ----------
    Alle einzeiligen Textfelder (Text, Suche, Telefon) nehmen höchstens 35 Zeichen an – auch solche, die erst später
