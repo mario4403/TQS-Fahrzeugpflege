@@ -118,6 +118,10 @@ function pkDots(t,cx,y,w){const s=String(t||'').toUpperCase().replace(/Ä/g,'A')
  [...s].forEach((ch,i)=>{const g=PKF[ch];if(!g)return;for(let r=0;r<7;r++){const b=parseInt(g.substr(r*2,2),16);for(let k=0;k<5;k++)if(b&(16>>k))o+=`<circle cx="${(x0+(i*6+k)*p).toFixed(1)}" cy="${(y+r*p).toFixed(1)}" r="${(p*.36).toFixed(2)}"/>`}});
  return`<g fill="#2f353b">${o}</g>`}
 let pkN=0;
+/* In Listen als Bild mit kurzer Adresse (wie die Fahrzeugzeichnungen). Als SVG in der Seite wären es bei 150 Autos über 9000 Einzelteile,
+   die der Browser bei jedem Zeichnen neu anordnet: Das war der langsamste Schritt der ganzen App. */
+function pkImg(v,c,cls){const pd=c?(c.pl||c.due):'',k='pk'+(v.plate||'')+'|'+pd.slice(0,7)+'|'+(c?Math.min(c.issueY,+pd.slice(0,4)-1):''),p=PICS.get(k),u=p?p.u:picAdd(k,'',new Blob([pkSVG(v,c).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')],{type:'image/svg+xml'}));
+ return`<img class="pkpl ${cls||''}${c?'':' pk-empty'}" src="${u}" width="160" height="214" alt="Prüfplakette${c?', gelocht '+ymT(pd):', noch nicht eingetragen'}${v.plate?', Kennzeichen '+E(v.plate):''}">`}
 function pkSVG(v,c,cls){const cx=80,cy=134,R1=76,R2=51,R3=29,id='pka'+(++pkN),pt=(r,a)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)],f=n=>n.toFixed(1);
  const pd=c?(c.pl||c.due):'',dm=c?+pd.slice(5,7):0,dy=c?+pd.slice(0,4):0,y0=c?Math.min(c.issueY,dy-1):new Date().getFullYear();let g='';
  for(let i=0;i<12;i++){const a=i*30+15,[x1,y1]=pt(R2,a),[x2,y2]=pt(R1,a);g+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>`}
@@ -141,7 +145,7 @@ function pkInfo(v,c){const s=pkSt(c),r=pkRule(c);
  ${c.est?`<div class="pk-note">Geschätzt: keine letzte Begutachtung eingetragen.</div>`:''}${c.pl?`<div class="pk-note">Plakette gelocht auf ${ymT(c.pl)} (alte Regel). ${TD()<PK_DAY?'Ab':'Seit'} 19.05.2027 gilt 4-2-2-2-1 → fällig erst ${ymT(c.due)}. Austauschplakette ohne Begutachtung bei Prüf- oder Zulassungsstelle (ca. 12 €).</div>`:''}</div>`}
 function pkRow({v,c}){const f=v.fin;
  return`<div class="pkr${c?'':' nod'}" data-k="p:${f}" onclick="openVeh('${f}','pk')">
- <div class="pk-pl">${pkSVG(v,c)}</div>
+ <div class="pk-pl">${pkImg(v,c)}</div>
  <div class="pk-car" style="--carbg:var(--sf)">${carSVG(v,'thumb')}<div style="min-width:0"><button class="fn-b">${vname(v)}</button>${vrole(v)}${v.plate?`<span class="kz">${E(v.plate)}</span>`:''}<div class="t2">${finCopy(f)}</div>
   <div class="t2">${c?`EZ ${ymS(c.ez)} · ${pkAgeTxt(c)} · `:''}${v.bj?`Bj. ${E(v.bj)} · `:''}${v.used?'Gebrauchtwagen':'Neuwagen'}${c&&c.last?` · zuletzt ${fmt(c.last)}`:''}</div></div></div>
  ${c?pkInfo(v,c):`<div class="pk-due"><span class="lbl">Nächstes Pickerl</span><b class="muted">nicht eingetragen</b><span class="muted" style="font-size:12.5px">${v.used?'Erstzulassung und letzte Begutachtung fehlen':'z. B. noch nicht zugelassen'}</span></div><div></div>`}
@@ -157,7 +161,7 @@ function pkPage(){const pq=(S.pkQ||'').trim().toLowerCase(),R=pkRows().filter(r=
  ${!S.pkF&&none.length?`<section class="panel pkl" style="margin-top:16px"><div class="ph"><h3>Ohne Pickerl-Daten</h3><span class="muted">${none.length} ${none.length===1?'Fahrzeug':'Fahrzeuge'} · z. B. noch nicht zugelassen</span></div>${none.map(pkRow).join('')}</section>`:''}`}
 function pkDash(){const R=pkRows().filter(r=>r.s&&(pkDueK(r.s.k)||r.s.k==='soon')).sort((a,b)=>a.c.due<b.c.due?-1:1);if(!R.length)return'';
  return`<section class="panel"><div class="ph"><h3>§57a-Pickerl</h3><span class="muted">${R.length} fällig oder bald fällig</span><button class="btn sm" onclick="go('pk')">Alle anzeigen</button></div>
- ${R.slice(0,5).map(({v,c,s})=>`<div class="pkd" data-k="p:${v.fin}" onclick="openVeh('${v.fin}','pk')">${pkSVG(v,c,'mini')}<div style="min-width:0"><button type="button" class="fn-b">${vname(v)}</button>${vrole(v)}${v.plate?`<span class="kz">${E(v.plate)}</span>`:''}<div class="t2">${finCopy(v.fin)}</div></div><div class="pkd-d"><b>${ymT(c.due)}</b><span class="pill ${s.c}">${s.t}</span></div><span class="chev">${IC.chev}</span></div>`).join('')}</section>`}
+ ${R.slice(0,5).map(({v,c,s})=>`<div class="pkd" data-k="p:${v.fin}" onclick="openVeh('${v.fin}','pk')">${pkImg(v,c,'mini')}<div style="min-width:0"><button type="button" class="fn-b">${vname(v)}</button>${vrole(v)}${v.plate?`<span class="kz">${E(v.plate)}</span>`:''}<div class="t2">${finCopy(v.fin)}</div></div><div class="pkd-d"><b>${ymT(c.due)}</b><span class="pill ${s.c}">${s.t}</span></div><span class="chev">${IC.chev}</span></div>`).join('')}</section>`}
 function pkTab(v){const c=pkCalc(v);
  if(!c)return`<div class="pb pk-tab">${pkSVG(v,null,'big')}<div><h3 style="margin:0 0 6px">Noch keine Pickerl-Daten</h3><p class="muted" style="margin:0 0 14px">Trage die Erstzulassung${v.used?' und die letzte §57a-Begutachtung':''} ein. Daraus wird der nächste Termin nach § 57a KFG berechnet: ab 19.05.2027 nach der neuen 4-2-2-2-1-Regel, auch für bereits zugelassene Fahrzeuge.</p><button class="btn p" onclick="pkModal('${v.fin}')">${IC.plus} Pickerl eintragen</button></div></div>`;
  return`<div class="pb pk-tab">${pkSVG(v,c,'big')}<div style="min-width:0">${pkInfo(v,c)}

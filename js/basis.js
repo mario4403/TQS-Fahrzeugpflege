@@ -172,7 +172,10 @@ function b64Blob(p){const b=atob(p.slice(p.indexOf(',')+1)),a=new Uint8Array(b.l
 /* Adresse des Fotos, '' = kein (gültiges) Foto */
 function picOf(v){const p=v.photo;if(!p)return'';const k='f:'+(v.fin||''),c=PICS.get(k);if(c&&c.s===p){c.s=p;return c.u}let b=null;try{b=okPhoto(p)?b64Blob(p):null}catch(e){}return picAdd(k,p,b)}
 const zeichURL=(art,form,farbe)=>{const k=art+form+farbe,c=PICS.get(k);return c?c.u:picAdd(k,'',new Blob([ZEICHNUNG[art](form,farbe).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')],{type:'image/svg+xml'}))};
-const picReset=()=>PICS.forEach((c,k)=>{if(k.startsWith('f:')){URL.revokeObjectURL(c.u);PICS.delete(k)}});
+/* Fotos im Leerlauf in Bild-Adressen umwandeln, in kleinen Häppchen: Sonst wartet die Fahrzeugliste beim ersten Öffnen auf alle zusammen */
+let vorT=0;const leer=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):setTimeout(f,80);
+function picVor(){if(vorT)return;vorT=1;const L=RAW.veh.filter(v=>v.photo&&!v.archived);let i=0;leer(function g(){const e=performance.now()+5;while(i<L.length&&performance.now()<e)picOf(L[i++]);if(i<L.length)leer(g);else vorT=0})}
+const picReset=()=>PICS.forEach((c,k)=>{if(/^(f:|pk)/.test(k)){URL.revokeObjectURL(c.u);PICS.delete(k)}});
 /* Bild eines Fahrzeugs: Foto oder Zeichnung. roh = Foto direkt einsetzen (Vorschau im Formular, noch nicht gespeichert) */
 function carSVG(v,cls,roh){const u=roh?(okPhoto(v.photo)?v.photo:''):picOf(v);
  return u?`<img class="${cls||'car'} photo" src="${u}" alt="Foto ${E(v.brand)} ${E(v.model)}" decoding="async">`

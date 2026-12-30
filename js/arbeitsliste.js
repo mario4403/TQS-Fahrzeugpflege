@@ -15,7 +15,7 @@ function tour(){const T=TD(),end=S.tourR==='week'?addD(T,7):T,ts=tourTs();
  const by={};ts.forEach(t=>{(by[t.fin]=by[t.fin]||[]).push(t)});
  const allLocs=uniq(S.veh.filter(v=>!v.archived).map(placeZone));if(S.tourL&&!allLocs.includes(S.tourL))S.tourL='';
  const vs=Object.keys(by).map(veh).filter(v=>v.fin&&(!S.tourL||placeZone(v)===S.tourL)).sort((a,b)=>NAT.compare(placeZone(a)||'~',placeZone(b)||'~')||NAT.compare(place(a)||'~',place(b)||'~')||hofOrd(a,b));
- const n=vs.reduce((s,v)=>s+by[v.fin].length,0),dn=tourDn(),tot=dn+n,okI=okIc('tour',n);
+ const n=vs.reduce((s,v)=>s+by[v.fin].length,0),dn=tourDn(),tot=dn+n,okI=okIc('tour|'+S.site+'|'+S.tourR+'|'+(S.tourL||''),n);
  const week=S.tourR==='week',Z=new Map();vs.forEach(v=>{const z=placeZone(v);Z.has(z)?Z.get(z).push(v):Z.set(z,[v])});
  return`<div class="head"><h2>Rundgang${S.site&&S.site!=='*'?` <span class="hst">${E(S.site)}</span>`:''}<span class="hst pr-d"> ${fmt(T)}</span></h2><button class="btn np ib" onclick="go('hof')" aria-label="Hofplan">${IC.hof}<span>Hofplan</span></button><button class="btn np" onclick="scanModal()">${IC.scan} FIN scannen</button>${n&&!S.selMode?`<button class="btn np ib" onclick="selStart()" aria-label="Mehrere auswählen">${IC.sel}<span>Auswählen</span></button>`:''}<button class="btn np ib" onclick="window.print()" aria-label="Drucken">${IC.print}<span>Drucken</span></button></div>
  <div class="tbar np"><div class="pf-seg" role="radiogroup" aria-label="Zeitraum">${[['due','Fällig'],['week','7 Tage']].map(o=>`<button role="radio" aria-checked="${S.tourR===o[0]}" class="${S.tourR===o[0]?'on':''}" onclick="S.tourR='${o[0]}';render()">${o[1]}</button>`).join('')}</div>

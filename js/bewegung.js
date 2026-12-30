@@ -99,10 +99,11 @@ function segPlay(M){M.forEach(([old,s],g)=>{if(!g.isConnected)return;const b=g.q
    von der Karte in die Akte und wieder zurück. o.still: Eingabe über die Tastatur, nichts bewegen. o.dir: 1 = tiefer hinein, -1 = zurück. */
 let pgPv='',pgFin='',tapE=null,tapT=0;addEventListener('pointerdown',e=>{tapE=e.target;tapT=Date.now()},{passive:true,capture:true});
 const rOf=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight?r:null};
+let erstT=0;function erst(m,an){clearTimeout(erstT);m.classList.toggle('erst',an);if(an)erstT=setTimeout(()=>leer(()=>m.classList.remove('erst')),260)}
 function pageDraw(html,pv,o={}){const m=$('main'),an=mvOn()&&!o.still&&!(KEYIN&&pv!==pgPv);
  if(pv===pgPv){const sn=an?snap(m):null,p=an&&pnl(m),b=p?p.cloneNode(true):null;morph(m,html,{bg:o.bg,sn,roll:an});if(sn){flip(m,sn);pnlMv(m,p,b)}return false}
  const first=!pgPv,card=an&&S.view==='veh'&&Date.now()-tapT<1500&&tapE&&tapE.closest&&tapE.closest('[data-f]'),from=card&&card.dataset.f===S.sel?rOf(card.querySelector('.vk-w,.hp-car')):an&&pgFin&&S.view!=='veh'?rOf(m.querySelector('.vs-w')):null,fin=S.view==='veh'?S.sel:pgFin;
- [...mvRun].forEach(a=>a.cancel());const alt=pgPv.split('|');m.innerHTML=html;pgPv=pv;pgFin=S.view==='veh'?S.sel:'';
+ [...mvRun].forEach(a=>a.cancel());const alt=pgPv.split('|');erst(m,!o.scroll&&!from&&!navScroll);m.innerHTML=html;pgPv=pv;pgFin=S.view==='veh'?S.sel:'';
  /* Neue Seite beginnt oben, „Zurück“ führt an die alte Stelle. Beim Wechsel zwischen zwei Plätzen im Hofplan bleibt der Rollstand */
  if(o.scroll)o.scroll();else if(!first&&(alt[0]!==S.view||S.view==='veh'))scrollTo(0,0);if(an&&!o.nat){if(first)[...m.children].forEach(e=>fadeIn(e,180));else pageIn(m,o.dir!==undefined?o.dir:S.view==='veh'?1:0,from,fin)}return true}
 function pageIn(m,dir,from,fin){const w=innerWidth<=760,X=w?dir*22:0,Y=X?0:6;
@@ -245,5 +246,10 @@ let calV='',calD='';function calMv(still){const V=S.cv,D=S.cd,dir=V===calV&&calD
 
 /* ---------- Hell und dunkel: Der neue Ton breitet sich vom angetippten Knopf aus ---------- */
 const dunkel=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
-function tonWisch(ziel,fn){if(!document.startViewTransition||!mvOn()||KEYIN||dunkel()===ziel)return fn();const b=tapE&&Date.now()-tapT<1500&&tapE.getBoundingClientRect?tapE.getBoundingClientRect():null,x=b?b.left+b.width/2:innerWidth/2,y=b?b.top+b.height/2:innerHeight/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),h=document.documentElement;
- h.classList.add('ton');const v=document.startViewTransition(fn);v.ready.then(()=>h.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:620,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'}),()=>{});v.finished.catch(()=>{}).then(()=>h.classList.remove('ton'))}
+let tonV=null,tonF=[];function tonWisch(ziel,fn){
+ /* Der Browser schaltet erst mit dem nächsten Bild um. Kommt bis dahin noch ein Wunsch, gilt der letzte. */
+ if(tonF.length)return void tonF.push(fn);if(!document.startViewTransition||!mvOn()||KEYIN||dunkel()===ziel)return fn();
+ const b=tapE&&Date.now()-tapT<1500&&tapE.getBoundingClientRect?tapE.getBoundingClientRect():null,x=b?b.left+b.width/2:innerWidth/2,y=b?b.top+b.height/2:innerHeight/2,h=document.documentElement;
+ Object.entries({'--tx':x,'--ty':y,'--tr':Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))}).forEach(([k,v])=>h.style.setProperty(k,Math.ceil(v)+'px'));
+ /* Der Kreis läuft über CSS (@keyframes tonK). Mit animate() auf dem Übergang stürzt Chrome 158 ab, sobald währenddessen noch einmal umgeschaltet wird. */
+ h.classList.add('ton');tonF=[fn];const v=tonV=document.startViewTransition(()=>{const L=tonF;tonF=[];L.forEach(f=>f())});v.finished.catch(()=>{}).then(()=>{if(tonV===v){tonV=null;h.classList.remove('ton')}})}

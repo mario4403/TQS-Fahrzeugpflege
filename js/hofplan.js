@@ -175,7 +175,7 @@ function hdEnd(drop){if(!HD)return;clearTimeout(HD.tm);const h=HD;HD=null;if(!h.
  else/* auf den Reiter eines anderen Platzes gezogen: Das Auto verschwindet darin */h.g.animate([{transform:`translate(${X}px,${Y}px)`,opacity:1},{transform:`translate(${r.left+r.width/2-h.r.width*.12}px,${r.top}px) scale(.24)`,opacity:0}],{duration:240,easing:EZ.out,fill:'forwards'}).finished.catch(()=>{}).then(()=>h.g.remove());
  soon()}
 document.addEventListener('mousedown',e=>{const t=e.button===0&&!S.hofMove&&e.target.closest('#hlot .hs.full');if(!t)return;e.preventDefault();HD={fin:t.dataset.fin,el:t,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,on:false}});
-document.addEventListener('mousemove',e=>{if(!HD||HD.touch)return;if(!HD.on&&Math.hypot(e.clientX-HD.x0,e.clientY-HD.y0)>6){HD.x=e.clientX;HD.y=e.clientY;hdStart()}if(HD&&HD.on)hdMove(e.clientX,e.clientY)});
+document.addEventListener('mousemove',e=>{if(!HD||HD.touch)return;/* Taste außerhalb des Fensters losgelassen: Das Auto fliegt zurück */if(!(e.buttons&1))return hdEnd(false);if(!HD.on&&Math.hypot(e.clientX-HD.x0,e.clientY-HD.y0)>6){HD.x=e.clientX;HD.y=e.clientY;hdStart()}if(HD&&HD.on)hdMove(e.clientX,e.clientY)});
 document.addEventListener('mouseup',()=>{if(HD&&!HD.touch)hdEnd(true)});
 document.addEventListener('touchstart',e=>{const t=!S.hofMove&&e.touches.length===1&&e.target.closest('#hlot .hs.full');if(!t)return;const p=e.touches[0];
  HD={fin:t.dataset.fin,el:t,x0:p.clientX,y0:p.clientY,x:p.clientX,y:p.clientY,on:false,touch:true};HD.tm=setTimeout(hdStart,300)},{passive:true});

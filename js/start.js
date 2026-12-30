@@ -168,7 +168,7 @@ function enterApp(){$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=
   const sub=(n,k)=>{let L=null;unsubs.push(db.collection(n).onSnapshot({includeMetadataChanges:true},s=>{syncSeen(k,s);if(!s.metadata.fromCache&&k in srvOk)srvOk[k]=1;const ch=s.docChanges();/* nur Statuswechsel (Cache → Server), keine geänderten Daten: nicht neu zeichnen */if(L&&!ch.length){migrate();return}
    /* Nur geänderte Einträge übernehmen. Alle umzuwandeln dauert bei tausenden Maßnahmen am Handy mehrere zehntel Sekunden – bei jedem Abhaken */
    if(L&&ch.every(c=>c&&c.doc))ch.forEach(c=>{if(c.type!=='added')L.splice(c.oldIndex,1);if(c.type!=='removed')L.splice(c.newIndex,0,cleanL([c.doc],k==='veh')[0]||null)});else L=s.docs.map(d=>cleanL([d],k==='veh')[0]||null);
-   RAW[k]=L.filter(Boolean);applySite();if(k in S.ready)S.ready[k]=1;migrate();soon()},e=>{console.error(n,e);if(e.code==='permission-denied')toast('Kein Zugriff auf die Datenbank. Sind die Firestore-Regeln eingetragen?')}));}
+   RAW[k]=L.filter(Boolean);applySite();if(k in S.ready)S.ready[k]=1;migrate();soon();if(k==='veh')setTimeout(picVor,500)},e=>{console.error(n,e);if(e.code==='permission-denied')toast('Kein Zugriff auf die Datenbank. Sind die Firestore-Regeln eingetragen?')}));}
   sub('vehicles','veh');sub('tasks','tasks');sub('problems','prob');sub('notes','notes');
   unsubs.push(db.doc('settings/cfg').onSnapshot({includeMetadataChanges:true},s=>{S.cfg={...DEF,...cleanCfg(s.data())};S.cfgOk=1;if(S.pickSite)render();if(!s.metadata.fromCache){srvOk.cfg=1;migrate()}soon()},e=>console.error(e)),db.doc('settings/reminders').onSnapshot(s=>{S.rem=cleanD(s.data());if(S.view==='set')soon()},e=>console.warn('Erinnerungen',e)))}
  render()}
@@ -269,7 +269,7 @@ function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S
    Mitarbeiter, Einladungen, Anfragen an den Entwickler, Fotos in voller Größe) zählt die Antwort des Servers, da wird wie bisher gewartet. */
 const QUICK=/^(autohaeuser\/[^/]+\/)?(vehicles|tasks|problems|notes|log|settings\/(cfg|reminders))(\/|$)/;
 let lateT=0;
-function lateErr(e){console.warn('Änderung vom Server abgelehnt',e);clearTimeout(lateT);lateT=setTimeout(()=>toast('Nicht gespeichert: Der Server hat die letzte Änderung abgelehnt. Sie wurde zurückgenommen.'),200)}
+function lateErr(e){console.warn('Änderung vom Server abgelehnt',e);clearTimeout(lateT);/* „erledigt“ stimmt dann nicht mehr */TS.slice().forEach(t=>t.undo&&tsWeg(t));lateT=setTimeout(()=>toast('Nicht gespeichert: Der Server hat die letzte Änderung abgelehnt. Sie wurde zurückgenommen.'),200)}
 let qMs=300;function quick(p){return new Promise((ok,no)=>{let done=0;const t=setTimeout(()=>{done=1;ok()},qMs);p.then(v=>{if(!done){clearTimeout(t);ok(v)}},e=>{if(done)lateErr(e);else{clearTimeout(t);no(e)}})})}
 /* Langes Formular: etwas länger auf den Server warten. Lehnt er ab, steht alles Eingetippte noch im Fenster. */
 const geduld=fn=>{qMs=navigator.onLine?1500:300;try{return fn()}finally{qMs=300}};

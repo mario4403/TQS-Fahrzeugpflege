@@ -30,7 +30,7 @@ addEventListener('popstate',e=>{const st=e.state;if(!S.acct||$('app').hidden||!H
 const prevPage=()=>{const k=pKey();if(HS)for(let j=HS.k===k?HS.i-1:HS.i;j>=0;j--)if(VL[j]&&VL[j].k!==k)return VL[j];return null};
 const PAGES={dash:'Start',tour:'Rundgang',hof:'Hofplan',cal:'Kalender',veh_l:'Alle Fahrzeuge',pk:'Pickerl',prob:'Probleme',notes:'Notizen',set:'Einstellungen',stat:'Auswertung',team:'Mitarbeiter',veh:'Zurück'};
 const backL=()=>{const p=prevPage();return p&&p.v!=='veh_l'?PAGES[p.v]||'Zurück':'Alle<i> Fahrzeuge</i>'};
-function vBack(){const p=prevPage();if(p)history.go(p.i-HS.i);else go('veh_l')}
+function vBack(){const p=prevPage();/* nur springen, wenn Browser und App denselben Eintrag meinen, sonst könnte es aus der App hinausführen */if(p&&history.state&&history.state.tqs===HS.i)history.go(p.i-HS.i);else go('veh_l')}
 /* Fenster öffnen sich auch ohne Neuzeichnen der Seite */
 ['mod','alrt'].forEach(id=>new MutationObserver(()=>{if(!$(id).hidden)histSync()}).observe($(id),{attributes:true,attributeFilter:['hidden']}));
 const histEnd=()=>{HS=null;HM={};VL=[];ls.del('tqsHist');ls.del('tqsRec')};
