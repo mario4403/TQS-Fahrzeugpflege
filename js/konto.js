@@ -57,10 +57,19 @@ let holdAuth=false;
 $('rPw').addEventListener('input',e=>{const s=pwScore(e.target.value),col=['var(--ba)','var(--ba)','var(--wa)','var(--ok)','var(--ok)'];[...$('rMeter').children].forEach((i,k)=>i.style.background=k<s?col[s]:'');$('rPwHint').textContent=e.target.value?(['','Sehr schwach','Schwach','Gut','Stark'][s]+(pwOk(e.target.value)?'':' · mindestens 8 Zeichen, Buchstaben und Ziffern')):'Mindestens 8 Zeichen, mit Buchstaben und Ziffern.'});
 $('rEmail').addEventListener('blur',async e=>{const v=e.target.value.trim();if(v&&okMail(v)&&!$('rBtn').disabled&&!(await tenantOf(v))&&!$('rBtn').disabled)msg('mReg',noTen())});
 
+/* Namen: Buchstaben (auch ä, ß, Đ …) und Ziffern, zwischen zwei Teilen ein Leerzeichen oder Bindestrich („Anna Müller-Huber“).
+   In so einen Namen passt kein Programmcode. Die Firestore-Regeln prüfen es ein zweites Mal (okName). */
+const NAME_NO='Im Namen sind nur Buchstaben und Ziffern erlaubt, dazwischen Leerzeichen oder Bindestrich, z. B. Anna Müller-Huber.';
+const nameRein=s=>String(s||'').normalize('NFC').replace(/[\u2010-\u2015]/g,'-').replace(/\s*-[\s-]*/g,'-').replace(/\s+/g,' ').trim();
+const nameOk=s=>s.length<=80&&/^[\p{L}\p{M}\p{N}]+(?:[ -][\p{L}\p{M}\p{N}]+)*$/u.test(s);
+/* Namen von früher oder an der App vorbei geändert: was nicht erlaubt ist, fällt weg */
+const nameFrei=s=>nameRein(nameRein(s).replace(/['’`´]/g,'').replace(/[^\p{L}\p{M}\p{N} -]+/gu,' ')).slice(0,80).replace(/^[ -]+|[ -]+$/g,'');
+const kontoName=u=>nameFrei(u.displayName)||nameFrei((u.email||'').split('@')[0])||'Mitarbeiter';
 /* Der Knopf ist ab dem ersten Tippen gesperrt, auch während die Domain nachgeschlagen wird. Sonst startet ein Doppeltippen zwei Anmeldungen. */
 $('fReg').addEventListener('submit',async e=>{e.preventDefault();if($('rBtn').disabled)return;msg('mReg','');const stop=t=>{busy('rBtn',false,'Registrieren');msg('mReg',t)};
- const first=$('rFirst').value.trim(),last=$('rLast').value.trim(),email=$('rEmail').value.trim().toLowerCase(),pw=$('rPw').value,pw2=$('rPw2').value;
+ const first=nameRein($('rFirst').value),last=nameRein($('rLast').value),email=$('rEmail').value.trim().toLowerCase(),pw=$('rPw').value,pw2=$('rPw2').value;
  if(!first||!last)return msg('mReg','Bitte Vor- und Nachnamen eingeben.');
+ if(!nameOk(first)||!nameOk(last))return msg('mReg',NAME_NO);
  if(!okMail(email))return msg('mReg','Bitte eine gültige E-Mail-Adresse eingeben.');
  busy('rBtn',true,'Wird geprüft …');let ten=await tenantOf(email);if(!ten)return stop(noTen());if(ten.home)ten=ten.home;
  const code=normCode($('rCode').value);if(typeof ten==='object'&&!ten.invited&&code.length<6)return stop('Bitte den Aktivierungscode deines Autohauses eingeben (6 Zeichen).');
@@ -105,7 +114,7 @@ $('fReset').addEventListener('submit',async e=>{e.preventDefault();if($('xBtn').
 const initials=n=>{const w=String(n||'').trim().split(/\s+/);return w.map(x=>(x.match(/[\p{L}\p{N}]/u)||[''])[0]).filter(Boolean).slice(0,2).join('').toUpperCase()||Array.from(w[0]||'?')[0]};
 /* Abmelden: Der auf diesem Gerät gespeicherte Datenstand (Offline-Speicher) wird danach gelöscht – außer es warten noch
    eigene Änderungen auf die Übertragung, die sonst verloren gingen. */
-let wipeOut=false;
+let wipeOut=false,kontoWeg=false,selbstWeg=false;
 async function logout(){if(DEMO)return endDemo();
  try{await Promise.race([rootDb.waitForPendingWrites(),new Promise((_,no)=>setTimeout(()=>no(new Error('pending')),4000))]);wipeOut=true}catch(e){wipeOut=false}
  return auth.signOut()}

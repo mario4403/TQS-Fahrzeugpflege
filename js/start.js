@@ -191,9 +191,9 @@ async function migrate(){if(S.migrated||!S.ready.veh||!S.ready.tasks||!srvOk.veh
    Was angezeigt und gespeichert werden darf, entscheiden weiterhin die Firestore-Regeln. */
 let known=null;
 function openKnown(u){if(S.pickSite||subscribed)return;const mail=(u.email||'').toLowerCase(),t=ls.get('tqsInv:'+mail)||ls.get('tqsTen:'+domOf(mail));let go='',r='';try{go=localStorage.getItem('tqsGo:'+u.uid);r=localStorage.getItem('tqsMem:'+(t&&t.id)+':'+u.uid)}catch(e){}
- if(!t||!t.id||t.home||go!==t.id||!r)return;known=t.id;const st=navLoad(u.uid);S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=false;S.role=r==='admin'?'admin':'member';useTenant({id:t.id,name:t.name,domain:t.domain});
+ if(!t||!t.id||t.home||go!==t.id||!r)return;known=t.id;const st=navLoad(u.uid);S.acct={email:u.email,uid:u.uid,name:kontoName(u)};S.dev=false;S.role=r==='admin'?'admin':'member';useTenant({id:t.id,name:t.name,domain:t.domain});
  if(st&&st.mode==='app'&&!st.dev&&(st.ten||null)===t.id)navApply(st);enterApp()}
-function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;const nav=S.pickSite?null:navLoad(u.uid);navPending=nav;S.acct={email:u.email,uid:u.uid,name:u.displayName||u.email.split('@')[0]};S.dev=t==='dev';
+function signedIn(u,t){const same=S.acct&&S.acct.uid===u.uid;const nav=S.pickSite?null:navLoad(u.uid);navPending=nav;S.acct={email:u.email,uid:u.uid,name:kontoName(u)};S.dev=t==='dev';
  if(S.dev){if(!same||!subscribed)devHome();return}
  const navOk=st=>st&&st.mode==='app'&&!st.dev&&(st.ten||null)===(t&&typeof t==='object'?t.id:null);
  if(t&&t.home){homeTenant(u,t).then(h=>{if(auth&&auth.currentUser===u)signedIn(u,h===t?{...t,home:null}:h)});return}
@@ -211,13 +211,13 @@ async function memberAsk(u,t){const k='tqsMem:'+t.id+':'+u.uid,mail=(u.email||''
    return{state:'ok',role}}
   try{localStorage.removeItem(k)}catch(e){}
   try{const b=await rootDb.doc('autohaeuser/'+t.id+'/blocked/'+mail).get();if(b.exists)return{state:'blocked'}}catch(e){}
-  if(t.invited){try{await memRef(t,u.uid).set({email:mail,name:u.displayName||'',at:new Date().toISOString(),role:'member'});return{state:'ok',role:'member'}}catch(e){console.warn('Einladung nicht einlösbar',e)}}
+  if(t.invited){try{await memRef(t,u.uid).set({email:mail,name:nameFrei(u.displayName),at:new Date().toISOString(),role:'member'});return{state:'ok',role:'member'}}catch(e){console.warn('Einladung nicht einlösbar',e)}}
   return{state:'none'}}
  catch(e){console.warn('Freischaltung nicht prüfbar',e);let r=null;try{r=localStorage.getItem(k)}catch(x){}return r?{state:'ok',role:r==='admin'?'admin':'member'}:{state:'none'}}}
 /* Rolle live mitführen; wird die Mitgliedschaft gelöscht (Admin hat entfernt), sofort abmelden */
 let kicked=false;
 function memberWatch(u,t){unsubs.push(memRef(t,u.uid).onSnapshot(s=>{if(s.metadata.fromCache)return;
- if(!s.exists){try{localStorage.removeItem('tqsMem:'+t.id+':'+u.uid)}catch(e){}kicked=true;auth.signOut();return}
+ if(!s.exists){if(selbstWeg)return; /* löscht gerade selbst das Konto */try{localStorage.removeItem('tqsMem:'+t.id+':'+u.uid)}catch(e){}kicked=true;auth.signOut();return}
  const r=s.data().role==='admin'?'admin':'member';if(r!==S.role){S.role=r;try{localStorage.setItem('tqsMem:'+t.id+':'+u.uid,r)}catch(e){}if(S.view==='team'&&r!=='admin')S.view='dash';render()}},()=>{}))}
 function expiredScreen(t,m){const h=$('sitepick'),d=m.ten||{},p=planOf(d.plan),trial=p&&p.days&&d.status!=='blocked',u=untilOf(d);S.role=m.role;
  document.title='Fahrzeugpflege';$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
@@ -239,7 +239,7 @@ function blockedScreen(t){const h=$('sitepick');document.title='Fahrzeugpflege';
 let ACT=null;
 function activateScreen(u,t){ACT={u,t};const h=$('sitepick');document.title='Fahrzeugpflege';$('auth').hidden=true;$('boot').hidden=true;$('app').hidden=true;h.hidden=false;
  h.innerHTML=`<div class="sp-box">${LOGO.replace('class="mk"','class="mk" style="width:46px;height:46px"')}<h1>Konto freischalten</h1>
- <p class="muted">Hallo ${E((u.displayName||'').split(' ')[0])}, gib einmalig den Aktivierungscode von <b>${E(t.name||'deinem Autohaus')}</b> ein.</p>
+ <p class="muted">Hallo ${E(kontoName(u).split(' ')[0])}, gib einmalig den Aktivierungscode von <b>${E(t.name||'deinem Autohaus')}</b> ein.</p>
  <p class="msg" id="mAct" role="alert" style="width:100%"></p>
  <input id="actCode" class="act-in" maxlength="9" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" aria-label="Aktivierungscode" onkeydown="if(event.key==='Enter')activate()">
  <button class="btn p" id="actBtn" style="width:100%;justify-content:center;padding:12px" onclick="activate()">Freischalten</button>
@@ -247,7 +247,7 @@ function activateScreen(u,t){ACT={u,t};const h=$('sitepick');document.title='Fah
  <button class="link sp-out" onclick="logout()">Abmelden</button></div>`;setTimeout(()=>{const i=$('actCode');if(i)i.focus()},50)}
 async function activate(){if(!ACT)return;const{u,t}=ACT,code=normCode($('actCode').value);if(code.length<6)return msg('mAct','Bitte den 6-stelligen Code eingeben.');
  busy('actBtn',true,'Wird geprüft …');
- try{await memRef(t,u.uid).set({code,email:(u.email||'').toLowerCase(),name:u.displayName||'',at:new Date().toISOString(),role:'member'});try{localStorage.setItem('tqsMem:'+t.id+':'+u.uid,'member')}catch(e){}
+ try{await memRef(t,u.uid).set({code,email:(u.email||'').toLowerCase(),name:nameFrei(u.displayName),at:new Date().toISOString(),role:'member'});try{localStorage.setItem('tqsMem:'+t.id+':'+u.uid,'member')}catch(e){}
   ACT=null;$('sitepick').hidden=true;$('sitepick').innerHTML='';S.pickSite=true;S.role='member';useTenant(t);enterApp();memberWatch(u,t);toast('Konto freigeschaltet.')}
  catch(e){busy('actBtn',false,'Freischalten');
   if(e&&e.code==='permission-denied'){try{const b=await rootDb.doc('autohaeuser/'+t.id+'/blocked/'+(u.email||'').toLowerCase()).get();if(b.exists){ACT=null;return blockedScreen(t)}}catch(x){}}
@@ -260,7 +260,7 @@ function dataReset(){known=null;histEnd();unsubs.forEach(f=>{try{f()}catch(e){}}
 /* Jahreswechsel bei offener App: Pflegepläne aller Fahrzeuge sofort um ein Jahr verlängern */
 setInterval(()=>{if(S.migrated&&S.migY&&new Date().getFullYear()!==S.migY){S.migrated=false;migrate().then(()=>render())}},6e4);
 function signedOut(){try{sessionStorage.removeItem(NAVK)}catch(e){}dataReset();S.dev=false;S.role=null;useTenant(null);DEVL=null;DEVT=null;$('devhome').hidden=true;$('devhome').innerHTML='';
- const was=!!S.acct||autoOut;S.acct=null;try{localStorage.removeItem('tqsAct')}catch(e){}$('boot').hidden=true;loginPic();$('auth').hidden=false;if(was){const tx=kicked?'Dein Zugang zu diesem Autohaus wurde entfernt. Bitte wende dich an den Admin deines Autohauses.':autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',ok=kicked?0:1,w=wipeOut||kicked;wipeOut=false;authTab('login');msg('mLogin',tx,ok);if(w)wipeLocal(tx,ok)}else outMsg();autoOut=false;kicked=false}
+ const was=!!S.acct||autoOut;S.acct=null;try{localStorage.removeItem('tqsAct')}catch(e){}$('boot').hidden=true;loginPic();$('auth').hidden=false;if(was){const tx=kicked?'Dein Zugang zu diesem Autohaus wurde entfernt. Bitte wende dich an den Admin deines Autohauses.':kontoWeg?'Dein Konto wurde gelöscht.':autoOut?'Du wurdest nach 4 Stunden ohne Nutzung automatisch abgemeldet. Bitte neu anmelden.':'Du wurdest abgemeldet.',ok=kicked?0:1,w=wipeOut||kicked;wipeOut=false;authTab('login');msg('mLogin',tx,ok);if(w)wipeLocal(tx,ok)}else outMsg();autoOut=false;kicked=false;kontoWeg=selbstWeg=false}
 
 /* ---------- Speichern ohne Warten, Offline ----------
    Firebase übernimmt jede Änderung sofort auf dem Gerät und überträgt sie im Hintergrund, auch später, wenn gerade kein Netz da ist.

@@ -21,6 +21,8 @@ service cloud.firestore {
     /* Kennungen und FIN ohne " & ' < > \ und ` (als \x.. geschrieben): damit lässt sich kein HTML oder Skript einschleusen */
     function okId(x) { return x is string && x.size() > 0 && x.size() <= 200 && x.matches('[^\\x22\\x26\\x27\\x3c\\x3e\\x5c\\x60]+'); }
     function okFin(d) { return !('fin' in d) || d.fin == null || d.fin == '' || okId(d.fin); }
+    /* Namen ohne Sonderzeichen: Buchstaben jeder Sprache, Ziffern, Leerzeichen, Bindestrich. Kein < > " ' ( ) ; = usw. */
+    function okName(d) { return d.get('name', '') == '' || (d.name is string && d.name.size() <= 120 && d.name.matches('[^\\x00-\\x1f\\x21-\\x2c\\x2e\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\x7f]+')); }
     function txt(d, k, n) { return d.get(k, null) == null || (d[k] is string && d[k].size() <= n); }
 
     /* ---------- Zuordnung E-Mail → Autohaus ---------- */
@@ -31,7 +33,9 @@ service cloud.firestore {
     match /invites/{adr} {
       function ownDomain(tid) { return !exists(/databases/$(db)/documents/domains/$(adr.split('@')[1])) || get(/databases/$(db)/documents/domains/$(adr.split('@')[1])).data.tid == tid; }
       allow get: if true;           // wird vor der Anmeldung gebraucht
-      allow list, delete: if isDev() || manage(resource.data.tid);
+      allow list: if isDev() || manage(resource.data.tid);
+      /* die eigene Einladung verschwindet mit „Konto löschen“ */
+      allow delete: if isDev() || manage(resource.data.tid) || (verified() && mail() == adr);
       /* nicht für Adressen, deren Domain einem anderen Autohaus gehört */
       allow create: if isDev() || (manage(request.resource.data.tid) && ownDomain(request.resource.data.tid));
       allow update: if isDev() || (resource.data.tid == request.resource.data.tid && manage(resource.data.tid) && ownDomain(resource.data.tid));
@@ -53,11 +57,12 @@ service cloud.firestore {
            Passiert in der App vor der Bestätigung der E-Mail; lesen darf man erst danach (verified). */
         allow create: if own() && request.resource.data.keys().hasOnly(['code', 'email', 'name', 'at', 'role'])
           && request.resource.data.role == 'member' && request.resource.data.email == mail()
-          && txt(request.resource.data, 'name', 120) && txt(request.resource.data, 'at', 40)
+          && okName(request.resource.data) && txt(request.resource.data, 'at', 40)
           && !exists(/databases/$(db)/documents/autohaeuser/$(tid)/blocked/$(mail()))
           && (invited() || codeOk());
         allow update: if isDev();   // Rollen vergibt nur der Entwickler
-        allow delete: if isDev() || (manage(tid) && request.auth.uid != uid);
+        /* Sich selbst darf jeder entfernen (gehört zu „Konto löschen“), andere nur der Admin */
+        allow delete: if isDev() || own() || manage(tid);
       }
       match /blocked/{adr} {
         allow get: if isDev() || (request.auth != null && mail() == adr) || manage(tid);

@@ -48,8 +48,9 @@ function teamAddModal(mail,name){if(!TEAM)return;modal(`<header><div style="flex
  <label class="f">Name (optional)<input id="tmName" value="${E(name||'')}" placeholder="z. B. Anna Berger"></label>
  <span class="hint">Die Person kann sich danach mit genau dieser Adresse registrieren und anmelden – ohne Aktivierungscode, auch mit einer anderen Domain. Eine gesperrte Adresse wird damit wieder freigegeben.</span></div>
  <footer><button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="tmSave" onclick="teamAdd()">Hinzufügen</button></footer>`);setTimeout(()=>{const f=$('tmMail');if(f&&!f.value)f.focus({preventScroll:true})},50)}
-async function teamAdd(){const T=TEAM,mail=$('tmMail').value.trim().toLowerCase(),person=$('tmName').value.trim();if(!T)return;
+async function teamAdd(){const T=TEAM,mail=$('tmMail').value.trim().toLowerCase(),person=nameRein($('tmName').value);if(!T)return;
  if(!okMail(mail))return msg('mTm','Bitte eine gültige E-Mail-Adresse eingeben.');
+ if(person&&!nameOk(person))return msg('mTm',NAME_NO);
  if(T.list&&T.list.some(x=>(x.email||'').toLowerCase()===mail))return msg('mTm','Diese Adresse ist bereits als Mitarbeiter registriert.');
  if(await isDevMail(mail))return msg('mTm','Diese Adresse ist der Entwickler-Zugang und hat schon Zugriff.');
  busy('tmSave',true,'Speichern …');
@@ -313,9 +314,18 @@ function profileModal(){const a=S.acct;modal(`<header><div class="av" style="wid
  <div><button class="btn sm" onclick="changePw()">Passwort ändern</button></div></div>
  <footer style="justify-content:space-between"><button class="btn d" id="delBtn" onclick="delAcct(this)">Konto löschen</button><button class="btn p" onclick="logout()">${IC.out} Abmelden</button></footer>`)}
 async function reauth(){const pw=$('pOld').value;if(!pw)throw{code:'need-pw'};const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw))}
-async function saveName(){const n=$('pName').value.trim();if(!n)return msg('mP','Bitte einen Namen eingeben.');try{await auth.currentUser.updateProfile({displayName:n});S.acct.name=n;msg('mP','Name gespeichert.',1);renderNav()}catch(e){msg('mP',errText(e))}}
+async function saveName(){const n=nameRein($('pName').value);if(!n)return msg('mP','Bitte einen Namen eingeben.');if(!nameOk(n))return msg('mP',NAME_NO);try{await auth.currentUser.updateProfile({displayName:n});S.acct.name=n;$('pName').value=n;msg('mP','Name gespeichert.',1);renderNav()}catch(e){msg('mP',errText(e))}}
 async function changePw(){const n=$('pNew').value,n2=$('pNew2').value;if(!pwOk(n))return msg('mP','Das neue Passwort braucht mindestens 8 Zeichen, mit Buchstaben und Ziffern.');if(n!==n2)return msg('mP','Die neuen Passwörter stimmen nicht überein.');
  try{await reauth();await auth.currentUser.updatePassword(n);['pOld','pNew','pNew2'].forEach(i=>$(i).value='');msg('mP','Passwort geändert.',1)}catch(e){msg('mP',e.code==='need-pw'?'Bitte das aktuelle Passwort eingeben.':errText(e))}}
-async function delAcct(b){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich löschen? Nochmal klicken';msg('mP','Zum Löschen bitte oben das aktuelle Passwort eingeben und nochmal auf den Knopf klicken.');return}
- try{await reauth();wipeOut=true;await auth.currentUser.delete()}catch(e){wipeOut=false;msg('mP',e.code==='need-pw'?'Bitte das aktuelle Passwort eingeben.':errText(e))}}
+/* Konto löschen: zuerst, was im Autohaus auf die Person läuft (Erinnerungs-Mails, Einladung, Eintrag in der Mitarbeiterliste), dann das Konto.
+   Umgekehrt ginge es nicht, ohne Konto hat die App keine Rechte mehr. Lehnt der Server einen Teil ab, wird das Konto trotzdem gelöscht,
+   der Admin sieht den Eintrag dann noch und kann ihn entfernen. Gewartet wird auf den Server, weil danach der Speicher des Geräts geleert wird. */
+async function acctRest(u){if(!TEN||S.dev)return;const mail=(u.email||'').toLowerCase(),
+ weg=async(was,f)=>{let t;try{await Promise.race([f(),new Promise((_,no)=>{t=setTimeout(()=>no(new Error('keine Antwort')),8000)})])}catch(e){console.warn(was+' nicht entfernt',(e&&e.code)||e)}clearTimeout(t)};
+ if(S.rem&&S.rem.r&&S.rem.r[u.uid])await weg('Erinnerung',async()=>{await db.doc('settings/reminders').set({r:{[u.uid]:firebase.firestore.FieldValue.delete()}},{merge:true});await rootDb.waitForPendingWrites()});
+ await weg('Einladung',async()=>{const d=rootDb.doc('invites/'+mail),s=await d.get();if(s.exists&&s.data().tid===TEN.id)await d.delete()});
+ selbstWeg=true;await weg('Mitarbeitereintrag',()=>memRef(TEN,u.uid).delete())}
+async function delAcct(b){if(b.disabled)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich löschen? Nochmal klicken';msg('mP','Zum Löschen bitte oben das aktuelle Passwort eingeben und nochmal auf den Knopf klicken. Du verschwindest damit auch aus der Mitarbeiterliste und bekommst keine Erinnerungen mehr.'+(S.role==='admin'?' Du bist Admin: Gibt es keinen zweiten, kann danach niemand mehr Mitarbeiter verwalten.':''));return}
+ b.disabled=true;
+ try{await reauth();wipeOut=true;await acctRest(auth.currentUser);kontoWeg=true;await auth.currentUser.delete()}catch(e){wipeOut=kontoWeg=false;b.disabled=false;msg('mP',e.code==='need-pw'?'Bitte das aktuelle Passwort eingeben.':errText(e))}}
 

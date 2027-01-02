@@ -54,6 +54,8 @@ Die JS-Dateien sind klassische Skripte, die sich einen gemeinsamen globalen Bere
 - **Protokolle von GitHub Actions sind öffentlich:** nie Namen, Adressen, Codes oder Inhalte ausgeben.
 - Zugangsdaten stehen nur in den GitHub-Secrets.
 - **Neues Feld, mit dem als Text gerechnet wird** (Datum, Schlüsselwort) → in `js/basis.js` bei `TEXT` eintragen, damit ein falscher Datentyp die App nicht lahmlegt.
+- **Namen** dürfen nur Buchstaben und Ziffern enthalten, dazwischen Leerzeichen oder Bindestrich (`nameOk` in `js/konto.js`, `okName` in den Regeln).
+- **Konto löschen** entfernt zuerst Erinnerungs-Mails, Einladung und Mitarbeitereintrag, dann das Konto (`acctRest` in `js/verwaltung.js`). Die Regeln müssen das Entfernen des eigenen Eintrags erlauben.
 - **Entwickler-Adresse ändern** → Hash an drei Stellen: `js/konto.js`, `tools/reminder/send.mjs` (Kopie in `functions/`), Firestore-Regeln.
 - **Firebase liegt in `lib/`:** Bei einem Update neuen Ordner anlegen und die Pfade in `index.html` und `sw.js` anpassen.
 

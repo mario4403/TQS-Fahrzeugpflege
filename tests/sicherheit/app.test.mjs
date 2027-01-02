@@ -64,3 +64,14 @@ test('Einladung eines fremden Autohauses entführt kein Konto', async () => { co
   assert.deepEqual(r, { opfer: ['a', 'ok'], extern: ['a', 'ok'], kollege: ['a', 'ok'], bestehend: ['boese', 'ok'], fremdAngelegt: false }); } finally { await a.stop(); } });
 
 test('Anmeldeseite lädt Programmcode nur von der eigenen Adresse', async () => { const a = await start(); try { assert.deepEqual(a.extern.filter(u => /\.js/.test(u)), []); assert.deepEqual(a.errors, []); } finally { await a.stop(); } });
+
+test('Name: kein Programmcode möglich, übliche Namen gehen durch', async () => { const a = await start(); try {
+  const r = await a.page.evaluate(g => ({
+    nein: [g, '<b>Max', "Max');alert(1)//", 'https://boese.example', '=1+1', 'a@b.at', 'Max;Muster', '${1}', '&lt;b&gt;', '-', '😎', 'x'.repeat(81)].filter(n => nameOk(nameRein(n))),
+    ja: ['Anna', 'Müller-Huber', 'Željko Đurić', 'Anna  Maria', 'Müller – Huber', 'Ayşe Yıldız', 'Werkstatt 2', 'محمد علي'].filter(n => !nameOk(nameRein(n))),
+    frei: [g, "Liam O'Brien", 'Dr. Max (Werkstatt) 😎', '', null].map(n => kontoName({ displayName: n, email: 'max.muster@firma.at' })) }), GIFT);
+  assert.deepEqual(r.nein, []); assert.deepEqual(r.ja, []);
+  assert.ok(!/[<>"'`&;=()]/.test(r.frei[0])); assert.deepEqual(r.frei.slice(1), ['Liam OBrien', 'Dr Max Werkstatt', 'max muster', 'max muster']);
+  /* Formular: Meldung statt Konto */
+  await a.page.evaluate(g => { authTab('reg'); $('rFirst').value = g.slice(0, 30); $('rLast').value = 'Muster'; $('rEmail').value = 'a@firma.at'; $('fReg').noValidate = true; $('fReg').requestSubmit(); }, GIFT);
+  await a.page.waitForTimeout(200); assert.match(await a.page.locator('#mReg').textContent(), /nur Buchstaben und Ziffern/); } finally { await a.stop(); } });

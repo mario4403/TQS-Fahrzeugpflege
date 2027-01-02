@@ -3,7 +3,7 @@ export const NOW = new Date('2026-12-28T10:00:00Z');
 const u = (uid, email, ok = true) => ({ uid, token: { email, email_verified: ok } });
 export const DEV_TEST = 'dev@example.test';
 export const WER = { gast: null, anna: u('anna', 'anna@a.at'), adminA: u('adminA', 'admin@a.at'), adminB: u('adminB', 'admin@b.at'), neu: u('neu', 'neu@a.at', false), falsch: u('anna', 'anna@a.at', false),
-  fremd: u('fremd', 'x@gmail.com'), gesperrt: u('gesp', 'gesp@a.at'), extern: u('extern', 'extern@gmx.at', false), abgelaufen: u('carl', 'carl@c.at'), zweit: u('zweit', 'z@a2.at', false), dev: u('dev', DEV_TEST), devOffen: u('dev', DEV_TEST, false) };
+  fremd: u('fremd', 'x@gmail.com'), gesperrt: u('gesp', 'gesp@a.at'), extern: u('extern', 'extern@gmx.at', false), externOk: u('extern', 'extern@gmx.at'), abgelaufen: u('carl', 'carl@c.at'), zweit: u('zweit', 'z@a2.at', false), dev: u('dev', DEV_TEST), devOffen: u('dev', DEV_TEST, false) };
 const A = 'autohaeuser/a', B = 'autohaeuser/b', C = 'autohaeuser/c';
 const X = "x');alert(1)-(1";
 export const DATEN = {
@@ -42,6 +42,14 @@ export const FAELLE = [
   ['Großes Foto speichern', 'anna', 'create', A + '/photos/F1', { fin: 'F1', data: 'x'.repeat(900000), at: '1' }, true], ['Fahrzeug löschen', 'anna', 'delete', A + '/vehicles/F1', , true],
   ['Vermerk der Datenpflege durch Mitarbeiter', 'anna', 'update', A + '/settings/cfg', { sites: ['X'], brandMig: '2026', brandMigN: 0 }, true], ['Mitarbeiter sperren', 'adminA', 'create', A + '/blocked/anna@a.at', { email: 'anna@a.at', name: 'A', by: 'x', at: '1' }, true],
   ['Maßnahme ohne Status bearbeiten', 'anna', 'update', A + '/tasks/alt', { fin: 'F1', due: '2026-01-01', title: 'ohne Status', note: 'x' }, true], ['Registrierung mit zweiter Firmen-Domain', 'zweit', 'create', A + '/members/zweit', mem('z@a2.at', { code: 'ABC234' }), true],
+  /* ---------- Konto löschen ---------- */
+  ['Mitarbeiter entfernt den eigenen Eintrag', 'anna', 'delete', A + '/members/anna', , true], ['Admin entfernt den eigenen Eintrag', 'adminA', 'delete', A + '/members/adminA', , true], ['Fremdes Konto entfernt Mitarbeiter', 'fremd', 'delete', A + '/members/anna', , false],
+  ['Eigene Einladung löschen', 'externOk', 'delete', 'invites/extern@gmx.at', , true], ['Einladung mit unbestätigter Adresse löschen', 'extern', 'delete', 'invites/extern@gmx.at', , false], ['Fremde Einladung löschen', 'anna', 'delete', 'invites/extern@gmx.at', , false],
+  ['Eigene Erinnerung entfernen', 'anna', 'update', A + '/settings/reminders', { ...DATEN[A + '/settings/reminders'], r: { adminA: DATEN[A + '/settings/reminders'].r.adminA } }, true], ['Fremde Erinnerung entfernen', 'anna', 'update', A + '/settings/reminders', { ...DATEN[A + '/settings/reminders'], r: { anna: DATEN[A + '/settings/reminders'].r.anna } }, false],
+  /* ---------- Namen ---------- */
+  ['Name mit Umlaut, Häkchen und Bindestrich', 'neu', 'create', A + '/members/neu', mem('neu@a.at', { code: 'ABC234', name: 'Željko Müller-Đurić 2' }), true], ['Name leer', 'neu', 'create', A + '/members/neu', mem('neu@a.at', { code: 'ABC234', name: '' }), true],
+  ['HTML als Name', 'neu', 'create', A + '/members/neu', mem('neu@a.at', { code: 'ABC234', name: '<img src=x onerror=alert(1)>' }), false], ['Skript als Name', 'neu', 'create', A + '/members/neu', mem('neu@a.at', { code: 'ABC234', name: "Max');alert(1)//" }), false],
+  ['Link als Name', 'neu', 'create', A + '/members/neu', mem('neu@a.at', { code: 'ABC234', name: 'https://boese.example' }), false], ['Zahl statt Name', 'neu', 'create', A + '/members/neu', mem('neu@a.at', { code: 'ABC234', name: 5 }), false],
   /* ---------- Weitere Angriffe ---------- */
   ['Skriptzeichen in der FIN', 'anna', 'create', A + '/vehicles/' + X, { fin: X, brand: 'VW' }, false], ['Skriptzeichen in Maßnahmen-Kennung', 'anna', 'create', A + '/tasks/' + X, task, false], ['Skriptzeichen in der FIN einer Maßnahme', 'anna', 'create', A + '/tasks/t9', { ...task, fin: X }, false],
   ['Skriptzeichen in Notiz-Kennung', 'anna', 'create', A + '/notes/' + X, { text: 'x', uid: 'anna' }, false], ['Skriptzeichen in Problem-Kennung', 'anna', 'create', A + '/problems/' + X, { fin: 'F1', status: 'Offen' }, false], ['Skriptzeichen in der FIN der Historie', 'anna', 'create', A + '/log/l8', { fin: X, text: 'x' }, false],
