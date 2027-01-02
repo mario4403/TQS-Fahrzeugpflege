@@ -192,7 +192,13 @@ function vehModal(fin,pre){if(!fin&&demoFull())return;if(!fin&&vFree()<1)return 
  <p class="hint" id="vhint"></p>
  <p class="hint" id="vplan"></p><p class="msg err" id="verr"></p></div>
  <footer>${DEMO&&!fin?`<button class="btn" onclick="demoSample()" title="Nur in der Demo: legt ein zufälliges Fahrzeug an">🎲 Beispielfahrzeug</button><span style="flex:1"></span>`:''}<button class="btn" onclick="closeM()">Abbrechen</button><button class="btn p" id="vsave" onclick="saveVeh('${fin||''}')">${fin?'Speichern':'Fahrzeug anlegen'}</button></footer>`);vPrev();modalLock=true;if(!fin)setTimeout(vinAuto,30);else(v.auto||[]).forEach(k=>{const el=$(AUTOF[k]);if(el){el.dataset.auto='1';const l=el.closest('label');if(l&&!l.querySelector('.autob'))l.insertAdjacentHTML('beforeend','<span class="autob">automatisch eingefügt</span>')}});
- $('vph').addEventListener('change',e=>{pickPhoto(e.target.files&&e.target.files[0]);e.target.value=''})}
+ $('vph').addEventListener('change',e=>{pickPhoto(e.target.files&&e.target.files[0]);e.target.value=''});
+ vAuf=fin?{fin,v:{...v},f:formVeh()}:null}
+/* Zwei Geräte gleichzeitig: Was im Fenster unverändert blieb, ein Kollege inzwischen aber geändert hat (Stellplatz, Kilometer …),
+   bleibt bei seinem Stand. Beim Öffnen werden dafür Fahrzeug und Formular gemerkt. */
+let vAuf=null;
+function vMisch(f,o){const a=vAuf;if(!a||a.fin!==o.fin)return f;const j=x=>JSON.stringify(x===undefined?null:x);
+ for(const k in f)if(j(f[k])===j(a.f[k])&&j(o[k])!==j(a.v[k])){if(o[k]===undefined)delete f[k];else f[k]=o[k]}return f}
 /* ---------- Foto vergrößern (Fahrzeugseite) ---------- */
 const PHL={};/* geladene große Fotos */
 /* Großes Foto holen. Das Laden beginnt schon beim Antippen, nicht erst beim Loslassen. */
@@ -356,7 +362,8 @@ function formVeh(){const sel=$('vcol').value,cus=sel==='__c';return{photo:vPhoto
 function vPrev(){if(!$('vprev'))return;$('vcw').hidden=$('vcol').value!=='__c';const v=formVeh();$('vprev').innerHTML=carSVG(v,'',1)+`<div><b>${vname(v)}${vrole(v)}</b><br><small>${BODIES[bodyOf(v)].l}${v.color?' · '+E(v.color):''}</small></div>`;
  const n=planFor({...v,archived:false}).length,b=planFor({...v,archived:false}).filter(x=>x.cat==='b12').length;$('vplan').textContent=v.deliv&&!okDeliv(v.deliv)?`Bitte ein gültiges Eingangsdatum eingeben (Jahr 2000 bis ${new Date().getFullYear()+1}).`:v.deliv?`Pflegeplan: ${n} Termine bis ${fmt(planEnd(v))}, davon ${b}× 12V-Batterie (${(curV&&curV.fin?curV.chg:v.chg)?'keine, solange die Erhaltungsladung aktiv ist':'alle '+Math.round((+S.cfg.wk||42)/7)+' Wochen'}).`:'Ohne Eingangsdatum wird kein Pflegeplan erstellt.';
  $('vhint').innerHTML=curV&&curV.fin?`Erhaltungsladung: <b>${chgTxt(curV)}</b> · ändern in der Fahrzeugansicht.`:''}
-async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();const f=formVeh(),fin=old||f.fin,err=t=>{$('verr').textContent=t};
+async function saveVeh(old){if(crop&&$('vcrop')&&!$('vcrop').hidden)cropApply();const jetzt=old&&RAW.veh.find(v=>v.fin===old),f=jetzt?vMisch(formVeh(),jetzt):formVeh(),fin=old||f.fin,err=t=>{$('verr').textContent=t};
+ if(old&&!jetzt)return err('Dieses Fahrzeug wurde inzwischen gelöscht.');
  if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(fin))return err('Die FIN muss 17 Zeichen haben (Buchstaben ohne I, O, Q und Ziffern).');
  if(!old&&vFree()<1)return err('Dein Limit von '+vLimit()+' Fahrzeugen ist erreicht. Archiviere ein Fahrzeug oder frag ein Upgrade an.');
  if(!old&&RAW.veh.some(v=>v.fin===fin))return err((x=>x&&siteOf(x)!==S.site&&S.site!=='*'?`Diese FIN gibt es schon am Standort ${siteOf(x)}. `:'')(veh(fin))+'Ein Fahrzeug mit dieser FIN gibt es bereits.');

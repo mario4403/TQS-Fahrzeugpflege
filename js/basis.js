@@ -364,7 +364,7 @@ function closeA(){aHide();render()}
 /* ---------- Eingabelänge ----------
    Alle einzeiligen Textfelder (Text, Suche, Telefon) nehmen höchstens 35 Zeichen an – auch solche, die erst später
    in Fenstern erscheinen. Ausgenommen: E-Mail, Passwort, Zahlen/Datum und mehrzeilige Felder (Notizen, Beschreibungen).
-   Felder mit kleinerer Grenze (Code, Baujahr) behalten ihre. */
+   Felder mit kleinerer Grenze (Code, Baujahr) behalten ihre. Mehrzeilige Felder ohne eigene Grenze nehmen 4000 Zeichen. */
 const TXT_MAX=35;
-function capInputs(){document.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=tel]').forEach(i=>{const m=+i.getAttribute('maxlength')||0;if(!m||m>TXT_MAX)i.maxLength=TXT_MAX})}
+function capInputs(){document.querySelectorAll('input:not([type]),input[type=text],input[type=search],input[type=tel]').forEach(i=>{const m=+i.getAttribute('maxlength')||0;if(!m||m>TXT_MAX)i.maxLength=TXT_MAX});document.querySelectorAll('textarea:not([maxlength])').forEach(t=>t.maxLength=4000)}
 (()=>{let q=0;const run=()=>{q=0;capInputs()};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',capInputs)})();

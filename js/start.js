@@ -289,4 +289,4 @@ let auth=null;
  firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.languageCode='de';rootDb=db=firebase.firestore();
  try{if(db.enablePersistence)db.enablePersistence({synchronizeTabs:false}).catch(e=>console.warn('Offline-Speicher nicht verfügbar:',e&&e.code))}catch(e){}
  patchOffline();
- auth.onAuthStateChanged(async u=>{if(holdAuth)return;if(u&&u.emailVerified){if(actAge()>SESS){autoOut=true;logout();return}openKnown(u);const t=await tenantOf(u.email);if(holdAuth||auth.currentUser!==u)return;if(!t){auth.signOut();signedOut();return}signedIn(u,t)}else{if(u)auth.signOut();signedOut()}})})();
+ auth.onAuthStateChanged(async u=>{if(holdAuth)return;if(u&&u.emailVerified){if(actAge()>SESS){autoOut=true;logout();return}openKnown(u);const t=await tenantOf(u.email);if(holdAuth||auth.currentUser!==u)return;if(!t){/* Keine Antwort vom Server: angemeldet bleiben, beim nächsten Öffnen geht es weiter */if(tenNet){let a=null;try{a=localStorage.getItem('tqsAct')}catch(e){}signedOut();try{if(a)localStorage.setItem('tqsAct',a)}catch(e){}return msg('mLogin',noTen())}auth.signOut();signedOut();return}signedIn(u,t)}else{if(u)auth.signOut();signedOut()}})})();

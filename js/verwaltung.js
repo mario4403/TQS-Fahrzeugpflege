@@ -8,7 +8,9 @@ let TEAM=null;
 async function loadTeam(tid,tname,ctx){TEAM={tid,tname,ctx,list:TEAM&&TEAM.tid===tid?TEAM.list:null,inv:TEAM&&TEAM.tid===tid?TEAM.inv:[],blk:TEAM&&TEAM.tid===tid?TEAM.blk:[],err:''};teamPaint();
  try{const base='autohaeuser/'+tid;const[m,b,i]=await Promise.all([rootDb.collection(base+'/members').get(),rootDb.collection(base+'/blocked').get(),rootDb.collection('invites').where('tid','==',tid).get()]);
   if(!TEAM||TEAM.tid!==tid)return;
-  TEAM.list=m.docs.map(d=>({...cleanD(d.data()),uid:d.id})).sort((a,b)=>(a.role==='admin'?0:1)-(b.role==='admin'?0:1)||(a.name||a.email||'').localeCompare(b.name||b.email||'','de'));
+  /* Konto gelöscht und neu registriert: Zur selben Adresse gibt es dann zwei Einträge. Gezeigt wird der neuere, „Entfernen“ löscht beide. */
+  const per=new Map();m.docs.map(d=>({...cleanD(d.data()),uid:d.id})).sort((a,b)=>(a.at||'').localeCompare(b.at||'')).forEach(x=>{const k=(x.email||x.uid).toLowerCase(),a=per.get(k);per.set(k,a?{...x,alt:[...(a.alt||[]),a.uid]}:x)});
+  TEAM.list=[...per.values()].sort((a,b)=>(a.role==='admin'?0:1)-(b.role==='admin'?0:1)||(a.name||a.email||'').localeCompare(b.name||b.email||'','de'));
   TEAM.blk=b.docs.map(d=>({...cleanD(d.data()),email:d.id})).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   const reg=new Set(TEAM.list.map(x=>(x.email||'').toLowerCase()));TEAM.inv=i.docs.map(d=>({...cleanD(d.data()),email:d.id})).filter(x=>!reg.has(x.email)).sort((a,b)=>(b.at||'').localeCompare(a.at||''))}
  catch(e){console.error(e);if(TEAM)TEAM.err='Die Mitarbeiter konnten nicht geladen werden ('+(e.code||e.message||e)+'). Sind die neuen Firestore-Regeln eingetragen?'}
@@ -32,7 +34,7 @@ async function teamRemove(i){const T=TEAM,x=T&&T.list[i];if(!x)return;const mail
  if(!confirm(`${x.name||mail} entfernen?\n\n${mail} kann sich danach nicht mehr bei ${T.tname} anmelden oder neu registrieren. Wieder freigeben geht jederzeit über „Mitarbeiter hinzufügen“.`))return;
  try{const base='autohaeuser/'+T.tid;if(mail)await rootDb.doc(base+'/blocked/'+mail).set({email:mail,name:x.name||'',by:me(),at:new Date().toISOString()});
   if(mail){try{const iv=await rootDb.doc('invites/'+mail).get();if(iv.exists&&iv.data().tid===T.tid)await rootDb.doc('invites/'+mail).delete()}catch(e){}}
-  await rootDb.doc(base+'/members/'+x.uid).delete();tLog(T.tid,'Mitarbeiter entfernt und gesperrt: '+(x.name||'')+' ('+mail+')');toast((x.name||mail)+' wurde entfernt.')}
+  for(const u of[...(x.alt||[]),x.uid])await rootDb.doc(base+'/members/'+u).delete();tLog(T.tid,'Mitarbeiter entfernt und gesperrt: '+(x.name||'')+' ('+mail+')');toast((x.name||mail)+' wurde entfernt.')}
  catch(e){console.error(e);toast('Entfernen nicht möglich ('+(e.code||e.message)+').')}loadTeam(T.tid,T.tname,T.ctx)}
 async function teamRole(i,role){const T=TEAM,x=T&&T.list[i];if(!x||!S.dev)return;
  try{await rootDb.doc('autohaeuser/'+T.tid+'/members/'+x.uid).update({role});tLog(T.tid,'Rolle geändert: '+(x.name||x.email)+' ist jetzt '+(role==='admin'?'Admin':'Mitarbeiter'));toast((x.name||x.email)+' ist jetzt '+(role==='admin'?'Admin':'Mitarbeiter')+'.')}

@@ -501,3 +501,8 @@
 :root[data-n][data-theme="dark"]{--hf:#3a333b;--hf-tx:#f4edf3;--hf-mu:#d6cad5;--hf-ln:#7d7080;--ht:#1b151c;--ht-tx:#f4edf3}
 /* Tippflächen: kleine Knöpfe reagieren auch knapp daneben, ohne größer auszusehen */
 @media(pointer:coarse){:root[data-n] :is(.fx-b,.link,.btn.sm,.ts .undo,.dv-code){position:relative}:root[data-n] :is(.ntag,.fx-b,.link,.btn.sm,.ts .undo,.dv-code)::after{content:"";position:absolute}:root[data-n] .ntag::after{inset:-10px -10px -10px -8px}:root[data-n] .fx-b::after{inset:-10px -8px}:root[data-n] .link::after{inset:-8px -6px}:root[data-n] .btn.sm::after{inset:-4px -3px}:root[data-n] .ts .undo::after{inset:-12px -16px -12px -14px}:root[data-n] .dv-code::after{inset:-4px 0}}
+/* ---------- Sehr schmale Handys und große Schrift ----------
+   Reicht die Breite nicht, brechen Kopfzeilen um und die FIN trennt sich vor den letzten sechs Stellen, statt aus dem Bild zu ragen. */
+:root[data-n] .fin-p,:root[data-n] .fin-copy{white-space:normal;overflow-wrap:break-word;max-width:calc(100% + 8px);box-sizing:border-box}
+@media(max-width:760px){:root[data-n] .vtop{flex-wrap:wrap}:root[data-n] .wl>.ph{flex-wrap:wrap}:root[data-n] .wl>.ph>.btn:not(.ib){flex:1 1 min-content;max-width:max-content}:root[data-n] .vk .fin-p b{display:inline-block}:root[data-n] .fbar .tools{flex-wrap:wrap}:root[data-n] .tz .tloc{flex-wrap:wrap}:root[data-n] .toggle>span:last-child{min-width:0;overflow-wrap:anywhere}:root[data-n] .toggle b{white-space:normal}:root[data-n] #main[data-view="set"] :is(.ph h3,li b){min-width:0;overflow-wrap:anywhere}}
+@media(max-width:340px){:root[data-n] .vk .fin-p{font-size:12px;letter-spacing:-.04em}:root[data-n] .head h2{font-size:22px;hyphens:auto}}

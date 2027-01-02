@@ -14,7 +14,9 @@ const domOf=e=>((e||'').trim().toLowerCase().split('@')[1]||'');
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function isDevMail(e){try{return(await sha256((e||'').trim().toLowerCase()))===DEV_H}catch(x){return false}}
 /* 'dev' = Entwickler · {id,name,domain} = Autohaus · 'legacy' = erstes Autohaus, Daten noch nicht übernommen · null = kein Firmenkonto */
-async function tenantOf(e){if(await isDevMail(e))return'dev';const d=domOf(e);if(!d||!rootDb)return null;const key='tqsTen:'+d;
+/* Kam keine Antwort vom Server (kein Netz, sehr langsames Netz), heißt es nicht „kein Firmenkonto“, sondern „keine Verbindung“ */
+let tenNet=false;const noTen=()=>tenNet?'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.':NOT_COMPANY;
+async function tenantOf(e){tenNet=false;if(await isDevMail(e))return'dev';const d=domOf(e);if(!d||!rootDb)return null;const key='tqsTen:'+d;
  /* Vom Admin hinzugefügte Adresse (auch fremde Domain): invites/{email} → {tid,name} – hat Vorrang vor der Domain */
  const mail=(e||'').trim().toLowerCase(),ik='tqsInv:'+mail,dP=rootDb.doc('domains/'+d).get();dP.catch(()=>{}); /* beide Fragen gleichzeitig stellen */
  try{const iv=await rootDb.doc('invites/'+mail).get();if(iv.exists&&iv.data().tid){const t={id:iv.data().tid,name:iv.data().name||'',domain:d,invited:true};
@@ -24,7 +26,7 @@ async function tenantOf(e){if(await isDevMail(e))return'dev';const d=domOf(e);if
  try{const s=await dP;
   if(s.exists&&s.data().tid){const t={id:s.data().tid,name:s.data().name||'',domain:d};try{localStorage.setItem(key,JSON.stringify(t))}catch(x){}return t}
   try{localStorage.removeItem(key)}catch(x){}return d===LEGACY_DOM?'legacy':null}
- catch(err){console.warn('Autohaus nicht ermittelbar',err);let t=null;try{t=JSON.parse(localStorage.getItem(key)||'null')}catch(x){}return t||(d===LEGACY_DOM?'legacy':null)}}
+ catch(err){console.warn('Autohaus nicht ermittelbar',err);tenNet=!err||err.code!=='permission-denied';let t=null;try{t=JSON.parse(localStorage.getItem(key)||'null')}catch(x){}return t||(d===LEGACY_DOM?'legacy':null)}}
 /* Einladungen können von jedem Autohaus-Admin kommen. Ohne diese Prüfung könnte ein Autohaus Mitarbeiter eines anderen zu sich umleiten:
    Sie würden beim nächsten Anmelden dort Mitglied und trügen ihre Daten im fremden Bereich ein. Wer dort schon Mitglied ist, bleibt es. */
 async function homeTenant(u,t){if(!t||!t.home)return t;try{const s=await memRef(t,u.uid).get();return s.exists?t:t.home}catch(e){return e&&e.code==='permission-denied'?t.home:t}}
@@ -53,17 +55,18 @@ const errText=e=>ERR[e&&e.code]||('Das hat nicht geklappt'+(e&&e.code?' ('+e.cod
 let holdAuth=false;
 
 $('rPw').addEventListener('input',e=>{const s=pwScore(e.target.value),col=['var(--ba)','var(--ba)','var(--wa)','var(--ok)','var(--ok)'];[...$('rMeter').children].forEach((i,k)=>i.style.background=k<s?col[s]:'');$('rPwHint').textContent=e.target.value?(['','Sehr schwach','Schwach','Gut','Stark'][s]+(pwOk(e.target.value)?'':' · mindestens 8 Zeichen, Buchstaben und Ziffern')):'Mindestens 8 Zeichen, mit Buchstaben und Ziffern.'});
-$('rEmail').addEventListener('blur',async e=>{const v=e.target.value.trim();if(v&&okMail(v)&&!(await tenantOf(v)))msg('mReg',NOT_COMPANY)});
+$('rEmail').addEventListener('blur',async e=>{const v=e.target.value.trim();if(v&&okMail(v)&&!$('rBtn').disabled&&!(await tenantOf(v))&&!$('rBtn').disabled)msg('mReg',noTen())});
 
-$('fReg').addEventListener('submit',async e=>{e.preventDefault();msg('mReg','');
+/* Der Knopf ist ab dem ersten Tippen gesperrt, auch während die Domain nachgeschlagen wird. Sonst startet ein Doppeltippen zwei Anmeldungen. */
+$('fReg').addEventListener('submit',async e=>{e.preventDefault();if($('rBtn').disabled)return;msg('mReg','');const stop=t=>{busy('rBtn',false,'Registrieren');msg('mReg',t)};
  const first=$('rFirst').value.trim(),last=$('rLast').value.trim(),email=$('rEmail').value.trim().toLowerCase(),pw=$('rPw').value,pw2=$('rPw2').value;
  if(!first||!last)return msg('mReg','Bitte Vor- und Nachnamen eingeben.');
  if(!okMail(email))return msg('mReg','Bitte eine gültige E-Mail-Adresse eingeben.');
- let ten=await tenantOf(email);if(!ten)return msg('mReg',NOT_COMPANY);if(ten.home)ten=ten.home;
- const code=normCode($('rCode').value);if(typeof ten==='object'&&!ten.invited&&code.length<6)return msg('mReg','Bitte den Aktivierungscode deines Autohauses eingeben (6 Zeichen).');
- if(!pwOk(pw))return msg('mReg','Das Passwort braucht mindestens 8 Zeichen, mit Buchstaben und Ziffern.');
- if(pw!==pw2)return msg('mReg','Die Passwörter stimmen nicht überein.');
- if(!$('rAgree').checked)return msg('mReg','Bitte bestätige die dienstliche Nutzung.');
+ busy('rBtn',true,'Wird geprüft …');let ten=await tenantOf(email);if(!ten)return stop(noTen());if(ten.home)ten=ten.home;
+ const code=normCode($('rCode').value);if(typeof ten==='object'&&!ten.invited&&code.length<6)return stop('Bitte den Aktivierungscode deines Autohauses eingeben (6 Zeichen).');
+ if(!pwOk(pw))return stop('Das Passwort braucht mindestens 8 Zeichen, mit Buchstaben und Ziffern.');
+ if(pw!==pw2)return stop('Die Passwörter stimmen nicht überein.');
+ if(!$('rAgree').checked)return stop('Bitte bestätige die dienstliche Nutzung.');
  busy('rBtn',true,'Konto wird erstellt …');holdAuth=true;
  try{const c=await auth.createUserWithEmailAndPassword(email,pw);await c.user.updateProfile({displayName:first+' '+last});
   if(typeof ten==='object'){try{await memRef(ten,c.user.uid).set({...(ten.invited?{}:{code}),email,name:first+' '+last,at:new Date().toISOString(),role:'member'})}
@@ -75,12 +78,12 @@ $('fReg').addEventListener('submit',async e=>{e.preventDefault();msg('mReg','');
  catch(err){msg('mReg',errText(err))}
  finally{holdAuth=false;busy('rBtn',false,'Registrieren')}});
 
-$('fLogin').addEventListener('submit',async e=>{e.preventDefault();msg('mLogin','');
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();if($('lBtn').disabled)return;msg('mLogin','');
  const email=$('lEmail').value.trim().toLowerCase(),pw=$('lPw').value;
  if(!okMail(email))return msg('mLogin','Bitte eine gültige E-Mail-Adresse eingeben.');
  if(!pw)return msg('mLogin','Bitte das Passwort eingeben.');
  busy('lBtn',true,'Anmelden …');const ten=await tenantOf(email);busy('lBtn',false,'Anmelden');
- if(!ten)return msg('mLogin',NOT_COMPANY);
+ if(!ten)return msg('mLogin',noTen());
  busy('lBtn',true,'Anmelden …');holdAuth=true;
  try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   const c=await auth.signInWithEmailAndPassword(email,pw);
@@ -89,13 +92,17 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();msg('mLogin',
  catch(err){msg('mLogin',errText(err))}
  finally{holdAuth=false;busy('lBtn',false,'Anmelden')}});
 
-$('fReset').addEventListener('submit',async e=>{e.preventDefault();msg('mReset','');
+$('fReset').addEventListener('submit',async e=>{e.preventDefault();if($('xBtn').disabled)return;msg('mReset','');
  const email=$('xEmail').value.trim().toLowerCase();
- if(!(await tenantOf(email)))return msg('mReset',NOT_COMPANY);
- try{await auth.sendPasswordResetEmail(email);msg('mReset','Falls zu '+email+' ein Konto existiert, ist der Link zum Zurücksetzen jetzt unterwegs. Bitte Postfach prüfen.',1)}
- catch(err){msg('mReset',err.code==='auth/user-not-found'?'Falls zu dieser E-Mail ein Konto existiert, ist der Link jetzt unterwegs.':errText(err))}});
+ if(!okMail(email))return msg('mReset','Bitte eine gültige E-Mail-Adresse eingeben.');
+ busy('xBtn',true,'Wird gesendet …');
+ try{if(!(await tenantOf(email)))return msg('mReset',noTen());
+  await auth.sendPasswordResetEmail(email);msg('mReset','Falls zu '+email+' ein Konto existiert, ist der Link zum Zurücksetzen jetzt unterwegs. Bitte Postfach prüfen.',1)}
+ catch(err){msg('mReset',err.code==='auth/user-not-found'?'Falls zu dieser E-Mail ein Konto existiert, ist der Link jetzt unterwegs.':errText(err))}
+ finally{busy('xBtn',false,'Link senden')}});
 
-const initials=n=>(n||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+/* Erster Buchstabe der ersten zwei Wörter. Zeichen davor (Emoji, Klammern) zählen nicht, ein Emoji wird nie in der Mitte zerschnitten. */
+const initials=n=>{const w=String(n||'').trim().split(/\s+/);return w.map(x=>(x.match(/[\p{L}\p{N}]/u)||[''])[0]).filter(Boolean).slice(0,2).join('').toUpperCase()||Array.from(w[0]||'?')[0]};
 /* Abmelden: Der auf diesem Gerät gespeicherte Datenstand (Offline-Speicher) wird danach gelöscht – außer es warten noch
    eigene Änderungen auf die Übertragung, die sonst verloren gingen. */
 let wipeOut=false;
